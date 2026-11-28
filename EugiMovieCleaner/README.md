@@ -1,4 +1,6 @@
-# Eugi Movie Cleaner v0.1
+# FYLM (v0.1)
+
+**Projektname seit 28.11.2026: FYLM** (vormals Eugi Movie Cleaner / EugiMovieCleaner). Bestehende technische Pfade, Workflow-, Artefakt- und EXE-Namen bleiben vorerst unverändert; die folgenden Downloadhinweise beziehen sich auf diese Namen.
 
 Windows-App zum Aufräumen eines Jahresordners wie `D:\\Filme\\1981`.
 
