@@ -1,5 +1,7 @@
 # FYLM (v0.1)
 
+> **Altstand / Rückfalloption:** FYLM wird ab 28.11.2026 kanonisch in [Storytimez/tools/FYLM](https://github.com/valoon4/Storytimez/tree/main/tools/FYLM) weiterentwickelt. Die unten beschriebene v0.1 und ihr alter Build bleiben zur Sicherheit erhalten. Neue Änderungen gehören in Storytimez.
+
 **Projektname seit 28.11.2026: FYLM** (vormals Eugi Movie Cleaner / EugiMovieCleaner). Bestehende technische Pfade, Workflow-, Artefakt- und EXE-Namen bleiben vorerst unverändert; die folgenden Downloadhinweise beziehen sich auf diese Namen.
 
 Windows-App zum Aufräumen eines Jahresordners wie `D:\\Filme\\1981`.
