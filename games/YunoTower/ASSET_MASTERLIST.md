@@ -70,10 +70,10 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
-| AS-041 | M | Bodenplatte nahtlos | PNG | Wiederholbare Grundtextur, ruhig und kontrastarm. | Integriert |
-| AS-042 | M | Gerades Wegsegment | PNG | Nahtlose Wegtextur, bestehende Wegbreite unverändert. | Integriert |
+| AS-041 | M | Bodenplatte nahtlos | PNG | Wiederholbare Grundtextur, ruhig und kontrastarm. | Entwurf |
+| AS-042 | M | Gerades Wegsegment | PNG | Nahtlose Wegtextur, bestehende Wegbreite unverändert. | Entwurf |
 | AS-043 | M | Kurvenoptik | Variante | Wegtextur an bestehende Kurven anpassen, keine neue Wegführung. | Integriert |
-| AS-044 | M | Wegrand / Begrenzung | PNG | Modulare Kante ohne Kollisionswirkung. | Integriert |
+| AS-044 | M | Wegrand / Begrenzung | PNG | Modulare Kante ohne Kollisionswirkung. | Entwurf |
 | AS-045 | M | Map-Außenrahmen | PNG | Visuelle Spielfeldgrenze, keine Verkleinerung der Nutzfläche. | Offen |
 | AS-046 | L | Randloop D – Hintergrund | Layout | Komposition aus vorhandenen Texturen für Level 1. | Integriert |
 | AS-047 | L | Spirale B – Hintergrund | Layout | Level 2/3 teilen den gleichen visuellen Baukasten. | Integriert |
@@ -113,7 +113,7 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | AS-076 | P | Turmauswahl-Panel | UI | Zeigt nur bereits freigeschaltete Türme, Preise live. | Offen |
 | AS-077 | P | Turminfo-Panel | UI | Aktuelle Stufe, Werte, Upgrade- und Verkaufspreis dynamisch. | Offen |
 | AS-078 | U | Upgrade-Button | UI | Preis und Maximalstufe dynamisch. | Offen |
-| AS-079 | V | Verkaufs-Button | UI | Rückerstattung dynamisch. | Integriert |
+| AS-079 | V | Verkaufs-Button | UI | Rückerstattung dynamisch. | Entwurf |
 | AS-080 | O | Sieg-Overlay | UI | Nur bei echtem Sieg; vorhandene Aktionen behalten. | Integriert |
 | AS-081 | O | Game-over-Overlay | UI | Nur bei tatsächlicher Niederlage. | Integriert |
 | AS-082 | H | Bosswellen-Anzeige | UI | Klare Kennzeichnung der Bosswelle. | Integriert |
@@ -125,7 +125,7 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
 | AS-085 | Y | YUNO TOWER Logo | PNG | Eigenständiger Schriftzug, später nach Stilfestlegung. | Offen |
-| AS-086 | Y | App-Icon final | PNG | Android Adaptive Icon: Vorder-/Hintergrund, aus Zyklop ableiten. | Integriert |
+| AS-086 | Y | App-Icon final | PNG | Android Adaptive Icon: Vorder-/Hintergrund, aus Zyklop ableiten. | Entwurf |
 | AS-087 | Y | Titelbild / Hauptmenü-Hintergrund | PNG | Querformat, ruhige Fläche für Menü. | Offen |
 | AS-088 | W | Welt 1 – Panel | PNG | Erste Welt, Thema noch final festzulegen. | Offen |
 | AS-089 | W | Welt 2 – Panel | Bedingt | Erst wenn Weltthema bekannt ist. | Wartet |
@@ -163,6 +163,10 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | AS-116 | E | SFX: UI-Klick / Wellenstart | Audio | Zwei sparsame Signale. | Offen |
 | AS-117 | E | SFX: Sieg / Niederlage | Audio | Zwei kurze Jingles. | Offen |
 | AS-118 | X | Musik: Hauptmenü / Gameplay | Audio | Zwei optionale Loops; Weltvarianten später. | Offen |
+
+## Umsetzungshinweis 0.0.13
+
+Die erste Crayon-Version verwendet zur Laufzeit erzeugte, transparente Bitmap-Sprites statt einzelner PNG-Dateien; die Spalte Typ beschreibt den ursprünglich geplanten Export. Boden und Weg sind eine gecachte Map-Grafik, noch kein modularer Tile-Baukasten. Das App-Icon ist eine erste Vector-Version, noch kein finales Adaptive Icon. Der native Turmdialog wurde nicht neu gestaltet. Kein Paket ist auf dem Gerät getestet.
 
 ## Nächster Schritt
 
