@@ -1,153 +1,130 @@
 package com.valoon4.yunotower;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 
 final class LevelOneView extends View {
-    // D: Randloop. Open route, ending at the central capsule station.
-    private static final float[][] ROUTE = {
-            {0, 76}, {580, 76}, {580, 300}, {64, 300},
-            {64, 190}, {270, 190}
-    };
-    private static final float MAP_W = 640f, MAP_H = 360f;
-    private static final float ROUTE_LENGTH = routeLength();
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path shape = new Path();
-    private final LevelOne sim = new LevelOne();
+    private static final float MAP_W=640f, MAP_H=360f;
+    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path shape=new Path();
+    private final LevelOne sim=new LevelOne();
     private final Runnable ended;
-    private boolean running;
-    private boolean reported;
+    private boolean running, reported, choosing;
     private long lastFrame;
-
-    LevelOneView(Context context, Runnable ended) {
-        super(context);
-        this.ended = ended;
-        setBackgroundColor(0xFF202020);
+    LevelOneView(Context context,Runnable ended) {
+        super(context); this.ended=ended; setBackgroundColor(0xFF202020);
     }
-
+    boolean won() { return sim.won(); }
+    void startWave() { sim.start(); invalidate(); }
     void resume() {
-        if (running || sim.gameOver()) return;
-        running = true;
-        lastFrame = SystemClock.uptimeMillis();
-        invalidate();
+        if(running || sim.finished()) return;
+        running=true; lastFrame=SystemClock.uptimeMillis(); invalidate();
     }
-
-    void pause() { running = false; }
-
-    @Override protected void onDetachedFromWindow() {
-        pause();
-        super.onDetachedFromWindow();
-    }
-
-    private static float segmentLength(int i) {
-        return (float) Math.hypot(ROUTE[i + 1][0] - ROUTE[i][0],
-                ROUTE[i + 1][1] - ROUTE[i][1]);
-    }
-
-    private static float routeLength() {
-        float total = 0;
-        for (int i = 0; i < ROUTE.length - 1; i++) total += segmentLength(i);
-        return total;
-    }
-
-    private void drawRoute(Canvas canvas) {
-        shape.reset();
-        shape.moveTo(ROUTE[0][0], ROUTE[0][1]);
-        for (int i = 1; i < ROUTE.length; i++) {
-            shape.lineTo(ROUTE[i][0], ROUTE[i][1]);
-        }
-        paint.setColor(0xFF777777);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(34);
-        paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        canvas.drawPath(shape, paint);
+    void pause() { running=false; }
+    @Override protected void onDetachedFromWindow() { pause(); super.onDetachedFromWindow(); }
+    private float scale() { return Math.min(getWidth()/MAP_W,getHeight()/MAP_H); }
+    private void drawRoute(Canvas c) {
+        float[][] route=LevelOne.ROUTE;
+        shape.reset(); shape.moveTo(route[0][0],route[0][1]);
+        for(int i=1;i<route.length;i++) shape.lineTo(route[i][0],route[i][1]);
+        paint.setColor(0xFF777777); paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(34); paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setStrokeCap(Paint.Cap.ROUND); c.drawPath(shape,paint);
         paint.setStyle(Paint.Style.FILL);
     }
-
-    private void drawAlien(Canvas canvas, float progress) {
-        float remaining = progress * ROUTE_LENGTH;
-        int i = 0;
-        while (i < ROUTE.length - 2 && remaining > segmentLength(i)) {
-            remaining -= segmentLength(i++);
-        }
-        float fraction = Math.min(1f, remaining / segmentLength(i));
-        float x = ROUTE[i][0] + fraction * (ROUTE[i + 1][0] - ROUTE[i][0]);
-        float y = ROUTE[i][1] + fraction * (ROUTE[i + 1][1] - ROUTE[i][1]);
-        shape.reset();
-        shape.moveTo(x, y - 10);
-        shape.lineTo(x + 9, y - 3);
-        shape.lineTo(x + 6, y + 9);
-        shape.lineTo(x - 6, y + 9);
-        shape.lineTo(x - 9, y - 3);
-        shape.close();
-        paint.setColor(0xFF77CC44);
-        canvas.drawPath(shape, paint);
-        paint.setColor(Color.WHITE);
-        canvas.drawCircle(x, y - 2, 4, paint);
-        paint.setColor(Color.BLACK);
-        canvas.drawCircle(x + 1, y - 2, 2, paint);
+    private void drawAlien(Canvas c,LevelOne.Alien a) {
+        float x=a.x,y=a.y;
+        shape.reset(); shape.moveTo(x,y-10); shape.lineTo(x+9,y-3);
+        shape.lineTo(x+6,y+9); shape.lineTo(x-6,y+9); shape.lineTo(x-9,y-3);
+        shape.close(); paint.setColor(0xFF77CC44); c.drawPath(shape,paint);
+        paint.setColor(Color.WHITE); c.drawCircle(x,y-2,4,paint);
+        paint.setColor(Color.BLACK); c.drawCircle(x+1,y-2,2,paint);
+        paint.setColor(0xFFAA3333); c.drawRect(x-9,y-15,x+9,y-12,paint);
+        paint.setColor(0xFF66DD55); c.drawRect(x-9,y-15,x-9+18f*a.hp/LevelOne.HP,y-12,paint);
     }
-
-    @Override protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        if (running) {
-            long now = SystemClock.uptimeMillis();
-            sim.advance(Math.min(0.1f, (now - lastFrame) / 1000f));
-            lastFrame = now;
+    @Override public boolean onTouchEvent(MotionEvent event) {
+        if(event.getAction()==MotionEvent.ACTION_DOWN) return true;
+        if(event.getAction()!=MotionEvent.ACTION_UP) return true;
+        performClick();
+        if(choosing || sim.finished() || scale()<=0) return true;
+        float s=scale();
+        float x=(event.getX()-(getWidth()-MAP_W*s)/2)/s;
+        float y=(event.getY()-(getHeight()-MAP_H*s)/2)/s;
+        for(int i=0;i<LevelOne.PADS.length;i++) {
+            float[] p=LevelOne.PADS[i];
+            if(Math.abs(x-p[0])<=19 && Math.abs(y-p[1])<=19 && !sim.towers[i]) {
+                final int pad=i;
+                choosing=true;
+                AlertDialog dialog=new AlertDialog.Builder(getContext())
+                    .setTitle("Turm auswählen")
+                    .setItems(new String[]{"Kugelturm – 100 $"},(d,which)->{
+                        if(!sim.build(pad))
+                            android.widget.Toast.makeText(getContext(),"Nicht genug Geld",android.widget.Toast.LENGTH_SHORT).show();
+                        invalidate();
+                    }).setNegativeButton("Abbrechen",null).create();
+                dialog.setOnDismissListener(d->{choosing=false; lastFrame=SystemClock.uptimeMillis(); invalidate();});
+                dialog.show();
+                break;
+            }
         }
-        // Fixed logical coordinate system scaled to available screen.
-        float scale = Math.min(getWidth() / MAP_W, getHeight() / MAP_H);
-        if (scale <= 0f) return;
-        canvas.save();
-        canvas.translate((getWidth() - MAP_W * scale) / 2f, (getHeight() - MAP_H * scale) / 2f);
-        canvas.scale(scale, scale);
-
-        paint.setColor(0xFF31412D);
-        canvas.drawRect(0, 38, MAP_W, MAP_H, paint);
-        drawRoute(canvas);
-
-        paint.setColor(0xFF999999);
-        canvas.drawRect(0, 53, 26, 99, paint);
-        paint.setColor(0xFF555555);
-        canvas.drawRect(270, 145, 410, 237, paint);
-        for (int i = 0; i < sim.capsules(); i++) {
-            float x = 280 + (i % 5) * 24;
-            float y = 154 + (i / 5) * 37;
-            paint.setColor(0xFF49C7E9);
-            canvas.drawRect(x, y, x + 17, y + 29, paint);
+        return true;
+    }
+    @Override public boolean performClick() { super.performClick(); return true; }
+    @Override protected void onDraw(Canvas c) {
+        super.onDraw(c);
+        if(running) {
+            long now=SystemClock.uptimeMillis();
+            if(!choosing) sim.advance(Math.min(.05f,(now-lastFrame)/1000f));
+            lastFrame=now;
         }
-
-        for (int i = 0; i < LevelOne.COUNT; i++) {
-            float t = sim.position(i);
-            if (t >= 0f && t < 1f) drawAlien(canvas, t);
+        float s=scale(); if(s<=0) return;
+        c.save(); c.translate((getWidth()-MAP_W*s)/2,(getHeight()-MAP_H*s)/2); c.scale(s,s);
+        paint.setColor(0xFF31412D); c.drawRect(0,38,MAP_W,MAP_H,paint);
+        drawRoute(c);
+        paint.setColor(0xFF999999); c.drawRect(0,53,26,99,paint);
+        paint.setColor(0xFF555555); c.drawRect(270,145,410,237,paint);
+        for(int i=0;i<sim.capsules();i++) {
+            float x=280+(i%5)*24,y=154+(i/5)*37;
+            paint.setColor(0xFF49C7E9); c.drawRect(x,y,x+17,y+29,paint);
         }
-
-        paint.setColor(Color.WHITE);
-        paint.setTextSize(15);
-        canvas.drawText("Kapseln: " + sim.capsules() + "/10", 12, 24, paint);
-        canvas.drawText("Aliens: " + sim.spawned() + "/10", 170, 24, paint);
-        canvas.drawText("Tutorial", 500, 24, paint);
-        if (sim.gameOver()) {
-            paint.setColor(0xFF202020);
-            canvas.drawRect(216, 112, 424, 147, paint);
-            paint.setColor(0xFFFF5555);
-            paint.setTextSize(25);
-            canvas.drawText("GAME OVER", 240, 139, paint);
+        for(int i=0;i<LevelOne.PADS.length;i++) {
+            float x=LevelOne.PADS[i][0],y=LevelOne.PADS[i][1];
+            paint.setColor(sim.towers[i]?0xFFAAAAAA:0xFF555555);
+            c.drawRect(x-15,y-15,x+15,y+15,paint);
+            if(sim.towers[i]) {
+                paint.setColor(0xFF222222); c.drawRect(x-5,y-19,x+5,y+5,paint);
+            } else {
+                paint.setColor(sim.canBuild(i)?Color.WHITE:0xFF999999);
+                c.drawRect(x-8,y-2,x+8,y+2,paint);
+                c.drawRect(x-2,y-8,x+2,y+8,paint);
+            }
         }
-        canvas.restore();
-
-        if (sim.gameOver() && !reported) {
-            reported = true;
-            running = false;
-            post(ended);
-        } else if (running) {
-            postInvalidateOnAnimation();
+        for(LevelOne.Alien a:sim.aliens) if(a.active) drawAlien(c,a);
+        paint.setColor(0xFFFFFF33);
+        for(LevelOne.Bullet b:sim.bullets) c.drawCircle(b.x,b.y,3,paint);
+        paint.setColor(Color.WHITE); paint.setTextSize(15);
+        c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
+        c.drawText("Aliens: "+sim.spawned()+"/10",165,24,paint);
+        c.drawText("$ "+sim.money(),330,24,paint);
+        c.drawText("Tutorial",500,24,paint);
+        if(!sim.started()) {
+            paint.setColor(Color.WHITE); paint.setTextSize(14);
+            c.drawText("+ antippen, Kugelturm auswählen, dann Welle starten.",95,347,paint);
         }
+        if(sim.finished()) {
+            paint.setColor(0xFF202020); c.drawRect(216,112,424,147,paint);
+            paint.setColor(sim.won()?0xFF77CC44:0xFFFF5555); paint.setTextSize(25);
+            c.drawText(sim.won()?"GESCHAFFT":"GAME OVER",240,139,paint);
+        }
+        c.restore();
+        if(sim.finished() && !reported) { reported=true; running=false; post(ended); }
+        else if(running) postInvalidateOnAnimation();
     }
 }

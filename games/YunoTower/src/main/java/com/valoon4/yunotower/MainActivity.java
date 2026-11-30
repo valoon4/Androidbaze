@@ -67,14 +67,13 @@ public class MainActivity extends Activity {
         showScreen(GAME);
     }
 
-    // Reserved for a future real victory condition.
+    // Persist real victory and unlock the next level.
     private void onLevelWon() {
         if (screen != GAME || !unlocked(world, level)) return;
         int completed = levelId(world, level);
         if (completed > clearedThrough()) {
             progress.edit().putInt("clearedThrough", completed).apply();
         }
-        showScreen(LEVELS);
     }
 
     private void showScreen(int destination) {
@@ -139,12 +138,31 @@ public class MainActivity extends Activity {
         Button retry = new Button(this);
         retry.setText("Erneut versuchen");
         retry.setVisibility(View.GONE);
-        levelView = new LevelOneView(this, () -> retry.setVisibility(View.VISIBLE));
+        Button next = new Button(this);
+        next.setText("Weiter zur Levelauswahl");
+        next.setVisibility(View.GONE);
+        levelView = new LevelOneView(this, () -> {
+            if (levelView == null || screen != GAME || world != 1 || level != 1) return;
+            if (levelView.won()) {
+                onLevelWon();
+                next.setVisibility(View.VISIBLE);
+            }
+            retry.setVisibility(View.VISIBLE);
+        });
         content.addView(levelView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         retry.setOnClickListener(v -> showScreen(GAME));
-        content.addView(retry);
-        addButton(content, "Zurück", v -> showScreen(LEVELS));
+        LinearLayout controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.HORIZONTAL);
+        Button start = addButton(controls, "Welle starten", v -> {
+            if (levelView != null) levelView.startWave();
+            v.setVisibility(View.GONE);
+        });
+        controls.addView(retry);
+        next.setOnClickListener(v -> showScreen(LEVELS));
+        controls.addView(next);
+        addButton(controls, "Zurück", v -> showScreen(LEVELS));
+        content.addView(controls);
         setContentView(content);
         levelView.resume();
     }
