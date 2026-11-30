@@ -2,7 +2,6 @@ package com.valoon4.yunotower;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
-import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -17,6 +16,7 @@ public class MainActivity extends Activity {
     private static final int MENU = 0, WORLDS = 1, LEVELS = 2, GAME = 3;
     private int screen = MENU, world = 1, level = 1;
     private SharedPreferences progress;
+    private LevelOneView levelView;
 
     @Override
     public void onCreate(Bundle state) {
@@ -28,6 +28,16 @@ public class MainActivity extends Activity {
             level = state.getInt("level", 1);
         }
         showScreen(screen);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (levelView != null) levelView.resume();
+    }
+
+    @Override protected void onPause() {
+        if (levelView != null) levelView.pause();
+        super.onPause();
     }
 
     @Override
@@ -57,7 +67,7 @@ public class MainActivity extends Activity {
         showScreen(GAME);
     }
 
-    // Only call on victory. For now the debug-only test button simulates it.
+    // Reserved for a future real victory condition.
     private void onLevelWon() {
         if (screen != GAME || !unlocked(world, level)) return;
         int completed = levelId(world, level);
@@ -68,7 +78,15 @@ public class MainActivity extends Activity {
     }
 
     private void showScreen(int destination) {
+        if (levelView != null) {
+            levelView.pause();
+            levelView = null;
+        }
         screen = destination;
+        if (screen == GAME && world == 1 && level == 1) {
+            showLevelOne();
+            return;
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         LinearLayout content = new LinearLayout(this);
@@ -106,14 +124,29 @@ public class MainActivity extends Activity {
             addButton(content, "Zurück", v -> showScreen(WORLDS));
         } else if (screen == GAME) {
             addTitle(content, "Welt " + world + " – Level " + level);
-            // Empty level screen; gameplay will be defined separately.
-            if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-                addButton(content, "DEBUG: Sieg simulieren", v -> onLevelWon());
-            }
+            addTitle(content, "Noch nicht implementiert");
             addButton(content, "Zurück", v -> showScreen(LEVELS));
         }
 
         setContentView(scroll);
+    }
+
+    private void showLevelOne() {
+        LinearLayout content = new LinearLayout(this);
+        content.setFitsSystemWindows(true);
+        content.setOrientation(LinearLayout.VERTICAL);
+        addTitle(content, "Welt 1 – Level 1");
+        Button retry = new Button(this);
+        retry.setText("Erneut versuchen");
+        retry.setVisibility(View.GONE);
+        levelView = new LevelOneView(this, () -> retry.setVisibility(View.VISIBLE));
+        content.addView(levelView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        retry.setOnClickListener(v -> showScreen(GAME));
+        content.addView(retry);
+        addButton(content, "Zurück", v -> showScreen(LEVELS));
+        setContentView(content);
+        levelView.resume();
     }
 
     private void addTitle(LinearLayout content, String text) {
