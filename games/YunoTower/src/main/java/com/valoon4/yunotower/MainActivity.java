@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         progress = getSharedPreferences("progress", MODE_PRIVATE);
+        migrateBossInsertion();
         if (state != null) {
             screen = state.getInt("screen", MENU);
             world = state.getInt("world", 1);
@@ -48,6 +49,16 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(state);
     }
 
+    // The inserted boss stage must be beaten, but prior wins on shifted maps are preserved.
+    private void migrateBossInsertion() {
+        if(progress.getInt("campaignRevision",0)>=1) return;
+        int previous=clearedThrough();
+        SharedPreferences.Editor edit=progress.edit().putInt("campaignRevision",1);
+        if(previous>=3) edit.putInt("shiftedClearedThrough",Math.min(TOTAL_LEVELS,previous+1))
+                .putInt("clearedThrough",2);
+        edit.apply();
+    }
+
     private int levelId(int world, int level) {
         return (world - 1) * LEVELS_PER_WORLD + level;
     }
@@ -72,7 +83,8 @@ public class MainActivity extends Activity {
         if (screen != GAME || !unlocked(world, level)) return;
         int completed = levelId(world, level);
         if (completed > clearedThrough()) {
-            progress.edit().putInt("clearedThrough", completed).apply();
+            if(completed==3) completed=Math.max(completed,progress.getInt("shiftedClearedThrough",0));
+            progress.edit().putInt("clearedThrough", completed).remove("shiftedClearedThrough").apply();
         }
     }
 
@@ -82,7 +94,7 @@ public class MainActivity extends Activity {
             levelView = null;
         }
         screen = destination;
-        if (screen == GAME && world == 1 && (level >= 1 && level <= 4)) {
+        if (screen == GAME && world == 1 && (level >= 1 && level <= 5)) {
             showLevelOne();
             return;
         }
@@ -177,6 +189,9 @@ public class MainActivity extends Activity {
             v.setVisibility(View.GONE);
         });
         controls.addView(start);
+        addButton(controls, "1x", v -> {
+            if(levelView!=null) ((Button)v).setText(levelView.cycleSpeed()+"x");
+        });
         controls.addView(retry);
         next.setOnClickListener(v -> showScreen(LEVELS));
         controls.addView(next);

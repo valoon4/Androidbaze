@@ -19,10 +19,15 @@ final class LevelOneView extends View {
     private final Runnable ended;
     private boolean running, reported, choosing;
     private long lastFrame;
+    private int playbackSpeed=1;
     LevelOneView(Context context,int level,boolean slowUnlocked,Runnable ended,Runnable waveReady) {
         super(context); this.sim=new LevelOne(level,slowUnlocked); this.ended=ended; this.waveReady=waveReady; setBackgroundColor(0xFF202020);
     }
     boolean won() { return sim.won(); }
+    int cycleSpeed() {
+        playbackSpeed=playbackSpeed==4?1:playbackSpeed*2;
+        return playbackSpeed;
+    }
     void startWave() { sim.start(); invalidate(); }
     void resume() {
         if(running || sim.finished()) return;
@@ -42,6 +47,8 @@ final class LevelOneView extends View {
     }
     private void drawAlien(Canvas c,LevelOne.Alien a) {
         float x=a.x,y=a.y;
+        c.save();
+        if(a.boss) c.scale(1.7f,1.7f,x,y);
         shape.reset();
         if(a.fast) {
             shape.moveTo(x,y-10); shape.lineTo(x+8,y); shape.lineTo(x,y+9); shape.lineTo(x-8,y);
@@ -56,6 +63,7 @@ final class LevelOneView extends View {
         paint.setColor(Color.BLACK); c.drawCircle(x+1,y-2,2,paint);
         paint.setColor(0xFFAA3333); c.drawRect(x-9,y-15,x+9,y-12,paint);
         paint.setColor(0xFF66DD55); c.drawRect(x-9,y-15,x-9+18f*a.hp/a.maxHp,y-12,paint);
+        c.restore();
     }
     @Override public boolean onTouchEvent(MotionEvent event) {
         if(event.getAction()==MotionEvent.ACTION_DOWN) return true;
@@ -112,7 +120,10 @@ final class LevelOneView extends View {
         if(running) {
             long now=SystemClock.uptimeMillis();
             boolean wasStarted=sim.started();
-            if(!choosing) sim.advance(Math.min(.05f,(now-lastFrame)/1000f));
+            if(!choosing) {
+                float dt=Math.min(.05f,(now-lastFrame)/1000f);
+                for(int i=0;i<playbackSpeed && sim.started() && !sim.finished();i++) sim.advance(dt);
+            }
             if(wasStarted && !sim.started() && !sim.finished()) post(waveReady);
             lastFrame=now;
         }
@@ -122,8 +133,8 @@ final class LevelOneView extends View {
         drawRoute(c);
         paint.setColor(0xFF999999); c.drawRect(0,53,26,99,paint);
         paint.setColor(0xFF555555);
-        boolean spiral=sim.level==2;
-        boolean doubleCurve=sim.level>=3;
+        boolean spiral=sim.level==2 || sim.level==3;
+        boolean doubleCurve=sim.level>=4;
         if(doubleCurve) c.drawRect(550,150,630,250,paint);
         else c.drawRect(270,spiral?175:145,410,spiral?231:237,paint);
         for(int i=0;i<sim.capsules();i++) {
@@ -153,14 +164,15 @@ final class LevelOneView extends View {
         }
         paint.setColor(Color.WHITE); paint.setTextSize(15);
         c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
-        c.drawText("Aliens: "+sim.spawned()+"/10",165,24,paint);
+        c.drawText("Aliens: "+sim.spawned()+"/"+sim.enemyCount(),165,24,paint);
         c.drawText("$ "+sim.money(),330,24,paint);
-        c.drawText(sim.waveCount==1?"Tutorial":"Welle "+sim.wave()+"/"+sim.waveCount,500,24,paint);
+        c.drawText(sim.waveCount==1?"Tutorial":(sim.bossWave()?"BOSS ":"Welle ")+sim.wave()+"/"+sim.waveCount,500,24,paint);
         if(!sim.started()) {
             paint.setColor(Color.WHITE); paint.setTextSize(14);
-            String hint=sim.wave()>1?"Weitere Türme bauen oder nächste Welle starten."
-                    :sim.level==3?"Neu: Slow-Turm bremst Aliens. Kombiniere ihn mit Kugeltürmen!"
-                    :sim.level==4?"Neu: Orange Aliens sind schneller, haben aber weniger HP."
+            String hint=sim.bossWave()?"Bosswelle: große Zyklopen mit 30 HP!"
+                    :sim.wave()>1?"Weitere Türme bauen oder nächste Welle starten."
+                    :sim.level==4?"Neu: Slow-Turm bremst Aliens. Kombiniere ihn mit Kugeltürmen!"
+                    :sim.level==5?"Neu: Orange Aliens sind schneller, haben aber weniger HP."
                     :"+ antippen, Kugelturm auswählen, dann Welle starten.";
             c.drawText(hint,85,355,paint);
         }

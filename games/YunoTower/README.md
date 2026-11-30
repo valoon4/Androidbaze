@@ -1,11 +1,11 @@
 # YUNO TOWER
 
-Version 0.0.10 — shop screen scaffold (items pending).
+Version 0.0.11 — playback speed and inserted boss level.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
-- All world menus are visible; only World 1 Level 1 is unlocked at first; Levels 2–4 are implemented and unlock sequentially.
-- World 1 Level 1 starts a simple real-time simulation: ten green cyclops polygons follow a perimeter route toward ten blue capsule rectangles in the center. Each arrival removes one capsule; losing all ten causes GAME OVER. The player can construct bullet towers and defend the capsules; surviving at least one capsule after all ten enemies are resolved wins and unlocks Level 2. Levels 5–40 remain placeholders.
+- All world menus are visible; only World 1 Level 1 is unlocked at first; Levels 2–5 are implemented and unlock sequentially.
+- World 1 Level 1 starts a simple real-time simulation: ten green cyclops polygons follow a perimeter route toward ten blue capsule rectangles in the center. Each arrival removes one capsule; losing all ten causes GAME OVER. The player can construct bullet towers and defend the capsules; surviving at least one capsule after all ten enemies are resolved wins and unlocks Level 2. Levels 6–40 remain placeholders.
 - Sequential unlocks: victory unlocks the next level, including the first level of the next world after level 10. Completed levels remain replayable. Progress is stored locally across restarts.
 - The temporary debug victory button from 0.0.3 is removed so defeat cannot unlock a level. Real victory now unlocks the next level. Exiting a level does not unlock anything.
 - Original 0.0.1 was a blank screen; 0.0.2 added main menu and four-world selection.
@@ -28,7 +28,8 @@ Level 1 user decision: exactly ten human capsules and exactly ten aliens walk th
 The user selected the following designs from the four-map concept board (The Creeps!-inspired layouts):
 - World 1, Level 1 = D (Randloop): rectangular perimeter route, entrance upper left, central cryocapsule station. Purpose: tutorial explaining the controls. Implemented as an open clockwise route with a final inward leg from the left to reach the station; a closed loop would never reach the goal. Basic tutorial controls are implemented in 0.0.6.
 - World 1, Level 2 = B (Spiralweg): clockwise inward spiral, entrance upper left, central station, buildable areas between path segments. Implemented in 0.0.7 with three waves.
-- World 1, Level 3 = C (Doppelkurve): upper-left entrance, winding double bend across the board, station on the right, buildable space inside and around curves. Implemented in 0.0.9; Level 4 reuses the same map.
+- World 1, Level 3 = B (Spiralweg), same as Level 2 with an additional boss wave.
+- World 1, Level 4 = C (Doppelkurve): upper-left entrance, winding double bend across the board, station on the right, buildable space inside and around curves. Originally implemented as Level 3 in 0.0.9; Level 5 now reuses the same map.
 - A (S-Kurve) is not assigned to a level.
 
 Visuals must remain deliberately simple and low-fidelity (flat colors, polygons and rectangles) until the mechanics work; generate polished game assets later. Concept board tower placements, prices and wave counts were not approved; the subsequent explicit user decisions below supersede its example tower types and prices. Landscape orientation and the exact coordinates/travel time of the first prototype are implementation defaults.
@@ -67,6 +68,11 @@ Confirmed by user: add a shop accessible from the world selection, initially wit
 
 CI build 0.0.9 (run 46536069436) succeeded; debug signing key cache was restored and certificate SHA-256 matches the user-tested signing-fixed 0.0.6 APK. Actual update installation has not yet been confirmed.
 
+## Expansion 0.0.11 — 01.12.2026
+
+Confirmed: playback speed button cycles 1x, 2x, 4x in every implemented level. Insert new Level 3 on the same spiral map as Level 2, with three normal waves and an additional wave of larger standard aliens with ten times the HP. Former Levels 3 and 4 become Levels 4 and 5; campaign still totals 40 levels. Slow tower still unlocks after beating Level 2 as previously specified.
+Prototype defaults: three bosses with 30 HP each, same movement speed, reward ($10), capsule loss (one per arrival), spawn interval and slow susceptibility as normal aliens; drawn 1.7x larger. Each level starts at 1x; speed persists between its waves and accelerates the entire combat simulation using repeated bounded substeps (movement, spawning, fire, projectile travel, slow duration). Menus continue pausing simulation; speed cannot skip manual wave starts. Existing player saves with completed former Levels 3/4 temporarily return to Level 3, preserving the shifted prior wins and restoring them after the new boss stage is cleared; no prior completion is falsely assigned to the new boss stage. Shop still contains three placeholder slots.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -75,6 +81,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.10 build and device tests pending.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.11 build and device tests pending.
 
 CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build confirmed for 0.0.9; in-place update remains unverified.

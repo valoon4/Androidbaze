@@ -39,7 +39,7 @@ final class LevelOne {
             {65,130},{130,130},{230,130},{300,100},{300,190},{230,220},
             {330,325},{430,325},{430,225},{450,160},{570,110},{570,285}
     };
-    static final int FAST_HP=2;
+    static final int FAST_HP=2, BOSS_HP=HP*10, BOSS_COUNT=3;
     static final float FAST_SPEED=1.5f;
     final int level;
     final float[][] route, pads;
@@ -48,11 +48,11 @@ final class LevelOne {
     private int wave = 1;
     static final class Alien {
         float distance, x, y;
-        final boolean fast;
+        final boolean fast, boss;
         final int maxHp;
         int hp;
-        Alien(boolean fast) {
-            this.fast=fast; maxHp=fast?FAST_HP:HP; hp=maxHp;
+        Alien(boolean fast, boolean boss) {
+            this.fast=fast; this.boss=boss; maxHp=boss?BOSS_HP:fast?FAST_HP:HP; hp=maxHp;
         }
         float slowRemaining;
         boolean active, resolved;
@@ -66,7 +66,7 @@ final class LevelOne {
             this.x=x; this.y=y; this.target=target; this.damage=damage; this.slow=slow;
         }
     }
-    final Alien[] aliens = new Alien[COUNT];
+    Alien[] aliens;
     final int[] towers, tiers, invested;
     final float[] cooldown;
     final List<Bullet> bullets = new ArrayList<>();
@@ -76,9 +76,9 @@ final class LevelOne {
     LevelOne(int level, boolean slowUnlocked) {
         this.level=level;
         this.slowUnlocked=slowUnlocked;
-        route = level >= 3 ? DOUBLE_ROUTE : level == 2 ? SPIRAL_ROUTE : ROUTE;
-        pads = level >= 3 ? DOUBLE_PADS : level == 2 ? SPIRAL_PADS : PADS;
-        waveCount = level == 1 ? 1 : 3;
+        route = level >= 4 ? DOUBLE_ROUTE : level >= 2 ? SPIRAL_ROUTE : ROUTE;
+        pads = level >= 4 ? DOUBLE_PADS : level >= 2 ? SPIRAL_PADS : PADS;
+        waveCount = level == 1 ? 1 : level == 3 ? 4 : 3;
         towers = new int[pads.length];
         tiers = new int[pads.length];
         invested = new int[pads.length];
@@ -87,18 +87,21 @@ final class LevelOne {
         resetWave();
     }
     private void resetWave() {
-        for(int i=0;i<COUNT;i++) aliens[i]=new Alien(level==4 && i%2==1);
+        aliens=new Alien[bossWave()?BOSS_COUNT:COUNT];
+        for(int i=0;i<aliens.length;i++) aliens[i]=new Alien(level==5 && i%2==1,bossWave());
         elapsed=0; spawned=0; resolved=0;
         bullets.clear();
         java.util.Arrays.fill(cooldown,0);
     }
     int wave() { return wave; }
+    boolean bossWave() { return level==3 && wave==4; }
+    int enemyCount() { return aliens.length; }
     int money() { return money; }
     int capsules() { return COUNT-lost; }
     int spawned() { return spawned; }
     boolean started() { return started; }
     boolean gameOver() { return lost==COUNT; }
-    boolean won() { return wave==waveCount && resolved==COUNT && lost<COUNT; }
+    boolean won() { return wave==waveCount && resolved==aliens.length && lost<COUNT; }
     boolean finished() { return gameOver() || won(); }
     boolean canBuild(int i) { return canBuild(i,GUN); }
     boolean canBuild(int i,int type) {
@@ -161,7 +164,7 @@ final class LevelOne {
             else locate(a);
         }
         if(gameOver()) { bullets.clear(); return; }
-        while(spawned<COUNT && elapsed>=spawned*SPAWN_INTERVAL) {
+        while(spawned<aliens.length && elapsed>=spawned*SPAWN_INTERVAL) {
             Alien a=aliens[spawned++];
             a.active=true; locate(a);
         }
@@ -184,7 +187,7 @@ final class LevelOne {
             }
         }
         if(finished()) { bullets.clear(); return; }
-        if(resolved==COUNT) {
+        if(resolved==aliens.length) {
             wave++; started=false; resetWave(); return;
         }
         for(int i=0;i<towers.length;i++) {
