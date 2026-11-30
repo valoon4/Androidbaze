@@ -9,6 +9,12 @@ final class LevelOne {
     static final int COUNT = 10, START_MONEY = 1000, COST = 100, HP = 3, KILL_REWARD = 10;
     static final float SPAWN_INTERVAL = 1f, TRAVEL_TIME = 16f;
     static final float RANGE = 95f, FIRE_INTERVAL = .45f, BULLET_SPEED = 340f;
+    static final int EMPTY=0, GUN=1, SLOW=2, SLOW_COST=100;
+    static final float SLOW_FACTOR=.5f, SLOW_DURATION=2f, SLOW_INTERVAL=.8f;
+    static final int[] UPGRADE_COST={0,150,250};
+    static final float[] GUN_RANGE={0,95,110,125};
+    static final float[] GUN_INTERVAL={0,.45f,.40f,.35f};
+    final boolean slowUnlocked;
     static final float[][] ROUTE = {
             {0, 76}, {580, 76}, {580, 300}, {64, 300}, {64, 190}, {270, 190}
     };
@@ -32,25 +38,33 @@ final class LevelOne {
     static final class Alien {
         float distance, x, y;
         int hp = HP;
+        float slowRemaining;
         boolean active, resolved;
     }
     static final class Bullet {
         float x, y;
         final Alien target;
-        Bullet(float x, float y, Alien target) { this.x=x; this.y=y; this.target=target; }
+        final int damage;
+        final boolean slow;
+        Bullet(float x, float y, Alien target, int damage, boolean slow) {
+            this.x=x; this.y=y; this.target=target; this.damage=damage; this.slow=slow;
+        }
     }
     final Alien[] aliens = new Alien[COUNT];
-    final boolean[] towers;
+    final int[] towers, tiers, invested;
     final float[] cooldown;
     final List<Bullet> bullets = new ArrayList<>();
     private float elapsed;
     private int spawned, lost, resolved, money = START_MONEY;
     private boolean started;
-    LevelOne(int level) {
+    LevelOne(int level, boolean slowUnlocked) {
+        this.slowUnlocked=slowUnlocked;
         route = level == 2 ? SPIRAL_ROUTE : ROUTE;
         pads = level == 2 ? SPIRAL_PADS : PADS;
         waveCount = level == 2 ? 3 : 1;
-        towers = new boolean[pads.length];
+        towers = new int[pads.length];
+        tiers = new int[pads.length];
+        invested = new int[pads.length];
         cooldown = new float[pads.length];
         routeLength = routeLength();
         resetWave();
@@ -69,12 +83,32 @@ final class LevelOne {
     boolean gameOver() { return lost==COUNT; }
     boolean won() { return wave==waveCount && resolved==COUNT && lost<COUNT; }
     boolean finished() { return gameOver() || won(); }
-    boolean canBuild(int i) {
-        return i>=0 && i<pads.length && !towers[i] && money>=COST && !finished();
+    boolean canBuild(int i) { return canBuild(i,GUN); }
+    boolean canBuild(int i,int type) {
+        return i>=0 && i<pads.length && towers[i]==EMPTY && !finished()
+            && (type==GUN || (type==SLOW && slowUnlocked))
+            && money>=(type==SLOW?SLOW_COST:COST);
     }
-    boolean build(int i) {
-        if (!canBuild(i)) return false;
-        towers[i]=true; money-=COST; return true;
+    boolean build(int i,int type) {
+        if(!canBuild(i,type)) return false;
+        int cost=type==SLOW?SLOW_COST:COST;
+        towers[i]=type; tiers[i]=1; invested[i]=cost; cooldown[i]=0; money-=cost;
+        return true;
+    }
+    int upgradeCost(int i) {
+        return towers[i]==GUN && tiers[i]<3 ? UPGRADE_COST[tiers[i]] : 0;
+    }
+    boolean upgrade(int i) {
+        if(finished() || i<0 || i>=towers.length) return false;
+        int cost=upgradeCost(i);
+        if(cost==0 || money<cost) return false;
+        money-=cost; invested[i]+=cost; tiers[i]++; return true;
+    }
+    int sellValue(int i) { return invested[i]/2; }
+    boolean sell(int i) {
+        if(finished() || i<0 || i>=towers.length || towers[i]==EMPTY) return false;
+        money+=sellValue(i); towers[i]=EMPTY; tiers[i]=0; invested[i]=0; cooldown[i]=0;
+        return true;
     }
     void start() { if (!finished() && !started) started=true; }
     float segmentLength(int i) {
@@ -103,7 +137,9 @@ final class LevelOne {
         elapsed+=dt;
         for(Alien a:aliens) {
             if(!a.active) continue;
-            a.distance+=dt*routeLength/TRAVEL_TIME;
+            float slowTime=Math.min(dt,a.slowRemaining);
+            a.distance+=(dt-slowTime*(1f-SLOW_FACTOR))*routeLength/TRAVEL_TIME;
+            a.slowRemaining=Math.max(0,a.slowRemaining-dt);
             if(a.distance>=routeLength) { resolve(a,true); if(gameOver()) break; }
             else locate(a);
         }
@@ -119,7 +155,12 @@ final class LevelOne {
             float dx=b.target.x-b.x,dy=b.target.y-b.y;
             float d=(float)Math.hypot(dx,dy), step=BULLET_SPEED*dt;
             if(d<=step) {
-                if(--b.target.hp<=0) resolve(b.target,false);
+                if(b.slow) {
+                    b.target.slowRemaining=Math.max(b.target.slowRemaining,SLOW_DURATION);
+                } else {
+                    b.target.hp-=b.damage;
+                    if(b.target.hp<=0) resolve(b.target,false);
+                }
                 it.remove();
             } else {
                 b.x+=dx*step/d; b.y+=dy*step/d;
@@ -130,18 +171,22 @@ final class LevelOne {
             wave++; started=false; resetWave(); return;
         }
         for(int i=0;i<towers.length;i++) {
-            if(!towers[i]) continue;
+            if(towers[i]==EMPTY) continue;
+            boolean slow=towers[i]==SLOW;
+            float range=slow?RANGE:GUN_RANGE[tiers[i]];
             cooldown[i]=Math.max(0,cooldown[i]-dt);
             if(cooldown[i]>0) continue;
             Alien target=null;
             float x=pads[i][0],y=pads[i][1];
             for(Alien a:aliens) {
-                if(a.active && Math.hypot(a.x-x,a.y-y)<=RANGE
-                        && (target==null || a.distance>target.distance)) target=a;
+                if(a.active && Math.hypot(a.x-x,a.y-y)<=range
+                        && (target==null || (slow && a.slowRemaining<target.slowRemaining-.01f)
+                            || ((!slow || Math.abs(a.slowRemaining-target.slowRemaining)<.01f)
+                                && a.distance>target.distance))) target=a;
             }
             if(target!=null) {
-                bullets.add(new Bullet(x,y,target));
-                cooldown[i]=FIRE_INTERVAL;
+                bullets.add(new Bullet(x,y,target,slow?0:tiers[i],slow));
+                cooldown[i]=slow?SLOW_INTERVAL:GUN_INTERVAL[tiers[i]];
             }
         }
     }

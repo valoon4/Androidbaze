@@ -19,8 +19,8 @@ final class LevelOneView extends View {
     private final Runnable ended;
     private boolean running, reported, choosing;
     private long lastFrame;
-    LevelOneView(Context context,int level,Runnable ended,Runnable waveReady) {
-        super(context); this.sim=new LevelOne(level); this.ended=ended; this.waveReady=waveReady; setBackgroundColor(0xFF202020);
+    LevelOneView(Context context,int level,boolean slowUnlocked,Runnable ended,Runnable waveReady) {
+        super(context); this.sim=new LevelOne(level,slowUnlocked); this.ended=ended; this.waveReady=waveReady; setBackgroundColor(0xFF202020);
     }
     boolean won() { return sim.won(); }
     void startWave() { sim.start(); invalidate(); }
@@ -44,7 +44,7 @@ final class LevelOneView extends View {
         float x=a.x,y=a.y;
         shape.reset(); shape.moveTo(x,y-10); shape.lineTo(x+9,y-3);
         shape.lineTo(x+6,y+9); shape.lineTo(x-6,y+9); shape.lineTo(x-9,y-3);
-        shape.close(); paint.setColor(0xFF77CC44); c.drawPath(shape,paint);
+        shape.close(); paint.setColor(a.slowRemaining>0?0xFF49C7E9:0xFF77CC44); c.drawPath(shape,paint);
         paint.setColor(Color.WHITE); c.drawCircle(x,y-2,4,paint);
         paint.setColor(Color.BLACK); c.drawCircle(x+1,y-2,2,paint);
         paint.setColor(0xFFAA3333); c.drawRect(x-9,y-15,x+9,y-12,paint);
@@ -60,22 +60,44 @@ final class LevelOneView extends View {
         float y=(event.getY()-(getHeight()-MAP_H*s)/2)/s;
         for(int i=0;i<sim.pads.length;i++) {
             float[] p=sim.pads[i];
-            if(Math.abs(x-p[0])<=19 && Math.abs(y-p[1])<=19 && !sim.towers[i]) {
-                final int pad=i;
-                choosing=true;
-                AlertDialog dialog=new AlertDialog.Builder(getContext())
-                    .setTitle("Turm auswählen")
-                    .setItems(new String[]{"Kugelturm – 100 $"},(d,which)->{
-                        if(!sim.build(pad))
-                            android.widget.Toast.makeText(getContext(),"Nicht genug Geld",android.widget.Toast.LENGTH_SHORT).show();
-                        invalidate();
-                    }).setNegativeButton("Abbrechen",null).create();
-                dialog.setOnDismissListener(d->{choosing=false; lastFrame=SystemClock.uptimeMillis(); invalidate();});
-                dialog.show();
+            if(Math.abs(x-p[0])<=19 && Math.abs(y-p[1])<=19) {
+                showTowerMenu(i);
                 break;
             }
         }
         return true;
+    }
+    private void showTowerMenu(int pad) {
+        choosing=true;
+        AlertDialog.Builder builder=new AlertDialog.Builder(getContext());
+        if(sim.towers[pad]==LevelOne.EMPTY) {
+            String[] options=sim.slowUnlocked
+                    ? new String[]{"Kugelturm – 100 $","Slow-Turm – 100 $"}
+                    : new String[]{"Kugelturm – 100 $"};
+            builder.setTitle("Turm auswählen").setItems(options,(d,which)->{
+                if(!sim.build(pad,which==0?LevelOne.GUN:LevelOne.SLOW)) noMoney();
+            });
+        } else {
+            boolean gun=sim.towers[pad]==LevelOne.GUN;
+            int tier=sim.tiers[pad], cost=sim.upgradeCost(pad);
+            String sell="Verkaufen – +"+sim.sellValue(pad)+" $";
+            builder.setTitle(gun?"Kugelturm – Stufe "+tier:"Slow-Turm");
+            builder.setMessage(gun
+                    ? "Schaden: "+tier+" | Reichweite: "+(int)LevelOne.GUN_RANGE[tier]
+                        +" | Intervall: "+LevelOne.GUN_INTERVAL[tier]+" s"
+                    : "0 Schaden | 50 % langsamer für 2 s");
+            // Use dialog buttons because a message and list cannot be displayed together reliably.
+            if(cost>0) builder.setPositiveButton("Upgrade – "+cost+" $",(d,w)->{
+                if(!sim.upgrade(pad)) noMoney();
+            });
+            builder.setNeutralButton(sell,(d,w)->sim.sell(pad));
+        }
+        AlertDialog dialog=builder.setNegativeButton("Abbrechen",null).create();
+        dialog.setOnDismissListener(d->{choosing=false; lastFrame=SystemClock.uptimeMillis(); invalidate();});
+        dialog.show();
+    }
+    private void noMoney() {
+        android.widget.Toast.makeText(getContext(),"Nicht genug Geld",android.widget.Toast.LENGTH_SHORT).show();
     }
     @Override public boolean performClick() { super.performClick(); return true; }
     @Override protected void onDraw(Canvas c) {
@@ -101,10 +123,12 @@ final class LevelOneView extends View {
         }
         for(int i=0;i<sim.pads.length;i++) {
             float x=sim.pads[i][0],y=sim.pads[i][1];
-            paint.setColor(sim.towers[i]?0xFFAAAAAA:0xFF555555);
+            paint.setColor(sim.towers[i]==LevelOne.SLOW?0xFF49C7E9:sim.towers[i]==LevelOne.GUN?0xFFAAAAAA:0xFF555555);
             c.drawRect(x-15,y-15,x+15,y+15,paint);
-            if(sim.towers[i]) {
+            if(sim.towers[i]!=LevelOne.EMPTY) {
                 paint.setColor(0xFF222222); c.drawRect(x-5,y-19,x+5,y+5,paint);
+                paint.setColor(Color.BLACK); paint.setTextSize(11);
+                c.drawText(sim.towers[i]==LevelOne.SLOW?"S":String.valueOf(sim.tiers[i]),x-3,y+12,paint);
             } else {
                 paint.setColor(sim.canBuild(i)?Color.WHITE:0xFF999999);
                 c.drawRect(x-8,y-2,x+8,y+2,paint);
@@ -112,8 +136,10 @@ final class LevelOneView extends View {
             }
         }
         for(LevelOne.Alien a:sim.aliens) if(a.active) drawAlien(c,a);
-        paint.setColor(0xFFFFFF33);
-        for(LevelOne.Bullet b:sim.bullets) c.drawCircle(b.x,b.y,3,paint);
+        for(LevelOne.Bullet b:sim.bullets) {
+            paint.setColor(b.slow?0xFF49C7E9:0xFFFFFF33);
+            c.drawCircle(b.x,b.y,3,paint);
+        }
         paint.setColor(Color.WHITE); paint.setTextSize(15);
         c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
         c.drawText("Aliens: "+sim.spawned()+"/10",165,24,paint);

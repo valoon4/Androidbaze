@@ -144,10 +144,12 @@ public class MainActivity extends Activity {
         Button start = new Button(this);
         start.setText("Welle starten");
         final int currentLevel=level;
-        levelView = new LevelOneView(this, level, () -> {
+        levelView = new LevelOneView(this, level, clearedThrough() >= 2, () -> {
             if (levelView == null || screen != GAME || world != 1 || level != currentLevel) return;
             if (levelView.won()) {
+                boolean newSlowUnlock = currentLevel == 2 && clearedThrough() < 2;
                 onLevelWon();
+                if (newSlowUnlock) android.widget.Toast.makeText(this, "Slow-Turm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
                 next.setVisibility(View.VISIBLE);
             }
             retry.setVisibility(View.VISIBLE);

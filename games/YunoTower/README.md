@@ -1,6 +1,6 @@
 # YUNO TOWER
 
-Version 0.0.7 — kill rewards and Level 2 with three waves.
+Version 0.0.8 — gun upgrades, tower selling and unlockable slowing tower.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -48,8 +48,13 @@ Baseline source: commit 0c2c5b3b77581804c88720d9968b702ff2ca68f1 (gameplay); sig
 
 ## Expansion 0.0.7 — 01.12.2026
 
-Confirmed: each defeated alien awards $10 (no reward for arrivals); Level 2 follows the same gameplay as Level 1 but has three waves, using the previously selected B spiral map. Level 3 remains assigned to C. Tower upgrades are the next planned feature; upgrade costs and stats await user decisions, not implemented yet.
+Confirmed: each defeated alien awards $10 (no reward for arrivals); Level 2 follows the same gameplay as Level 1 but has three waves, using the previously selected B spiral map. Level 3 remains assigned to C. Tower upgrades were subsequently accepted and implemented in 0.0.8.
 Implementation defaults: 10 standard aliens per wave, $1000 and ten capsules at the start of Level 2, same basic tower stats and 16-second travel time, manual next-wave start after all enemies resolve, towers/money/remaining capsules persist between waves, win only after wave 3 with at least one capsule remaining. Level 1 gameplay stays the same except for the kill reward. No automatic enemy scaling. The original 0.0.6 baseline remains preserved in Git history.
+
+## Expansion 0.0.8 — 01.12.2026
+
+Confirmed: gun upgrade proposal accepted (tier 1 $100, damage 1, interval .45s, range 95; tier 2 upgrade $150, damage 2, interval .40s, range 110; tier 3 upgrade $250, damage 3, interval .35s, range 125). Tap a built tower to upgrade or sell. User requested sale for half the build cost; implemented as half the total invested (including upgrades), provisional interpretation: $50/$125/$250. No sale while level is finished.
+Second tower: Slow-Turm, shoots projectiles that slow enemies without damage; unlock only after clearing Level 2, persisted via existing campaign progress. Available on replays after unlock; Level 3 itself remains a placeholder pending its gameplay definition. Temporary balance defaults: $100 build price, range 95, shot interval .8s, 50% movement reduction for 2 seconds, refresh duration on repeated hits without stacking intensity, prefers less-slowed targets, no upgrades yet. All these slow-tower balance values and replay availability are implementation assumptions. Blue polygons/projectiles mark slow effects, minimal UI remains intact.
 
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
@@ -59,6 +64,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.7 pending.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.8 build and device test pending.
 
 CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build and in-place update remain unverified.
