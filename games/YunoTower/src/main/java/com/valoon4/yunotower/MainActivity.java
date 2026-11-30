@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
             levelView = null;
         }
         screen = destination;
-        if (screen == GAME && world == 1 && level == 1) {
+        if (screen == GAME && world == 1 && (level == 1 || level == 2)) {
             showLevelOne();
             return;
         }
@@ -134,30 +134,39 @@ public class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setFitsSystemWindows(true);
         content.setOrientation(LinearLayout.VERTICAL);
-        addTitle(content, "Welt 1 – Level 1: Tutorial");
+        addTitle(content, level == 1 ? "Welt 1 – Level 1: Tutorial" : "Welt 1 – Level 2");
         Button retry = new Button(this);
         retry.setText("Erneut versuchen");
         retry.setVisibility(View.GONE);
         Button next = new Button(this);
         next.setText("Weiter zur Levelauswahl");
         next.setVisibility(View.GONE);
-        levelView = new LevelOneView(this, () -> {
-            if (levelView == null || screen != GAME || world != 1 || level != 1) return;
+        Button start = new Button(this);
+        start.setText("Welle starten");
+        final int currentLevel=level;
+        levelView = new LevelOneView(this, level, () -> {
+            if (levelView == null || screen != GAME || world != 1 || level != currentLevel) return;
             if (levelView.won()) {
                 onLevelWon();
                 next.setVisibility(View.VISIBLE);
             }
             retry.setVisibility(View.VISIBLE);
+        }, () -> {
+            if (levelView != null && screen == GAME && world == 1 && level == currentLevel) {
+                start.setText("Nächste Welle starten");
+                start.setVisibility(View.VISIBLE);
+            }
         });
         content.addView(levelView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         retry.setOnClickListener(v -> showScreen(GAME));
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
-        Button start = addButton(controls, "Welle starten", v -> {
+        start.setOnClickListener(v -> {
             if (levelView != null) levelView.startWave();
             v.setVisibility(View.GONE);
         });
+        controls.addView(start);
         controls.addView(retry);
         next.setOnClickListener(v -> showScreen(LEVELS));
         controls.addView(next);

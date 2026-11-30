@@ -6,7 +6,7 @@ import java.util.List;
 
 /** Pure simulation; coordinates and combat are independent of Android rendering. */
 final class LevelOne {
-    static final int COUNT = 10, START_MONEY = 1000, COST = 100, HP = 3;
+    static final int COUNT = 10, START_MONEY = 1000, COST = 100, HP = 3, KILL_REWARD = 10;
     static final float SPAWN_INTERVAL = 1f, TRAVEL_TIME = 16f;
     static final float RANGE = 95f, FIRE_INTERVAL = .45f, BULLET_SPEED = 340f;
     static final float[][] ROUTE = {
@@ -17,7 +17,18 @@ final class LevelOne {
             {530, 220}, {475, 255}, {365, 270}, {240, 260}, {135, 250},
             {116, 160}, {220, 230}
     };
-    static final float ROUTE_LENGTH = routeLength();
+    private static final float[][] SPIRAL_ROUTE = {
+            {0,76},{590,76},{590,324},{50,324},{50,146},
+            {500,146},{500,255},{145,255},{145,194},{270,194}
+    };
+    private static final float[][] SPIRAL_PADS = {
+            {110,111},{210,111},{310,111},{430,111},{540,114},
+            {545,200},{545,285},{430,289},{310,289},{220,289},{95,205},{95,282}
+    };
+    final float[][] route, pads;
+    final float routeLength;
+    final int waveCount;
+    private int wave = 1;
     static final class Alien {
         float distance, x, y;
         int hp = HP;
@@ -29,58 +40,74 @@ final class LevelOne {
         Bullet(float x, float y, Alien target) { this.x=x; this.y=y; this.target=target; }
     }
     final Alien[] aliens = new Alien[COUNT];
-    final boolean[] towers = new boolean[PADS.length];
-    final float[] cooldown = new float[PADS.length];
+    final boolean[] towers;
+    final float[] cooldown;
     final List<Bullet> bullets = new ArrayList<>();
     private float elapsed;
     private int spawned, lost, resolved, money = START_MONEY;
     private boolean started;
-    LevelOne() { for (int i=0;i<COUNT;i++) aliens[i]=new Alien(); }
+    LevelOne(int level) {
+        route = level == 2 ? SPIRAL_ROUTE : ROUTE;
+        pads = level == 2 ? SPIRAL_PADS : PADS;
+        waveCount = level == 2 ? 3 : 1;
+        towers = new boolean[pads.length];
+        cooldown = new float[pads.length];
+        routeLength = routeLength();
+        resetWave();
+    }
+    private void resetWave() {
+        for(int i=0;i<COUNT;i++) aliens[i]=new Alien();
+        elapsed=0; spawned=0; resolved=0;
+        bullets.clear();
+        java.util.Arrays.fill(cooldown,0);
+    }
+    int wave() { return wave; }
     int money() { return money; }
     int capsules() { return COUNT-lost; }
     int spawned() { return spawned; }
     boolean started() { return started; }
     boolean gameOver() { return lost==COUNT; }
-    boolean won() { return resolved==COUNT && lost<COUNT; }
+    boolean won() { return wave==waveCount && resolved==COUNT && lost<COUNT; }
     boolean finished() { return gameOver() || won(); }
     boolean canBuild(int i) {
-        return i>=0 && i<PADS.length && !towers[i] && money>=COST && !finished();
+        return i>=0 && i<pads.length && !towers[i] && money>=COST && !finished();
     }
     boolean build(int i) {
         if (!canBuild(i)) return false;
         towers[i]=true; money-=COST; return true;
     }
-    void start() { if (!finished()) started=true; }
-    static float segmentLength(int i) {
-        return (float)Math.hypot(ROUTE[i+1][0]-ROUTE[i][0], ROUTE[i+1][1]-ROUTE[i][1]);
+    void start() { if (!finished() && !started) started=true; }
+    float segmentLength(int i) {
+        return (float)Math.hypot(route[i+1][0]-route[i][0], route[i+1][1]-route[i][1]);
     }
-    private static float routeLength() {
+    private float routeLength() {
         float result=0;
-        for(int i=0;i<ROUTE.length-1;i++) result+=segmentLength(i);
+        for(int i=0;i<route.length-1;i++) result+=segmentLength(i);
         return result;
     }
-    private static void locate(Alien a) {
+    private void locate(Alien a) {
         float d=a.distance;
         int i=0;
-        while(i<ROUTE.length-2 && d>segmentLength(i)) d-=segmentLength(i++);
+        while(i<route.length-2 && d>segmentLength(i)) d-=segmentLength(i++);
         float t=Math.min(1f,d/segmentLength(i));
-        a.x=ROUTE[i][0]+t*(ROUTE[i+1][0]-ROUTE[i][0]);
-        a.y=ROUTE[i][1]+t*(ROUTE[i+1][1]-ROUTE[i][1]);
+        a.x=route[i][0]+t*(route[i+1][0]-route[i][0]);
+        a.y=route[i][1]+t*(route[i+1][1]-route[i][1]);
     }
     private void resolve(Alien a, boolean escaped) {
         if(a.resolved) return;
         a.active=false; a.resolved=true; resolved++;
-        if(escaped) lost++;
+        if(escaped) lost++; else money+=KILL_REWARD;
     }
     void advance(float dt) {
         if(!started || finished() || dt<=0) return;
         elapsed+=dt;
         for(Alien a:aliens) {
             if(!a.active) continue;
-            a.distance+=dt*ROUTE_LENGTH/TRAVEL_TIME;
-            if(a.distance>=ROUTE_LENGTH) resolve(a,true);
+            a.distance+=dt*routeLength/TRAVEL_TIME;
+            if(a.distance>=routeLength) { resolve(a,true); if(gameOver()) break; }
             else locate(a);
         }
+        if(gameOver()) { bullets.clear(); return; }
         while(spawned<COUNT && elapsed>=spawned*SPAWN_INTERVAL) {
             Alien a=aliens[spawned++];
             a.active=true; locate(a);
@@ -99,12 +126,15 @@ final class LevelOne {
             }
         }
         if(finished()) { bullets.clear(); return; }
+        if(resolved==COUNT) {
+            wave++; started=false; resetWave(); return;
+        }
         for(int i=0;i<towers.length;i++) {
             if(!towers[i]) continue;
             cooldown[i]=Math.max(0,cooldown[i]-dt);
             if(cooldown[i]>0) continue;
             Alien target=null;
-            float x=PADS[i][0],y=PADS[i][1];
+            float x=pads[i][0],y=pads[i][1];
             for(Alien a:aliens) {
                 if(a.active && Math.hypot(a.x-x,a.y-y)<=RANGE
                         && (target==null || a.distance>target.distance)) target=a;

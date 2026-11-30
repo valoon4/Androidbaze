@@ -14,12 +14,13 @@ final class LevelOneView extends View {
     private static final float MAP_W=640f, MAP_H=360f;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path shape=new Path();
-    private final LevelOne sim=new LevelOne();
+    private final LevelOne sim;
+    private final Runnable waveReady;
     private final Runnable ended;
     private boolean running, reported, choosing;
     private long lastFrame;
-    LevelOneView(Context context,Runnable ended) {
-        super(context); this.ended=ended; setBackgroundColor(0xFF202020);
+    LevelOneView(Context context,int level,Runnable ended,Runnable waveReady) {
+        super(context); this.sim=new LevelOne(level); this.ended=ended; this.waveReady=waveReady; setBackgroundColor(0xFF202020);
     }
     boolean won() { return sim.won(); }
     void startWave() { sim.start(); invalidate(); }
@@ -31,7 +32,7 @@ final class LevelOneView extends View {
     @Override protected void onDetachedFromWindow() { pause(); super.onDetachedFromWindow(); }
     private float scale() { return Math.min(getWidth()/MAP_W,getHeight()/MAP_H); }
     private void drawRoute(Canvas c) {
-        float[][] route=LevelOne.ROUTE;
+        float[][] route=sim.route;
         shape.reset(); shape.moveTo(route[0][0],route[0][1]);
         for(int i=1;i<route.length;i++) shape.lineTo(route[i][0],route[i][1]);
         paint.setColor(0xFF777777); paint.setStyle(Paint.Style.STROKE);
@@ -57,8 +58,8 @@ final class LevelOneView extends View {
         float s=scale();
         float x=(event.getX()-(getWidth()-MAP_W*s)/2)/s;
         float y=(event.getY()-(getHeight()-MAP_H*s)/2)/s;
-        for(int i=0;i<LevelOne.PADS.length;i++) {
-            float[] p=LevelOne.PADS[i];
+        for(int i=0;i<sim.pads.length;i++) {
+            float[] p=sim.pads[i];
             if(Math.abs(x-p[0])<=19 && Math.abs(y-p[1])<=19 && !sim.towers[i]) {
                 final int pad=i;
                 choosing=true;
@@ -81,7 +82,9 @@ final class LevelOneView extends View {
         super.onDraw(c);
         if(running) {
             long now=SystemClock.uptimeMillis();
+            boolean wasStarted=sim.started();
             if(!choosing) sim.advance(Math.min(.05f,(now-lastFrame)/1000f));
+            if(wasStarted && !sim.started() && !sim.finished()) post(waveReady);
             lastFrame=now;
         }
         float s=scale(); if(s<=0) return;
@@ -89,13 +92,15 @@ final class LevelOneView extends View {
         paint.setColor(0xFF31412D); c.drawRect(0,38,MAP_W,MAP_H,paint);
         drawRoute(c);
         paint.setColor(0xFF999999); c.drawRect(0,53,26,99,paint);
-        paint.setColor(0xFF555555); c.drawRect(270,145,410,237,paint);
+        paint.setColor(0xFF555555);
+        boolean spiral=sim.waveCount>1;
+        c.drawRect(270,spiral?175:145,410,spiral?231:237,paint);
         for(int i=0;i<sim.capsules();i++) {
-            float x=280+(i%5)*24,y=154+(i/5)*37;
-            paint.setColor(0xFF49C7E9); c.drawRect(x,y,x+17,y+29,paint);
+            float x=280+(i%5)*24,y=spiral?180+(i/5)*25:154+(i/5)*37;
+            paint.setColor(0xFF49C7E9); c.drawRect(x,y,x+17,y+(spiral?20:29),paint);
         }
-        for(int i=0;i<LevelOne.PADS.length;i++) {
-            float x=LevelOne.PADS[i][0],y=LevelOne.PADS[i][1];
+        for(int i=0;i<sim.pads.length;i++) {
+            float x=sim.pads[i][0],y=sim.pads[i][1];
             paint.setColor(sim.towers[i]?0xFFAAAAAA:0xFF555555);
             c.drawRect(x-15,y-15,x+15,y+15,paint);
             if(sim.towers[i]) {
@@ -113,10 +118,10 @@ final class LevelOneView extends View {
         c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
         c.drawText("Aliens: "+sim.spawned()+"/10",165,24,paint);
         c.drawText("$ "+sim.money(),330,24,paint);
-        c.drawText("Tutorial",500,24,paint);
+        c.drawText(sim.waveCount==1?"Tutorial":"Welle "+sim.wave()+"/"+sim.waveCount,500,24,paint);
         if(!sim.started()) {
             paint.setColor(Color.WHITE); paint.setTextSize(14);
-            c.drawText("+ antippen, Kugelturm auswählen, dann Welle starten.",95,347,paint);
+            c.drawText(sim.wave()==1?"+ antippen, Kugelturm auswählen, dann Welle starten.":"Weitere Türme bauen oder nächste Welle starten.",95,355,paint);
         }
         if(sim.finished()) {
             paint.setColor(0xFF202020); c.drawRect(216,112,424,147,paint);

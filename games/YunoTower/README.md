@@ -1,11 +1,11 @@
 # YUNO TOWER
 
-Version 0.0.6 — first build-and-combat tutorial prototype.
+Version 0.0.7 — kill rewards and Level 2 with three waves.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
-- All world menus are visible; only World 1 Level 1 is playable at first.
-- World 1 Level 1 starts a simple real-time simulation: ten green cyclops polygons follow a perimeter route toward ten blue capsule rectangles in the center. Each arrival removes one capsule; losing all ten causes GAME OVER. The player can construct bullet towers and defend the capsules; surviving at least one capsule after all ten enemies are resolved wins and unlocks Level 2. Other levels remain placeholders.
+- All world menus are visible; only World 1 Level 1 is unlocked at first; Level 2 is implemented and unlocks after winning Level 1.
+- World 1 Level 1 starts a simple real-time simulation: ten green cyclops polygons follow a perimeter route toward ten blue capsule rectangles in the center. Each arrival removes one capsule; losing all ten causes GAME OVER. The player can construct bullet towers and defend the capsules; surviving at least one capsule after all ten enemies are resolved wins and unlocks Level 2. Levels 3–40 remain placeholders.
 - Sequential unlocks: victory unlocks the next level, including the first level of the next world after level 10. Completed levels remain replayable. Progress is stored locally across restarts.
 - The temporary debug victory button from 0.0.3 is removed so defeat cannot unlock a level. Real victory now unlocks the next level. Exiting a level does not unlock anything.
 - Original 0.0.1 was a blank screen; 0.0.2 added main menu and four-world selection.
@@ -27,7 +27,7 @@ Level 1 user decision: exactly ten human capsules and exactly ten aliens walk th
 
 The user selected the following designs from the four-map concept board (The Creeps!-inspired layouts):
 - World 1, Level 1 = D (Randloop): rectangular perimeter route, entrance upper left, central cryocapsule station. Purpose: tutorial explaining the controls. Implemented as an open clockwise route with a final inward leg from the left to reach the station; a closed loop would never reach the goal. Basic tutorial controls are implemented in 0.0.6.
-- World 1, Level 2 = B (Spiralweg): clockwise inward spiral, entrance upper left, central station, buildable areas between path segments. Layout decision recorded; not yet implemented.
+- World 1, Level 2 = B (Spiralweg): clockwise inward spiral, entrance upper left, central station, buildable areas between path segments. Implemented in 0.0.7 with three waves.
 - World 1, Level 3 = C (Doppelkurve): upper-left entrance, winding double bend across the board, station on the right, buildable space inside and around curves. Layout decision recorded; not yet implemented.
 - A (S-Kurve) is not assigned to a level.
 
@@ -46,6 +46,11 @@ Preserve the accepted interaction flow and existing mechanics when expanding the
 
 Baseline source: commit 0c2c5b3b77581804c88720d9968b702ff2ca68f1 (gameplay); signing-fixed build commit de58b998798e9fe349df3df16b75c0733931ae68, Actions run 46533865670, artifact 15431389033. CI APK signature verification and initial cache save succeeded. User device installation and Level 1 play confirmed; specific victory/defeat outcomes, cross-build update installation and other levels are not separately verified.
 
+## Expansion 0.0.7 — 01.12.2026
+
+Confirmed: each defeated alien awards $10 (no reward for arrivals); Level 2 follows the same gameplay as Level 1 but has three waves, using the previously selected B spiral map. Level 3 remains assigned to C. Tower upgrades are the next planned feature; upgrade costs and stats await user decisions, not implemented yet.
+Implementation defaults: 10 standard aliens per wave, $1000 and ten capsules at the start of Level 2, same basic tower stats and 16-second travel time, manual next-wave start after all enemies resolve, towers/money/remaining capsules persist between waves, win only after wave 3 with at least one capsule remaining. Level 1 gameplay stays the same except for the kill reward. No automatic enemy scaling. The original 0.0.6 baseline remains preserved in Git history.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -54,6 +59,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; see accepted baseline above.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.7 pending.
 
 CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build and in-place update remain unverified.
