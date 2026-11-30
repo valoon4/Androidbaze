@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
             levelView = null;
         }
         screen = destination;
-        if (screen == GAME && world == 1 && (level == 1 || level == 2)) {
+        if (screen == GAME && world == 1 && (level >= 1 && level <= 4)) {
             showLevelOne();
             return;
         }
@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setFitsSystemWindows(true);
         content.setOrientation(LinearLayout.VERTICAL);
-        addTitle(content, level == 1 ? "Welt 1 – Level 1: Tutorial" : "Welt 1 – Level 2");
+        addTitle(content, level == 1 ? "Welt 1 – Level 1: Tutorial" : "Welt 1 – Level " + level);
         Button retry = new Button(this);
         retry.setText("Erneut versuchen");
         retry.setVisibility(View.GONE);

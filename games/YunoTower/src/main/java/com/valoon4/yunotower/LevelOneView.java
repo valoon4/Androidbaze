@@ -42,13 +42,20 @@ final class LevelOneView extends View {
     }
     private void drawAlien(Canvas c,LevelOne.Alien a) {
         float x=a.x,y=a.y;
-        shape.reset(); shape.moveTo(x,y-10); shape.lineTo(x+9,y-3);
-        shape.lineTo(x+6,y+9); shape.lineTo(x-6,y+9); shape.lineTo(x-9,y-3);
-        shape.close(); paint.setColor(a.slowRemaining>0?0xFF49C7E9:0xFF77CC44); c.drawPath(shape,paint);
+        shape.reset();
+        if(a.fast) {
+            shape.moveTo(x,y-10); shape.lineTo(x+8,y); shape.lineTo(x,y+9); shape.lineTo(x-8,y);
+        } else {
+            shape.moveTo(x,y-10); shape.lineTo(x+9,y-3);
+            shape.lineTo(x+6,y+9); shape.lineTo(x-6,y+9); shape.lineTo(x-9,y-3);
+        }
+        shape.close();
+        paint.setColor(a.slowRemaining>0?0xFF49C7E9:a.fast?0xFFFF9933:0xFF77CC44);
+        c.drawPath(shape,paint);
         paint.setColor(Color.WHITE); c.drawCircle(x,y-2,4,paint);
         paint.setColor(Color.BLACK); c.drawCircle(x+1,y-2,2,paint);
         paint.setColor(0xFFAA3333); c.drawRect(x-9,y-15,x+9,y-12,paint);
-        paint.setColor(0xFF66DD55); c.drawRect(x-9,y-15,x-9+18f*a.hp/LevelOne.HP,y-12,paint);
+        paint.setColor(0xFF66DD55); c.drawRect(x-9,y-15,x-9+18f*a.hp/a.maxHp,y-12,paint);
     }
     @Override public boolean onTouchEvent(MotionEvent event) {
         if(event.getAction()==MotionEvent.ACTION_DOWN) return true;
@@ -115,11 +122,15 @@ final class LevelOneView extends View {
         drawRoute(c);
         paint.setColor(0xFF999999); c.drawRect(0,53,26,99,paint);
         paint.setColor(0xFF555555);
-        boolean spiral=sim.waveCount>1;
-        c.drawRect(270,spiral?175:145,410,spiral?231:237,paint);
+        boolean spiral=sim.level==2;
+        boolean doubleCurve=sim.level>=3;
+        if(doubleCurve) c.drawRect(550,150,630,250,paint);
+        else c.drawRect(270,spiral?175:145,410,spiral?231:237,paint);
         for(int i=0;i<sim.capsules();i++) {
-            float x=280+(i%5)*24,y=spiral?180+(i/5)*25:154+(i/5)*37;
-            paint.setColor(0xFF49C7E9); c.drawRect(x,y,x+17,y+(spiral?20:29),paint);
+            float x=doubleCurve?560+(i%2)*34:280+(i%5)*24;
+            float y=doubleCurve?155+(i/2)*19:spiral?180+(i/5)*25:154+(i/5)*37;
+            paint.setColor(0xFF49C7E9);
+            c.drawRect(x,y,x+(doubleCurve?24:17),y+(doubleCurve?15:spiral?20:29),paint);
         }
         for(int i=0;i<sim.pads.length;i++) {
             float x=sim.pads[i][0],y=sim.pads[i][1];
@@ -147,7 +158,11 @@ final class LevelOneView extends View {
         c.drawText(sim.waveCount==1?"Tutorial":"Welle "+sim.wave()+"/"+sim.waveCount,500,24,paint);
         if(!sim.started()) {
             paint.setColor(Color.WHITE); paint.setTextSize(14);
-            c.drawText(sim.wave()==1?"+ antippen, Kugelturm auswählen, dann Welle starten.":"Weitere Türme bauen oder nächste Welle starten.",95,355,paint);
+            String hint=sim.wave()>1?"Weitere Türme bauen oder nächste Welle starten."
+                    :sim.level==3?"Neu: Slow-Turm bremst Aliens. Kombiniere ihn mit Kugeltürmen!"
+                    :sim.level==4?"Neu: Orange Aliens sind schneller, haben aber weniger HP."
+                    :"+ antippen, Kugelturm auswählen, dann Welle starten.";
+            c.drawText(hint,85,355,paint);
         }
         if(sim.finished()) {
             paint.setColor(0xFF202020); c.drawRect(216,112,424,147,paint);

@@ -31,13 +31,29 @@ final class LevelOne {
             {110,111},{210,111},{310,111},{430,111},{540,114},
             {545,200},{545,285},{430,289},{310,289},{220,289},{95,205},{95,282}
     };
+    private static final float[][] DOUBLE_ROUTE = {
+            {0,76},{180,76},{180,275},{380,275},
+            {380,110},{500,110},{500,200},{550,200}
+    };
+    private static final float[][] DOUBLE_PADS = {
+            {65,130},{130,130},{230,130},{300,100},{300,190},{230,220},
+            {330,325},{430,325},{430,225},{450,160},{570,110},{570,285}
+    };
+    static final int FAST_HP=2;
+    static final float FAST_SPEED=1.5f;
+    final int level;
     final float[][] route, pads;
     final float routeLength;
     final int waveCount;
     private int wave = 1;
     static final class Alien {
         float distance, x, y;
-        int hp = HP;
+        final boolean fast;
+        final int maxHp;
+        int hp;
+        Alien(boolean fast) {
+            this.fast=fast; maxHp=fast?FAST_HP:HP; hp=maxHp;
+        }
         float slowRemaining;
         boolean active, resolved;
     }
@@ -58,10 +74,11 @@ final class LevelOne {
     private int spawned, lost, resolved, money = START_MONEY;
     private boolean started;
     LevelOne(int level, boolean slowUnlocked) {
+        this.level=level;
         this.slowUnlocked=slowUnlocked;
-        route = level == 2 ? SPIRAL_ROUTE : ROUTE;
-        pads = level == 2 ? SPIRAL_PADS : PADS;
-        waveCount = level == 2 ? 3 : 1;
+        route = level >= 3 ? DOUBLE_ROUTE : level == 2 ? SPIRAL_ROUTE : ROUTE;
+        pads = level >= 3 ? DOUBLE_PADS : level == 2 ? SPIRAL_PADS : PADS;
+        waveCount = level == 1 ? 1 : 3;
         towers = new int[pads.length];
         tiers = new int[pads.length];
         invested = new int[pads.length];
@@ -70,7 +87,7 @@ final class LevelOne {
         resetWave();
     }
     private void resetWave() {
-        for(int i=0;i<COUNT;i++) aliens[i]=new Alien();
+        for(int i=0;i<COUNT;i++) aliens[i]=new Alien(level==4 && i%2==1);
         elapsed=0; spawned=0; resolved=0;
         bullets.clear();
         java.util.Arrays.fill(cooldown,0);
@@ -138,7 +155,7 @@ final class LevelOne {
         for(Alien a:aliens) {
             if(!a.active) continue;
             float slowTime=Math.min(dt,a.slowRemaining);
-            a.distance+=(dt-slowTime*(1f-SLOW_FACTOR))*routeLength/TRAVEL_TIME;
+            a.distance+=(dt-slowTime*(1f-SLOW_FACTOR))*routeLength/TRAVEL_TIME*(a.fast?FAST_SPEED:1f);
             a.slowRemaining=Math.max(0,a.slowRemaining-dt);
             if(a.distance>=routeLength) { resolve(a,true); if(gameOver()) break; }
             else locate(a);
