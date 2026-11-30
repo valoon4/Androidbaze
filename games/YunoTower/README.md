@@ -1,11 +1,11 @@
 # YUNO TOWER
 
-Version 0.0.11 — playback speed and inserted boss level.
+Version 0.0.12 — slow upgrades, second boss level and electric chain tower.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
-- All world menus are visible; only World 1 Level 1 is unlocked at first; Levels 2–5 are implemented and unlock sequentially.
-- World 1 Level 1 starts a simple real-time simulation: ten green cyclops polygons follow a perimeter route toward ten blue capsule rectangles in the center. Each arrival removes one capsule; losing all ten causes GAME OVER. The player can construct bullet towers and defend the capsules; surviving at least one capsule after all ten enemies are resolved wins and unlocks Level 2. Levels 6–40 remain placeholders.
+- All world menus are visible; only World 1 Level 1 is unlocked at first; Levels 2–7 are implemented and unlock sequentially.
+- World 1 Level 1 starts a simple real-time simulation: ten green cyclops polygons follow a perimeter route toward ten blue capsule rectangles in the center. Each arrival removes one capsule; losing all ten causes GAME OVER. The player can construct bullet towers and defend the capsules; surviving at least one capsule after all ten enemies are resolved wins and unlocks Level 2. Levels 8–40 remain placeholders.
 - Sequential unlocks: victory unlocks the next level, including the first level of the next world after level 10. Completed levels remain replayable. Progress is stored locally across restarts.
 - The temporary debug victory button from 0.0.3 is removed so defeat cannot unlock a level. Real victory now unlocks the next level. Exiting a level does not unlock anything.
 - Original 0.0.1 was a blank screen; 0.0.2 added main menu and four-world selection.
@@ -73,6 +73,11 @@ CI build 0.0.9 (run 46536069436) succeeded; debug signing key cache was restored
 Confirmed: playback speed button cycles 1x, 2x, 4x in every implemented level. Insert new Level 3 on the same spiral map as Level 2, with three normal waves and an additional wave of larger standard aliens with ten times the HP. Former Levels 3 and 4 become Levels 4 and 5; campaign still totals 40 levels. Slow tower still unlocks after beating Level 2 as previously specified.
 Prototype defaults: three bosses with 30 HP each, same movement speed, reward ($10), capsule loss (one per arrival), spawn interval and slow susceptibility as normal aliens; drawn 1.7x larger. Each level starts at 1x; speed persists between its waves and accelerates the entire combat simulation using repeated bounded substeps (movement, spawning, fire, projectile travel, slow duration). Menus continue pausing simulation; speed cannot skip manual wave starts. Existing player saves with completed former Levels 3/4 temporarily return to Level 3, preserving the shifted prior wins and restoring them after the new boss stage is cleared; no prior completion is falsely assigned to the new boss stage. Shop still contains three placeholder slots.
 
+## Expansion 0.0.12 — 01.12.2026
+
+User requested Slow-Turm upgrades and a weak, map-wide electric tower that chains to the next alien, unlocked after Level 6 boss. Implemented tiers 1–3 for both towers, using existing tap/upgrade/sell controls. Slow: $100 build, $150/$250 upgrades, 50/65/80% slow, 2/2.5/3 s duration, range 95/110/125, .8 s interval, zero damage at every tier. Stronger slow replaces weaker; weaker hits do not refresh stronger effects. Electric: $150 build, $150/$250 upgrades, 1 damage per alien at all tiers, 3/4/5 distinct targets including initial strike, 1.8/1.5/1.2 s interval. Global initial target, then nearest unhit active alien without distance restriction; purple lines show the chain. Prices, stats, number of chain targets and visual choices are provisional defaults. Unlock persists after Level 6, including replays.
+Level 6 reuses Level 5 map and mixed waves, plus a fourth wave of three normal 30 HP bosses. Level 7 uses the same map with three mixed waves to test the unlocked tower. Level 7 layout and wave defaults are provisional; other gameplay, original tower stats, speed toggle and shop placeholders are unchanged.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -81,6 +86,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.11 build and device tests pending.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.12 build and device tests pending.
 
 CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build confirmed for 0.0.9; in-place update remains unverified.

@@ -20,8 +20,8 @@ final class LevelOneView extends View {
     private boolean running, reported, choosing;
     private long lastFrame;
     private int playbackSpeed=1;
-    LevelOneView(Context context,int level,boolean slowUnlocked,Runnable ended,Runnable waveReady) {
-        super(context); this.sim=new LevelOne(level,slowUnlocked); this.ended=ended; this.waveReady=waveReady; setBackgroundColor(0xFF202020);
+    LevelOneView(Context context,int level,boolean slowUnlocked,boolean electricUnlocked,Runnable ended,Runnable waveReady) {
+        super(context); this.sim=new LevelOne(level,slowUnlocked,electricUnlocked); this.ended=ended; this.waveReady=waveReady; setBackgroundColor(0xFF202020);
     }
     boolean won() { return sim.won(); }
     int cycleSpeed() {
@@ -86,21 +86,24 @@ final class LevelOneView extends View {
         choosing=true;
         AlertDialog.Builder builder=new AlertDialog.Builder(getContext());
         if(sim.towers[pad]==LevelOne.EMPTY) {
-            String[] options=sim.slowUnlocked
-                    ? new String[]{"Kugelturm – 100 $","Slow-Turm – 100 $"}
+            String[] options=sim.electricUnlocked
+                    ? new String[]{"Kugelturm – 100 $","Slow-Turm – 100 $","Elektroturm – 150 $"}
+                    : sim.slowUnlocked ? new String[]{"Kugelturm – 100 $","Slow-Turm – 100 $"}
                     : new String[]{"Kugelturm – 100 $"};
             builder.setTitle("Turm auswählen").setItems(options,(d,which)->{
-                if(!sim.build(pad,which==0?LevelOne.GUN:LevelOne.SLOW)) noMoney();
+                if(!sim.build(pad,which+1)) noMoney();
             });
         } else {
             boolean gun=sim.towers[pad]==LevelOne.GUN;
+            boolean electric=sim.towers[pad]==LevelOne.ELECTRIC;
             int tier=sim.tiers[pad], cost=sim.upgradeCost(pad);
             String sell="Verkaufen – +"+sim.sellValue(pad)+" $";
-            builder.setTitle(gun?"Kugelturm – Stufe "+tier:"Slow-Turm");
+            builder.setTitle((gun?"Kugelturm":electric?"Elektroturm":"Slow-Turm")+" – Stufe "+tier);
             builder.setMessage(gun
                     ? "Schaden: "+tier+" | Reichweite: "+(int)LevelOne.GUN_RANGE[tier]
                         +" | Intervall: "+LevelOne.GUN_INTERVAL[tier]+" s"
-                    : "0 Schaden | 50 % langsamer für 2 s");
+                    : electric ? "1 Schaden je Treffer | ganze Map | bis zu "+LevelOne.ELECTRIC_TARGETS[tier]+" Aliens | "+LevelOne.ELECTRIC_INTERVALS[tier]+" s"
+                    : "0 Schaden | "+Math.round(100*(1-LevelOne.SLOW_FACTORS[tier]))+" % langsamer für "+LevelOne.SLOW_DURATIONS[tier]+" s | Reichweite "+(int)LevelOne.SLOW_RANGES[tier]);
             // Use dialog buttons because a message and list cannot be displayed together reliably.
             if(cost>0) builder.setPositiveButton("Upgrade – "+cost+" $",(d,w)->{
                 if(!sim.upgrade(pad)) noMoney();
@@ -145,12 +148,12 @@ final class LevelOneView extends View {
         }
         for(int i=0;i<sim.pads.length;i++) {
             float x=sim.pads[i][0],y=sim.pads[i][1];
-            paint.setColor(sim.towers[i]==LevelOne.SLOW?0xFF49C7E9:sim.towers[i]==LevelOne.GUN?0xFFAAAAAA:0xFF555555);
+            paint.setColor(sim.towers[i]==LevelOne.ELECTRIC?0xFFBB88FF:sim.towers[i]==LevelOne.SLOW?0xFF49C7E9:sim.towers[i]==LevelOne.GUN?0xFFAAAAAA:0xFF555555);
             c.drawRect(x-15,y-15,x+15,y+15,paint);
             if(sim.towers[i]!=LevelOne.EMPTY) {
                 paint.setColor(0xFF222222); c.drawRect(x-5,y-19,x+5,y+5,paint);
                 paint.setColor(Color.BLACK); paint.setTextSize(11);
-                c.drawText(sim.towers[i]==LevelOne.SLOW?"S":String.valueOf(sim.tiers[i]),x-3,y+12,paint);
+                c.drawText((sim.towers[i]==LevelOne.SLOW?"S":sim.towers[i]==LevelOne.ELECTRIC?"E":"")+sim.tiers[i],x-7,y+12,paint);
             } else {
                 paint.setColor(sim.canBuild(i)?Color.WHITE:0xFF999999);
                 c.drawRect(x-8,y-2,x+8,y+2,paint);
@@ -162,6 +165,12 @@ final class LevelOneView extends View {
             paint.setColor(b.slow?0xFF49C7E9:0xFFFFFF33);
             c.drawCircle(b.x,b.y,3,paint);
         }
+        paint.setColor(0xFFDD99FF); paint.setStrokeWidth(2.5f);
+        for(LevelOne.Arc arc:sim.arcs) {
+            float mx=(arc.x1+arc.x2)/2, my=(arc.y1+arc.y2)/2;
+            c.drawLine(arc.x1,arc.y1,mx+4,my-4,paint);
+            c.drawLine(mx+4,my-4,arc.x2,arc.y2,paint);
+        }
         paint.setColor(Color.WHITE); paint.setTextSize(15);
         c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
         c.drawText("Aliens: "+sim.spawned()+"/"+sim.enemyCount(),165,24,paint);
@@ -172,6 +181,7 @@ final class LevelOneView extends View {
             String hint=sim.bossWave()?"Bosswelle: große Zyklopen mit 30 HP!"
                     :sim.wave()>1?"Weitere Türme bauen oder nächste Welle starten."
                     :sim.level==4?"Neu: Slow-Turm bremst Aliens. Kombiniere ihn mit Kugeltürmen!"
+                    :sim.level==7?"Neu: Elektroturm trifft mehrere Aliens über die ganze Map."
                     :sim.level==5?"Neu: Orange Aliens sind schneller, haben aber weniger HP."
                     :"+ antippen, Kugelturm auswählen, dann Welle starten.";
             c.drawText(hint,85,355,paint);

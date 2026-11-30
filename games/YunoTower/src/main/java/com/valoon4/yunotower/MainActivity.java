@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
             levelView = null;
         }
         screen = destination;
-        if (screen == GAME && world == 1 && (level >= 1 && level <= 5)) {
+        if (screen == GAME && world == 1 && (level >= 1 && level <= 7)) {
             showLevelOne();
             return;
         }
@@ -164,12 +164,14 @@ public class MainActivity extends Activity {
         Button start = new Button(this);
         start.setText("Welle starten");
         final int currentLevel=level;
-        levelView = new LevelOneView(this, level, clearedThrough() >= 2, () -> {
+        levelView = new LevelOneView(this, level, clearedThrough() >= 2, clearedThrough() >= 6, () -> {
             if (levelView == null || screen != GAME || world != 1 || level != currentLevel) return;
             if (levelView.won()) {
                 boolean newSlowUnlock = currentLevel == 2 && clearedThrough() < 2;
+                boolean newElectricUnlock = currentLevel == 6 && clearedThrough() < 6;
                 onLevelWon();
                 if (newSlowUnlock) android.widget.Toast.makeText(this, "Slow-Turm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
+                if (newElectricUnlock) android.widget.Toast.makeText(this, "Elektroturm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
                 next.setVisibility(View.VISIBLE);
             }
             retry.setVisibility(View.VISIBLE);
