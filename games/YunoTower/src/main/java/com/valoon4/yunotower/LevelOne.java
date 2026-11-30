@@ -4,7 +4,7 @@ package com.valoon4.yunotower;
 final class LevelOne {
     static final int COUNT = 10;
     static final float SPAWN_INTERVAL = 1f;
-    static final float TRAVEL_TIME = 4f;
+    static final float TRAVEL_TIME = 16f;
     private float elapsed;
     private int lost;
 
