@@ -38,6 +38,14 @@ Visuals must remain deliberately simple and low-fidelity (flat colors, polygons 
 Confirmed user decisions: tap a plus build spot, then choose the tower; initially exactly one tower type, normal bullet shooter; cost $100; Level 1 starts with $1000. Still exactly ten aliens and ten capsules.
 Temporary implementation defaults: twelve fixed build pads (maximum ten purchased), manual wave start to permit building, building also allowed during waves with the picker pausing simulation; tower range 95 logical units, 0.45 seconds shot interval, one damage per moving projectile, alien HP 3, bullet speed 340 units/s, targets the furthest advanced alien in range, no kill rewards/upgrades/selling. Retry resets budget and towers. Win if at least one capsule remains after all ten aliens are killed or reach the station. These values and mechanics are test defaults, not user-approved final balance.
 
+## Accepted gameplay baseline — 01.12.2026
+
+The user successfully installed the signing-fixed v0.0.6 debug APK and personally tested Level 1 on Android. Their verdict: gameplay 10/10, logical, working and ADHD-friendly; explicitly designated this version as the basis for future development.
+
+Preserve the accepted interaction flow and existing mechanics when expanding the game. Change balance, controls or presentation deliberately rather than rewriting the working foundation; keep the simple polygon style until the gameplay is ready for polished assets. Individual temporary balance values are not separately confirmed as final for all levels.
+
+Baseline source: commit 0c2c5b3b77581804c88720d9968b702ff2ca68f1 (gameplay); signing-fixed build commit de58b998798e9fe349df3df16b75c0733931ae68, Actions run 46533865670, artifact 15431389033. CI APK signature verification and initial cache save succeeded. User device installation and Level 1 play confirmed; specific victory/defeat outcomes, cross-build update installation and other levels are not separately verified.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -46,6 +54,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of 0.0.6 not yet verified.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; see accepted baseline above.
 
-CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install and new CI cache persistence remain unverified.
+CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build and in-place update remain unverified.
