@@ -125,7 +125,7 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
 | AS-085 | Y | YUNO TOWER Logo | PNG | Eigenständiger Schriftzug, später nach Stilfestlegung. | Offen |
-| AS-086 | Y | App-Icon final | PNG | Android Adaptive Icon: Vorder-/Hintergrund, aus Zyklop ableiten. | Entwurf |
+| AS-086 | Y | App-Icon final | PNG | Nutzerfreigegebenes Crayon-Original als Launcher-WebP eingebunden; hochauflösende Adaptive-Variante offen. | Integriert |
 | AS-087 | Y | Titelbild / Hauptmenü-Hintergrund | PNG | Querformat, ruhige Fläche für Menü. | Offen |
 | AS-088 | W | Welt 1 – Panel | PNG | Erste Welt, Thema noch final festzulegen. | Offen |
 | AS-089 | W | Welt 2 – Panel | Bedingt | Erst wenn Weltthema bekannt ist. | Wartet |
@@ -166,7 +166,7 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 
 ## Umsetzungshinweis 0.0.13
 
-Die erste Crayon-Version verwendet zur Laufzeit erzeugte, transparente Bitmap-Sprites statt einzelner PNG-Dateien; die Spalte Typ beschreibt den ursprünglich geplanten Export. Boden und Weg sind eine gecachte Map-Grafik, noch kein modularer Tile-Baukasten. Das App-Icon ist eine erste Vector-Version, noch kein finales Adaptive Icon. Der native Turmdialog wurde nicht neu gestaltet. Kein Paket ist auf dem Gerät getestet.
+Die erste Crayon-Version verwendet zur Laufzeit erzeugte, transparente Bitmap-Sprites statt einzelner PNG-Dateien; die Spalte Typ beschreibt den ursprünglich geplanten Export. Boden und Weg sind eine gecachte Map-Grafik, noch kein modularer Tile-Baukasten. Das App-Icon nutzt ab 0.0.14 das vom Nutzer freigegebene generierte Crayon-Bild (96 × 96 WebP), noch kein finales Adaptive Icon. Der native Turmdialog wurde nicht neu gestaltet. Kein Paket ist auf dem Gerät getestet.
 
 ## Nächster Schritt
 

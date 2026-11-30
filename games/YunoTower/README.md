@@ -2,7 +2,7 @@
 
 Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
 
-Version 0.0.13 — first crayon / child-drawing visual pass.
+Version 0.0.14 — approved crayon launcher icon.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -84,6 +84,10 @@ Level 6 reuses Level 5 map and mixed waves, plus a fourth wave of three normal 3
 
 User chose style C (Kinderzeichnung / Crayon) and requested broad first-pass integration without individually approving each asset. Art is implemented as transparent, cached procedural bitmap sprites and a paper board, not extracted from the concept infographic. All three alien types (boss scales standard), nine tower variants, build pads, cryocapsules, portal, projectiles, existing chain effect, map path/background, HUD, menu buttons, outcome panels and app icon are styled. Map coordinates and LevelOne.java gameplay are untouched. No new audio, individual animation frames, unknown shop item graphics, future worlds or optional effects implemented. First-pass look and performance require device verification.
 
+## Launcher icon 0.0.14
+
+User approved the generated crayon illustration showing the YUNO TOWER title, green cyclops, orange speed alien, turret and cryostation. Integrated an actual resized 96 × 96 WebP of that image as the launcher drawable (not the earlier procedural vector). Temporary raster size/compression for first device test; high-resolution/adaptive icon export remains open. No gameplay or other visual changes.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -92,6 +96,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.13 build and device tests pending.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.14 build and device tests pending.
 
 CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build confirmed for 0.0.9; in-place update remains unverified.
