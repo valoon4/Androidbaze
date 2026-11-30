@@ -1,5 +1,7 @@
 # YUNO TOWER
 
+Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
+
 Version 0.0.12 — slow upgrades, second boss level and electric chain tower.
 
 - App launcher icon: simple green alien vector.
