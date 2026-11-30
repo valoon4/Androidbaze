@@ -1,23 +1,24 @@
 # YUNO TOWER
 
-Version 0.0.2 — basic native Android menu UI only.
+Version 0.0.3 — basic native Android menu and campaign progression prototype.
 
-- Main menu: YUNO TOWER → Spielen.
-- World selection: exactly four selectable worlds (Welt 1–4), with back navigation.
-- Each world opens an empty placeholder page with a back button. All four are accessible for UI testing; no progression, level counts or world themes decided.
-- Default Android widgets; no custom visual design, game mechanics, assets, permissions or network access.
-- The initial 0.0.1 was a blank black-screen app.
+- App launcher icon: simple green alien vector.
+- Main menu → Spielen → four worlds → ten levels each (40 total).
+- All world menus are visible; only World 1 Level 1 is playable at first.
+- Placeholder level screen loads the selected world/level. No actual gameplay, maps, towers, enemies or custom visual design yet.
+- Sequential unlocks: victory unlocks the next level, including the first level of the next world after level 10. Completed levels remain replayable. Progress is stored locally across restarts.
+- Debug-only victory simulation button tests unlocks without gameplay. Exiting a level does not unlock anything.
+- Original 0.0.1 was a blank screen; 0.0.2 added main menu and four-world selection.
 
-User decision (30.11.2026): keep the initial UI simple and plan four worlds. The placeholder names, German menu labels and native navigation are implementation defaults, not final design choices.
-
-Goal: develop an original Android tower defense game inspired by the gameplay of TowerMadness, incrementally. Engine and game design are not yet decided.
+User decisions (30.11.2026): keep UI simple; four worlds, ten levels each; first level startable and remaining levels unlockable; simple alien app logo; use debug APKs for future device testing.
+Implementation defaults: sequential progression across worlds, placeholder German labels, visible locked world menus, local save, temporary debug-only test button. Actual game mechanics and engine remain to be decided.
 
 Standalone project; does not replace the Androidbaze root build target.
-Build from the repository root with an installed Android SDK 35 and JDK 17:
+Build from the repository root with installed Android SDK 35 and JDK 17:
 
 ```sh
 bash gradlew -p games/YunoTower assembleDebug
 ```
 
-APK output: `games/YunoTower/build/outputs/apk/debug/YunoTower-debug.apk` (check output directory for actual filename).
-Build and device test of 0.0.2 not yet verified.
+APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
+Build and device test of 0.0.3 not yet verified.
