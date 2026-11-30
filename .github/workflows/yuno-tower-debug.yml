@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: yuno-tower-debug-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,14 +36,23 @@ jobs:
       - name: Restore development-only debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: yuno-tower-debug-signing-v1
+          path: ${{ runner.temp }}/yuno-debug-key
+          key: yuno-tower-debug-signing-v2
+      - name: Ensure debug signing key exists
+        run: |
+          mkdir -p "$RUNNER_TEMP/yuno-debug-key"
+          KEY="$RUNNER_TEMP/yuno-debug-key/debug.keystore"
+          if [ ! -f "$KEY" ]; then
+            keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "YUNO_DEBUG_KEY=$KEY" >> "$GITHUB_ENV"
       - name: Build debug APK
         run: bash gradlew -p games/YunoTower assembleDebug
       - name: Prepare APK
         run: |
           mkdir -p dist
           cp games/YunoTower/build/outputs/apk/debug/*.apk dist/YUNO-TOWER-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/YUNO-TOWER-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: YUNO-TOWER-debug

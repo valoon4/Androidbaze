@@ -47,3 +47,5 @@ bash gradlew -p games/YunoTower assembleDebug
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
 Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of 0.0.6 not yet verified.
+
+CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install and new CI cache persistence remain unverified.
