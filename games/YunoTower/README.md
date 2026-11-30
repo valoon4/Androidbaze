@@ -1,6 +1,6 @@
 # YUNO TOWER
 
-Version 0.0.9 — Level 3 and 4, double-curve map and fast aliens.
+Version 0.0.10 — shop screen scaffold (items pending).
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -61,6 +61,12 @@ Second tower: Slow-Turm, shoots projectiles that slow enemies without damage; un
 Confirmed: implement Level 3 using C (double bend) to introduce the Slow-Turm; Level 4 uses exactly the same map and adds a weaker but faster alien type. Existing Level 1/2 layouts, tower stats and controls are unchanged.
 Prototype defaults: three waves of ten aliens in each new level, $1000 and ten capsules at the start; Level 3 has only standard aliens; Level 4 has five standard and five fast aliens alternating each wave. Fast alien: 2 HP vs 3, 1.5x speed, $10 kill reward, orange diamond with one eye (blue when slowed), health bar relative to its own maximum HP. Slow effect also works on fast aliens. Map coordinates and twelve build pads, wave compositions and new alien numerical stats are temporary implementation decisions. All levels continue using the same simulation and sequential unlocks. Level 5 remains a placeholder.
 
+## Shop expansion — 01.12.2026
+
+Confirmed by user: add a shop accessible from the world selection, initially with three items. A simple shop screen with three disabled placeholders and back navigation is implemented. No item definitions, prices, shop currency, purchase effects or persistence have been chosen; do not assume them. Keep the existing gameplay unchanged.
+
+CI build 0.0.9 (run 46536069436) succeeded; debug signing key cache was restored and certificate SHA-256 matches the user-tested signing-fixed 0.0.6 APK. Actual update installation has not yet been confirmed.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -69,6 +75,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build and device test pending.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.10 build and device tests pending.
 
-CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build and in-place update remain unverified.
+CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build confirmed for 0.0.9; in-place update remains unverified.

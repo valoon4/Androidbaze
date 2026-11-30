@@ -13,7 +13,7 @@ public class MainActivity extends Activity {
     private static final int WORLD_COUNT = 4;
     private static final int LEVELS_PER_WORLD = 10;
     private static final int TOTAL_LEVELS = WORLD_COUNT * LEVELS_PER_WORLD;
-    private static final int MENU = 0, WORLDS = 1, LEVELS = 2, GAME = 3;
+    private static final int MENU = 0, WORLDS = 1, LEVELS = 2, GAME = 3, SHOP = 4;
     private int screen = MENU, world = 1, level = 1;
     private SharedPreferences progress;
     private LevelOneView levelView;
@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
             addButton(content, "Spielen", v -> showScreen(WORLDS));
         } else if (screen == WORLDS) {
             addTitle(content, "Weltauswahl");
+            addButton(content, "Shop", v -> showScreen(SHOP));
             for (int i = 1; i <= WORLD_COUNT; i++) {
                 final int selected = i;
                 String label = "Welt " + i;
@@ -109,6 +110,13 @@ public class MainActivity extends Activity {
                 });
             }
             addButton(content, "Zurück", v -> showScreen(MENU));
+        } else if (screen == SHOP) {
+            addTitle(content, "Shop");
+            for (int i = 1; i <= 3; i++) {
+                Button slot = addButton(content, "Item " + i + " – noch nicht verfügbar", v -> {});
+                slot.setEnabled(false);
+            }
+            addButton(content, "Zurück", v -> showScreen(WORLDS));
         } else if (screen == LEVELS) {
             addTitle(content, "Welt " + world);
             for (int i = 1; i <= LEVELS_PER_WORLD; i++) {
@@ -196,7 +204,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (screen == GAME) showScreen(LEVELS);
-        else if (screen == LEVELS) showScreen(WORLDS);
+        else if (screen == LEVELS || screen == SHOP) showScreen(WORLDS);
         else if (screen == WORLDS) showScreen(MENU);
         else super.onBackPressed();
     }
