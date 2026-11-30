@@ -1,6 +1,6 @@
 # YUNO TOWER – Asset-Masterliste
 
-Stand: 01.12.2026 · Basis: Gameplay v0.0.12 · 118 Arbeitspakete (nicht 118 zu generierende Bilder).
+Stand: 01.12.2026 · Basis: Gameplay v0.0.12; erster Art-Pass v0.0.13 · 118 Arbeitspakete (nicht 118 zu generierende Bilder).
 
 ## Arbeitsweise
 
@@ -20,46 +20,46 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
-| AS-001 | A | Standard-Zyklop | PNG | Grüner Zyklop, ein Auge; Stilanker, klare Silhouette. | Offen |
-| AS-002 | A | Speed-Alien | PNG | Oranger, schlanker Zyklop; gleicher Anker und Blickwinkel. | Offen |
-| AS-003 | A | Boss-Zyklop | Variante | Große Variante des Standardaliens, zuerst Skalierung wiederverwenden; eigene Grafik nur falls nötig. | Offen |
-| AS-004 | C | Kryokapsel | PNG | Eine geschlossene Kapsel mit einem Menschen; zehn Instanzen statt zehn Einzelbilder. | Offen |
-| AS-005 | Z | Kryostation / Basis | PNG | Leerer Stationsrahmen, Kapseln separat; zentrale/rechte Position unverändert. | Offen |
-| AS-006 | T | Kugelturm Stufe 1 | PNG | Einfache Kanone; eindeutig von Slow/Elektro unterscheidbar. | Offen |
-| AS-007 | T | Kugelturm Stufe 2 | PNG | Gleicher Sockel, sichtbar stärkerer Aufbau. | Offen |
-| AS-008 | T | Kugelturm Stufe 3 | PNG | Maximalstufe, gleiche Grundfläche. | Offen |
-| AS-009 | T | Slow-Turm Stufe 1 | PNG | Blaue/cyanfarbene Kühltechnik, kein Schadenssymbol. | Offen |
-| AS-010 | T | Slow-Turm Stufe 2 | PNG | Erkennbar stärkere Kühltechnik. | Offen |
-| AS-011 | T | Slow-Turm Stufe 3 | PNG | Maximale Kühltechnik. | Offen |
-| AS-012 | T | Elektroturm Stufe 1 | PNG | Violetter Tesla-artiger Turm, klare Silhouette. | Offen |
-| AS-013 | T | Elektroturm Stufe 2 | PNG | Stärkere Spulen, gleiche Grundfläche. | Offen |
-| AS-014 | T | Elektroturm Stufe 3 | PNG | Maximale Spulen, kein größerer Kollisionsbereich. | Offen |
-| AS-015 | B | Freier Bauplatz | PNG | Einheitliche Plattform; bestehende Position und Trefferfläche behalten. | Offen |
-| AS-016 | B | Pluszeichen Bauplatz | UI | Gut sichtbares Plus getrennt vom Sockel. | Offen |
-| AS-017 | B | Belegter Bauplatz | Variante | Sockel wiederverwenden, Plus ausblenden; nur bei Bedarf zusätzliche Textur. | Offen |
+| AS-001 | A | Standard-Zyklop | PNG | Grüner Zyklop, ein Auge; Stilanker, klare Silhouette. | Integriert |
+| AS-002 | A | Speed-Alien | PNG | Oranger, schlanker Zyklop; gleicher Anker und Blickwinkel. | Integriert |
+| AS-003 | A | Boss-Zyklop | Variante | Große Variante des Standardaliens, zuerst Skalierung wiederverwenden; eigene Grafik nur falls nötig. | Integriert |
+| AS-004 | C | Kryokapsel | PNG | Eine geschlossene Kapsel mit einem Menschen; zehn Instanzen statt zehn Einzelbilder. | Integriert |
+| AS-005 | Z | Kryostation / Basis | PNG | Leerer Stationsrahmen, Kapseln separat; zentrale/rechte Position unverändert. | Integriert |
+| AS-006 | T | Kugelturm Stufe 1 | PNG | Einfache Kanone; eindeutig von Slow/Elektro unterscheidbar. | Integriert |
+| AS-007 | T | Kugelturm Stufe 2 | PNG | Gleicher Sockel, sichtbar stärkerer Aufbau. | Integriert |
+| AS-008 | T | Kugelturm Stufe 3 | PNG | Maximalstufe, gleiche Grundfläche. | Integriert |
+| AS-009 | T | Slow-Turm Stufe 1 | PNG | Blaue/cyanfarbene Kühltechnik, kein Schadenssymbol. | Integriert |
+| AS-010 | T | Slow-Turm Stufe 2 | PNG | Erkennbar stärkere Kühltechnik. | Integriert |
+| AS-011 | T | Slow-Turm Stufe 3 | PNG | Maximale Kühltechnik. | Integriert |
+| AS-012 | T | Elektroturm Stufe 1 | PNG | Violetter Tesla-artiger Turm, klare Silhouette. | Integriert |
+| AS-013 | T | Elektroturm Stufe 2 | PNG | Stärkere Spulen, gleiche Grundfläche. | Integriert |
+| AS-014 | T | Elektroturm Stufe 3 | PNG | Maximale Spulen, kein größerer Kollisionsbereich. | Integriert |
+| AS-015 | B | Freier Bauplatz | PNG | Einheitliche Plattform; bestehende Position und Trefferfläche behalten. | Integriert |
+| AS-016 | B | Pluszeichen Bauplatz | UI | Gut sichtbares Plus getrennt vom Sockel. | Integriert |
+| AS-017 | B | Belegter Bauplatz | Variante | Sockel wiederverwenden, Plus ausblenden; nur bei Bedarf zusätzliche Textur. | Integriert |
 | AS-018 | O | Auswahlring | UI | Markiert angetippten Turm oder Bauplatz ohne Geometrie zu ändern; optional. | Offen |
-| AS-019 | R | Alien-Eingang | PNG | Portal/Eintrittsschleuse am vorhandenen Spawnpunkt. | Offen |
+| AS-019 | R | Alien-Eingang | PNG | Portal/Eintrittsschleuse am vorhandenen Spawnpunkt. | Integriert |
 | AS-020 | C | Leere Kryokapsel | Variante | Optionaler Verlustzustand; bisher verschwinden Kapseln, keine Logikänderung. | Offen |
 
 ## P2 – Kampf, Status und Lesbarkeit
 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
-| AS-021 | G | Kugel-Projektil | PNG | Kleiner heller Punkt/Tracer, sichtbare Flugrichtung ohne geänderte Flugbahn. | Offen |
-| AS-022 | G | Slow-Projektil | PNG | Cyanfarbenes Projektil, klar vom Kugelschuss unterscheidbar. | Offen |
-| AS-023 | G | Elektro-Kettenblitz | FX | Dynamische Linien zwischen realen Kettenzielen, kein statisches Ganzbild. | Offen |
+| AS-021 | G | Kugel-Projektil | PNG | Kleiner heller Punkt/Tracer, sichtbare Flugrichtung ohne geänderte Flugbahn. | Integriert |
+| AS-022 | G | Slow-Projektil | PNG | Cyanfarbenes Projektil, klar vom Kugelschuss unterscheidbar. | Integriert |
+| AS-023 | G | Elektro-Kettenblitz | FX | Dynamische Linien zwischen realen Kettenzielen, kein statisches Ganzbild. | Integriert |
 | AS-024 | E | Kugeltreffer | FX | Kurzer, kleiner Trefferblitz. | Offen |
 | AS-025 | E | Slow-Einschlag | FX | Kleiner Eis-/Energiering beim Treffer. | Offen |
-| AS-026 | E | Slow-Zustand am Alien | FX | Cyanfarbener Rand/Overlay; Grundsilhouette bleibt erkennbar. | Offen |
+| AS-026 | E | Slow-Zustand am Alien | FX | Cyanfarbener Rand/Overlay; Grundsilhouette bleibt erkennbar. | Integriert |
 | AS-027 | E | Elektro-Treffer | FX | Kurzer violetter Funken am Ziel. | Offen |
 | AS-028 | E | Alien besiegt | FX | Kurzes Ausblenden/Partikel; rein visuell. | Offen |
 | AS-029 | E | Kapselverlust | FX | Kurzer Warnimpuls; erst bei realem Verlust. | Offen |
 | AS-030 | E | Boss-Treffer | Variante | Normale Trefferanimation skalieren oder verstärken. | Offen |
 | AS-031 | E | Alien-Spawn | FX | Kurzer Portalimpuls. | Offen |
 | AS-032 | E | Boss-Spawn | FX | Größerer Portalimpuls ohne Änderung der Spawnzeit. | Offen |
-| AS-033 | H | Lebensbalken Hintergrund | UI | Dunkler, kontrastreicher Balken. | Offen |
-| AS-034 | H | Lebensbalken Füllung | UI | HP proportional, auch bei 2/3/30 HP korrekt. | Offen |
-| AS-035 | H | Turm-Stufenmarker | UI | Stufen 1–3 als gemeinsames dynamisches Label. | Offen |
+| AS-033 | H | Lebensbalken Hintergrund | UI | Dunkler, kontrastreicher Balken. | Integriert |
+| AS-034 | H | Lebensbalken Füllung | UI | HP proportional, auch bei 2/3/30 HP korrekt. | Integriert |
+| AS-035 | H | Turm-Stufenmarker | UI | Stufen 1–3 als gemeinsames dynamisches Label. | Integriert |
 | AS-036 | O | Reichweitenring | UI | Optionaler visueller Radius für lokale Türme; Elektro als ganze Map kennzeichnen. | Offen |
 | AS-037 | U | Upgrade-Effekt | FX | Kurzes Aufleuchten bei erfolgreichem Upgrade. | Offen |
 | AS-038 | V | Verkaufseffekt | FX | Kleiner Rückbauimpuls bei erfolgreichem Verkauf. | Offen |
@@ -70,14 +70,14 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
-| AS-041 | M | Bodenplatte nahtlos | PNG | Wiederholbare Grundtextur, ruhig und kontrastarm. | Offen |
-| AS-042 | M | Gerades Wegsegment | PNG | Nahtlose Wegtextur, bestehende Wegbreite unverändert. | Offen |
-| AS-043 | M | Kurvenoptik | Variante | Wegtextur an bestehende Kurven anpassen, keine neue Wegführung. | Offen |
-| AS-044 | M | Wegrand / Begrenzung | PNG | Modulare Kante ohne Kollisionswirkung. | Offen |
+| AS-041 | M | Bodenplatte nahtlos | PNG | Wiederholbare Grundtextur, ruhig und kontrastarm. | Integriert |
+| AS-042 | M | Gerades Wegsegment | PNG | Nahtlose Wegtextur, bestehende Wegbreite unverändert. | Integriert |
+| AS-043 | M | Kurvenoptik | Variante | Wegtextur an bestehende Kurven anpassen, keine neue Wegführung. | Integriert |
+| AS-044 | M | Wegrand / Begrenzung | PNG | Modulare Kante ohne Kollisionswirkung. | Integriert |
 | AS-045 | M | Map-Außenrahmen | PNG | Visuelle Spielfeldgrenze, keine Verkleinerung der Nutzfläche. | Offen |
-| AS-046 | L | Randloop D – Hintergrund | Layout | Komposition aus vorhandenen Texturen für Level 1. | Offen |
-| AS-047 | L | Spirale B – Hintergrund | Layout | Level 2/3 teilen den gleichen visuellen Baukasten. | Offen |
-| AS-048 | L | Doppelkurve C – Hintergrund | Layout | Level 4–7 teilen dieselbe Map. | Offen |
+| AS-046 | L | Randloop D – Hintergrund | Layout | Komposition aus vorhandenen Texturen für Level 1. | Integriert |
+| AS-047 | L | Spirale B – Hintergrund | Layout | Level 2/3 teilen den gleichen visuellen Baukasten. | Integriert |
+| AS-048 | L | Doppelkurve C – Hintergrund | Layout | Level 4–7 teilen dieselbe Map. | Integriert |
 | AS-049 | Z | Zielzonen-Markierung | UI | Erkennbarer Eingang in die Kryostation. | Offen |
 | AS-050 | Z | Stationsalarm | FX | Optionaler Warnrahmen bei Kapselverlust. | Offen |
 | AS-051 | D | Sci-Fi-Kiste | PNG | Kleine nicht interaktive Deko, nur abseits der Wege. | Offen |
@@ -91,9 +91,9 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
-| AS-057 | F | UI-Schrift | Font | Lesbare, lizenzierte Schrift oder Android-Systemfont; keine generierten Textbilder. | Offen |
-| AS-058 | N | Zahlenstil | UI | Geld, Level, Wellen, HP: gut lesbare einheitliche Typografie. | Offen |
-| AS-059 | H | HUD-Hintergrund | UI | Schlanker Streifen, Spielfeld bleibt unverändert. | Offen |
+| AS-057 | F | UI-Schrift | Font | Lesbare, lizenzierte Schrift oder Android-Systemfont; keine generierten Textbilder. | Integriert |
+| AS-058 | N | Zahlenstil | UI | Geld, Level, Wellen, HP: gut lesbare einheitliche Typografie. | Integriert |
+| AS-059 | H | HUD-Hintergrund | UI | Schlanker Streifen, Spielfeld bleibt unverändert. | Integriert |
 | AS-060 | I | Geld-Icon | PNG | Kleine Münze/Dollar; nicht mit Shop-Währung gleichsetzen. | Offen |
 | AS-061 | I | Kapsel-Icon | Variante | Miniatur aus AS-004. | Offen |
 | AS-062 | I | Wellen-Icon | PNG | Einfaches Wellensymbol. | Offen |
@@ -104,20 +104,20 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | AS-067 | I | Upgrade-Icon | PNG | Klarer Aufwärtspfeil. | Offen |
 | AS-068 | I | Verkaufen-Icon | PNG | Klar erkennbares Rückgabesymbol. | Offen |
 | AS-069 | I | Schloss-Icon | PNG | Für gesperrte Welten und Levels. | Offen |
-| AS-070 | K | Button-Grundstil | UI | Normal, gedrückt, deaktiviert aus einer Komponentenfamilie. | Offen |
-| AS-071 | H | Speed-Button | UI | 1x/2x/4x als dynamischer Text, bestehender Zyklus. | Offen |
-| AS-072 | H | Welle-starten-Button | UI | Normal und nächste Welle mit gleichem Stil. | Offen |
-| AS-073 | H | Retry-Button | UI | Erneut versuchen. | Offen |
-| AS-074 | H | Weiter-Button | UI | Zur Levelauswahl nach Sieg. | Offen |
-| AS-075 | H | Zurück-Button | UI | Bestehende Navigation. | Offen |
+| AS-070 | K | Button-Grundstil | UI | Normal, gedrückt, deaktiviert aus einer Komponentenfamilie. | Integriert |
+| AS-071 | H | Speed-Button | UI | 1x/2x/4x als dynamischer Text, bestehender Zyklus. | Integriert |
+| AS-072 | H | Welle-starten-Button | UI | Normal und nächste Welle mit gleichem Stil. | Integriert |
+| AS-073 | H | Retry-Button | UI | Erneut versuchen. | Integriert |
+| AS-074 | H | Weiter-Button | UI | Zur Levelauswahl nach Sieg. | Integriert |
+| AS-075 | H | Zurück-Button | UI | Bestehende Navigation. | Integriert |
 | AS-076 | P | Turmauswahl-Panel | UI | Zeigt nur bereits freigeschaltete Türme, Preise live. | Offen |
 | AS-077 | P | Turminfo-Panel | UI | Aktuelle Stufe, Werte, Upgrade- und Verkaufspreis dynamisch. | Offen |
 | AS-078 | U | Upgrade-Button | UI | Preis und Maximalstufe dynamisch. | Offen |
-| AS-079 | V | Verkaufs-Button | UI | Rückerstattung dynamisch. | Offen |
-| AS-080 | O | Sieg-Overlay | UI | Nur bei echtem Sieg; vorhandene Aktionen behalten. | Offen |
-| AS-081 | O | Game-over-Overlay | UI | Nur bei tatsächlicher Niederlage. | Offen |
-| AS-082 | H | Bosswellen-Anzeige | UI | Klare Kennzeichnung der Bosswelle. | Offen |
-| AS-083 | H | Tutorial-Hinweis | UI | Bestehende Hinweise lesbar gestalten. | Offen |
+| AS-079 | V | Verkaufs-Button | UI | Rückerstattung dynamisch. | Integriert |
+| AS-080 | O | Sieg-Overlay | UI | Nur bei echtem Sieg; vorhandene Aktionen behalten. | Integriert |
+| AS-081 | O | Game-over-Overlay | UI | Nur bei tatsächlicher Niederlage. | Integriert |
+| AS-082 | H | Bosswellen-Anzeige | UI | Klare Kennzeichnung der Bosswelle. | Integriert |
+| AS-083 | H | Tutorial-Hinweis | UI | Bestehende Hinweise lesbar gestalten. | Integriert |
 | AS-084 | J | Button-Feedback | FX | Kurzer Druckeffekt; kein zusätzlicher Klick. | Offen |
 
 ## P5 – Branding, Weltauswahl und Shop
@@ -125,7 +125,7 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | ID | A–Z | Asset / Aufgabe | Typ | Abnahmekriterium | Status |
 |---|---|---|---|---|---|
 | AS-085 | Y | YUNO TOWER Logo | PNG | Eigenständiger Schriftzug, später nach Stilfestlegung. | Offen |
-| AS-086 | Y | App-Icon final | PNG | Android Adaptive Icon: Vorder-/Hintergrund, aus Zyklop ableiten. | Offen |
+| AS-086 | Y | App-Icon final | PNG | Android Adaptive Icon: Vorder-/Hintergrund, aus Zyklop ableiten. | Integriert |
 | AS-087 | Y | Titelbild / Hauptmenü-Hintergrund | PNG | Querformat, ruhige Fläche für Menü. | Offen |
 | AS-088 | W | Welt 1 – Panel | PNG | Erste Welt, Thema noch final festzulegen. | Offen |
 | AS-089 | W | Welt 2 – Panel | Bedingt | Erst wenn Weltthema bekannt ist. | Wartet |
@@ -133,7 +133,7 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 | AS-091 | W | Welt 4 – Panel | Bedingt | Erst wenn Weltthema bekannt ist. | Wartet |
 | AS-092 | W | Welt gesperrt | UI | Gemeinsame Sperr-Overlay-Komponente. | Offen |
 | AS-093 | W | Welt abgeschlossen | UI | Optionaler Abschlussmarker nach vorhandener Progression. | Offen |
-| AS-094 | K | Levelbutton | UI | Gemeinsame Vorlage für 40 Levelnummern. | Offen |
+| AS-094 | K | Levelbutton | UI | Gemeinsame Vorlage für 40 Levelnummern. | Integriert |
 | AS-095 | O | Level abgeschlossen | UI | Marker aus bestehendem Fortschritt; keine neuen Sterne-Regeln. | Offen |
 | AS-096 | O | Level gesperrt | UI | Sperrstatus aus vorhandener Progression. | Offen |
 | AS-097 | S | Shop-Icon | PNG | Eindeutiger Shop-Zugang in Weltauswahl. | Offen |
@@ -166,4 +166,4 @@ A Aliens · B Buildpads · C Cryocapsules · D Dekoration · E Effekte/Audio · 
 
 ## Nächster Schritt
 
-AS-001 Standard-Zyklop: ein einziges Sprite als Stilanker, danach Freigabe und isolierter Einbau. Keine weiteren Assets generieren, bevor dieser Schritt getestet ist.
+Nutzerentscheidung: Stil C (Kinderzeichnung/Crayon); erster breiter Art-Pass statt Einzelfreigaben. Procedural bitmap sprites and paper UI integrated in 0.0.13; test APK on device before marking anything Getestet. Audio, optional effects and unspecified shop items remain open.

@@ -2,7 +2,7 @@
 
 Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
 
-Version 0.0.12 — slow upgrades, second boss level and electric chain tower.
+Version 0.0.13 — first crayon / child-drawing visual pass.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -80,6 +80,10 @@ Prototype defaults: three bosses with 30 HP each, same movement speed, reward ($
 User requested Slow-Turm upgrades and a weak, map-wide electric tower that chains to the next alien, unlocked after Level 6 boss. Implemented tiers 1–3 for both towers, using existing tap/upgrade/sell controls. Slow: $100 build, $150/$250 upgrades, 50/65/80% slow, 2/2.5/3 s duration, range 95/110/125, .8 s interval, zero damage at every tier. Stronger slow replaces weaker; weaker hits do not refresh stronger effects. Electric: $150 build, $150/$250 upgrades, 1 damage per alien at all tiers, 3/4/5 distinct targets including initial strike, 1.8/1.5/1.2 s interval. Global initial target, then nearest unhit active alien without distance restriction; purple lines show the chain. Prices, stats, number of chain targets and visual choices are provisional defaults. Unlock persists after Level 6, including replays.
 Level 6 reuses Level 5 map and mixed waves, plus a fourth wave of three normal 30 HP bosses. Level 7 uses the same map with three mixed waves to test the unlocked tower. Level 7 layout and wave defaults are provisional; other gameplay, original tower stats, speed toggle and shop placeholders are unchanged.
 
+## Art pass 0.0.13
+
+User chose style C (Kinderzeichnung / Crayon) and requested broad first-pass integration without individually approving each asset. Art is implemented as transparent, cached procedural bitmap sprites and a paper board, not extracted from the concept infographic. All three alien types (boss scales standard), nine tower variants, build pads, cryocapsules, portal, projectiles, existing chain effect, map path/background, HUD, menu buttons, outcome panels and app icon are styled. Map coordinates and LevelOne.java gameplay are untouched. No new audio, individual animation frames, unknown shop item graphics, future worlds or optional effects implemented. First-pass look and performance require device verification.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
@@ -88,6 +92,6 @@ bash gradlew -p games/YunoTower assembleDebug
 ```
 
 APK output directory: `games/YunoTower/build/outputs/apk/debug/`.
-Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.12 build and device tests pending.
+Dedicated debug APK workflow: `.github/workflows/yuno-tower-debug.yml`. Build and device test of signing-fixed 0.0.6 confirmed; 0.0.9 build succeeded; 0.0.13 build and device tests pending.
 
 CI signing note: v0.0.5 and v0.0.6 artifacts were independently signed because the original cache path was never saved. Both APK v2 signatures and content digests were verified, but their certificates differ. Android cannot install one as an update to the other. The CI now explicitly generates/caches a debug-only key and verifies each APK; a one-time clean install may be necessary when migrating to the new key. Cache retention is not guaranteed; no release signing key is stored in this repository. Device install confirmed on signing-fixed 0.0.6; cache save succeeded, reuse in a later build confirmed for 0.0.9; in-place update remains unverified.

@@ -102,6 +102,7 @@ public class MainActivity extends Activity {
         scroll.setFitsSystemWindows(true);
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
+        content.setBackgroundColor(CrayonArt.PAPER);
         int padding = (int) (16 * getResources().getDisplayMetrics().density);
         content.setPadding(padding, padding, padding, padding);
         scroll.addView(content);
@@ -154,15 +155,16 @@ public class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setFitsSystemWindows(true);
         content.setOrientation(LinearLayout.VERTICAL);
+        content.setBackgroundColor(CrayonArt.PAPER);
         addTitle(content, level == 1 ? "Welt 1 – Level 1: Tutorial" : "Welt 1 – Level " + level);
         Button retry = new Button(this);
-        retry.setText("Erneut versuchen");
+        retry.setText("Erneut versuchen"); styleButton(retry);
         retry.setVisibility(View.GONE);
         Button next = new Button(this);
-        next.setText("Weiter zur Levelauswahl");
+        next.setText("Weiter zur Levelauswahl"); styleButton(next);
         next.setVisibility(View.GONE);
         Button start = new Button(this);
-        start.setText("Welle starten");
+        start.setText("Welle starten"); styleButton(start);
         final int currentLevel=level;
         levelView = new LevelOneView(this, level, clearedThrough() >= 2, clearedThrough() >= 6, () -> {
             if (levelView == null || screen != GAME || world != 1 || level != currentLevel) return;
@@ -206,16 +208,38 @@ public class MainActivity extends Activity {
     private void addTitle(LinearLayout content, String text) {
         TextView title = new TextView(this);
         title.setText(text);
+        title.setTextColor(CrayonArt.INK);
+        title.setTypeface(android.graphics.Typeface.create("casual",android.graphics.Typeface.BOLD));
+        title.setTextSize(text.equals("YUNO TOWER")?30:18);
         content.addView(title);
     }
 
     private Button addButton(LinearLayout content, String text, View.OnClickListener action) {
         Button button = new Button(this);
         button.setText(text);
+        styleButton(button);
         button.setAllCaps(false);
         button.setOnClickListener(action);
         content.addView(button);
         return button;
+    }
+
+    private void styleButton(Button b) {
+        b.setAllCaps(false);
+        b.setTextColor(CrayonArt.INK);
+        b.setTypeface(android.graphics.Typeface.create("casual",android.graphics.Typeface.BOLD));
+        android.graphics.drawable.StateListDrawable bg=new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[]{-android.R.attr.state_enabled},buttonShape(0xFFD8CCB9));
+        bg.addState(new int[]{android.R.attr.state_pressed},buttonShape(0xFFE8B975));
+        bg.addState(new int[]{},buttonShape(0xFFF6DDA7));
+        b.setBackground(bg);
+        b.setPadding(12,4,12,4);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);
+        lp.setMargins(3,3,3,3); b.setLayoutParams(lp);
+    }
+    private android.graphics.drawable.GradientDrawable buttonShape(int color) {
+        android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+        d.setColor(color);d.setCornerRadius(10);d.setStroke(2,CrayonArt.INK);return d;
     }
 
     @Override
