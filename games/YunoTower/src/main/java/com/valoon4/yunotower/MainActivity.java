@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setFitsSystemWindows(true);
         content.setOrientation(LinearLayout.VERTICAL);
-        addTitle(content, "Welt 1 – Level 1");
+        addTitle(content, "Welt 1 – Level 1: Tutorial");
         Button retry = new Button(this);
         retry.setText("Erneut versuchen");
         retry.setVisibility(View.GONE);
