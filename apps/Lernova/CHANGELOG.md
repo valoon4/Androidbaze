@@ -16,3 +16,6 @@ PR #87 gemergt nach Freigabe, Icon A bestätigt. UX-Spezifikation, Design-Tokens
 
 ## M2 – 2026-12-01
 PR #88 gemergt. Eigenständiges Android-Fundament und Testquellen ergänzt. Kein Build ausgeführt, keine APK. Keine Änderungen außerhalb Lernova.
+
+## M2.2 – 2026-12-01
+PR #89 gemergt; Rundungsfehler korrigiert, 11 lokale Kotlin-Prüfungen bestanden. Build-Blocker und inaktive CI-Vorlage dokumentiert.

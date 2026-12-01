@@ -1,0 +1,6 @@
+# M2.2 – Validierungsprotokoll, 2026-12-01
+Basis: main 684f21e50d81d5c64657be25cee5cac1ae113980. Progress.kt aus GitHub abgerufen und in lokaler Umgebung mit Kotlin/JVM 1.9.0 und OpenJDK 21.0.12 kompiliert. Separater Check-Harness, nicht Gradle/JUnit. Erster Lauf 10/11: 12,5% ergab 12 statt 13 (round ties-to-even). Umstellung auf roundToInt, erneuter Lauf 11/11 bestanden: empty, zero, full, weighted, near full, new step, invalid, negative, empty aggregate, overflow, half rounding. JUnit-Testquellen entsprechend ergänzt, nicht ausgeführt.
+## Blocker
+Kein Gradle, Android SDK oder adb im lokalen Container; GitHub-Host via git nicht auflösbar. Kein Android-Build, keine APK, kein Room-Schemaexport, keine Instrumentierung, keine Abhängigkeits-/Sicherheitsprüfung. Kein Wrapper erzeugt. GitHub-Workflows müssen unter .github/workflows/ liegen; ausdrückliche Zustimmung für eine neue ausschließlich Lernova betreffende Workflow-Datei außerhalb apps/Lernova/ erforderlich. Inaktive Vorlage in diesem Ordner, nicht ausgeführt. Vor Aktivierung Actions-Versionen/Runner prüfen und möglichst auf geprüfte SHAs pinnen. Geräte-/Emulatortests separat erforderlich.
+## Gate
+M2.2 bleibt offen bis Android-Build, Gradle-Unit-Tests, Lint, Schemaexport, Manifestprüfung und Installation/Instrumentierung nachgewiesen sind. Keine anderen Apps oder gemeinsamen Dateien verändert.
