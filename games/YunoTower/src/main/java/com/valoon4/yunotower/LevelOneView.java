@@ -22,8 +22,8 @@ final class LevelOneView extends View {
     private boolean running, reported, choosing;
     private long lastFrame;
     private int playbackSpeed=1;
-    LevelOneView(Context context,int level,boolean slowUnlocked,boolean electricUnlocked,Runnable ended,Runnable waveReady) {
-        super(context); this.sim=new LevelOne(level,slowUnlocked,electricUnlocked); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.route); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+    LevelOneView(Context context,int world,int level,boolean slowUnlocked,boolean electricUnlocked,Runnable ended,Runnable waveReady) {
+        super(context); this.sim=new LevelOne(world,level,slowUnlocked,electricUnlocked); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.route); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
     }
     boolean won() { return sim.won(); }
     int cycleSpeed() {
@@ -49,7 +49,16 @@ final class LevelOneView extends View {
     private void drawAlien(Canvas c,LevelOne.Alien a) {
         float x=a.x,y=a.y;
         c.save();
-        if(a.boss) c.scale(1.7f,1.7f,x,y);
+        float size=a.kind==LevelOne.TITAN?1.9f:a.boss?1.7f:a.kind==LevelOne.TANK?1.3f:a.kind==LevelOne.MINI?.65f:a.kind==LevelOne.SPLITTER?1.15f:1;
+        c.scale(size,size,x,y);
+        if(a.kind==LevelOne.TANK || a.kind==LevelOne.SPLITTER || a.kind==LevelOne.TITAN) {
+            paint.setColor(a.kind==LevelOne.TANK?0xFF677D8A:a.kind==LevelOne.SPLITTER?0xFFB88CDA:0xFFAB6947);
+            c.drawCircle(x,y,18,paint);
+        }
+        if(a.shield>0) {
+            paint.setColor(0xFF4A9FDF); paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2);
+            c.drawCircle(x,y,20,paint);paint.setStyle(Paint.Style.FILL);
+        }
         int idx=(a.fast?1:0)+(a.slowRemaining>0 || a.iceLeft>0 || a.auraFactor<1?2:0);
         sprite(c,art.aliens[idx],x-18,y-18,x+18,y+18);
         if(a.fireLeft>0) { paint.setColor(0xFFFF7628); c.drawCircle(x+12,y+11,4,paint); }
@@ -58,6 +67,16 @@ final class LevelOneView extends View {
         paint.setColor(CrayonArt.INK); c.drawRoundRect(x-14,y-24,x+14,y-18,1,1,paint);
         paint.setColor(0xFF8D4C47); c.drawRect(x-13,y-23,x+13,y-19,paint);
         paint.setColor(0xFF82BD43); c.drawRect(x-13,y-23,x-13+26f*a.hp/a.maxHp,y-19,paint);
+        if(a.traits!=0 || a.kind>=LevelOne.TANK) {
+            StringBuilder badge=new StringBuilder();
+            if(a.kind>=LevelOne.TANK) badge.append(LevelOne.ALIEN_NAMES[a.kind].charAt(0));
+            for(int i=0;i<LevelOne.TRAIT_MARKS.length;i++) if(a.has(1<<i)) {
+                if(badge.length()>0) badge.append("/");
+                badge.append(LevelOne.TRAIT_MARKS[i]);
+            }
+            paint.setTextSize(8);paint.setColor(CrayonArt.INK);
+            c.drawText(badge.toString(),x-paint.measureText(badge.toString())/2,y+24,paint);
+        }
         c.restore();
     }
     @Override public boolean onTouchEvent(MotionEvent event) {
@@ -137,8 +156,8 @@ final class LevelOneView extends View {
         c.save(); c.scale(sx,sy);
         CrayonArt.sprite(c,board,0,0,MAP_W,MAP_H);
         sprite(c,art.portal,0,49,34,103);
-        boolean spiral=sim.level==2 || sim.level==3;
-        boolean doubleCurve=sim.level>=4;
+        boolean spiral=sim.layout==1;
+        boolean doubleCurve=sim.layout==2;
         if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);
         else CrayonArt.panel(c,270,spiral?175:145,410,spiral?231:237,0xFFB4B5AF);
         for(int i=0;i<sim.capsules();i++) {
@@ -192,13 +211,15 @@ final class LevelOneView extends View {
         if(!sim.started()) {
             CrayonArt.panel(c,5,338,635,359,0xFFF9E5BB);
             paint.setColor(CrayonArt.INK); paint.setTextSize(14);
-            String hint=sim.bossWave()?"Bosswelle: große Zyklopen mit 30 HP!"
+            String custom=sim.waveHint();
+            String hint=custom!=null?custom:sim.bossWave()?"Bosswelle: große Zyklopen mit 30 HP!"
                     :sim.wave()>1?"Weitere Türme bauen oder nächste Welle starten."
                     :sim.level==4?"Neu: Slow-Turm bremst Aliens. Kombiniere ihn mit Kugeltürmen!"
                     :sim.level==7?"Neu: 7 weitere Türme verfügbar – probiere Kombinationen!"
                     :sim.level==5?"Neu: Orange Aliens sind schneller, haben aber weniger HP."
                     :"+ antippen, Kugelturm auswählen, dann Welle starten.";
-            c.drawText(hint,85,355,paint);
+            if(paint.measureText(hint)>610) paint.setTextSize(14*610/paint.measureText(hint));
+            c.drawText(hint,Math.max(12,(640-paint.measureText(hint))/2),355,paint);
         }
         if(sim.finished()) {
             CrayonArt.panel(c,216,112,424,147,CrayonArt.PAPER);

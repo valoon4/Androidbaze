@@ -25,6 +25,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Test pure Java alien simulation
+        run: |
+          mkdir -p "$RUNNER_TEMP/yuno-tests"
+          javac -d "$RUNNER_TEMP/yuno-tests" games/YunoTower/src/main/java/com/valoon4/yunotower/LevelOne.java games/YunoTower/tests/AlienSmoke.java
+          java -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.AlienSmoke
       - name: Install Android SDK packages
         run: |
           export ANDROID_HOME="$RUNNER_TEMP/yuno-android-sdk"

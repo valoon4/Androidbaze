@@ -2,7 +2,7 @@
 
 Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
 
-Version 0.0.16 — six new tower mechanics, percent ranges, sprite aspect correction.
+Version 0.0.17 — alien traits and prototype campaign through World 2.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -132,6 +132,12 @@ Two shop item concepts accepted (not permanent tower types):
 - Mines: shop weapon placing mines on the alien route. Placement, count, damage, duration, price and purchase rules undecided.
 
 This defines two of the three existing placeholder shop slots conceptually; third item and shop currency remain undecided. No implementation or campaign unlock changes authorized by this brainstorming decision alone. Other brainstormed towers remain unselected proposals. Total roster: nine tower prototypes in 0.0.16 plus four planned towers = thirteen distinct types.
+
+## Expansion 0.0.17 — alien roster and campaign prototype
+
+User approved introducing alien types and variations into Worlds 1 and possibly 2. Existing W1 L1–7 wave compositions are preserved. W1 L8 introduces armored tanks, L9 mini/splitter/heat resistance, L10 mixed shields/cold and titan boss. W2 L1–10 reuse the three existing map layouts with rotating traits; boss waves in L5 and L10. These are playable prototype stages, not approved final map designs or wave balance. Worlds 3/4 remain placeholders. All seven types: Standard 3 HP/100%, Speed 2/150%, Boss 30/100%, Tank 10/50%, Mini 1/200%, Splitter 6/80%, Titan 60/40%. Splitter killed (not escaped) spawns two active minis at its current route position, tracked as additional enemies before wave completion; each escaping costs one capsule.
+Twelve combinable traits, provisional defaults: armor halves physical projectile impact (gun, rocket, poison initial); heat/cold/electric/poison resistances halve their respective damage; time resistance halves all slowing strength; regeneration +1 HP every 2 s; shield absorbs 3 HP of damage; phantom 20% evade direct attacks (not ongoing damage or area effects); berserker +50% speed at half HP or below; healer restores 1 HP to other nearby active aliens every 2 s within 30% radius; golden gives $30 rather than $10. Shields do not regenerate. Each trait is independently stored as a flag; no mutation removal implemented yet. Traits visible via short badges, shield ring and wave preview. Art uses existing sprites with size/color markers, no new generated asset files. Four additional towers and shop items remain planned only.
+No new campaign currency or save migration. New waves use existing 10 capsules, $1000, 10 scheduled aliens (three for boss wave), normal rules and tower unlocks. Build and device balance testing pending.
 
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:

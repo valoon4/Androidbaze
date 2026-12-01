@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         }
         screen = destination;
         applyGameFullscreen();
-        if (screen == GAME && world == 1 && (level >= 1 && level <= 7)) {
+        if (screen == GAME && world <= 2 && level >= 1 && level <= 10) {
             showLevelOne();
             return;
         }
@@ -165,12 +165,12 @@ public class MainActivity extends Activity {
         next.setVisibility(View.GONE);
         Button start = new Button(this);
         start.setText("Welle starten"); styleButton(start);
-        final int currentLevel=level;
-        levelView = new LevelOneView(this, level, clearedThrough() >= 2, clearedThrough() >= 6, () -> {
-            if (levelView == null || screen != GAME || world != 1 || level != currentLevel) return;
+        final int currentLevel=level, currentWorld=world;
+        levelView = new LevelOneView(this, world,level, clearedThrough() >= 2, clearedThrough() >= 6, () -> {
+            if (levelView == null || screen != GAME || world != currentWorld || level != currentLevel) return;
             if (levelView.won()) {
-                boolean newSlowUnlock = currentLevel == 2 && clearedThrough() < 2;
-                boolean newElectricUnlock = currentLevel == 6 && clearedThrough() < 6;
+                boolean newSlowUnlock = currentWorld==1 && currentLevel == 2 && clearedThrough() < 2;
+                boolean newElectricUnlock = currentWorld==1 && currentLevel == 6 && clearedThrough() < 6;
                 onLevelWon();
                 if (newSlowUnlock) android.widget.Toast.makeText(this, "Slow-Turm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
                 if (newElectricUnlock) android.widget.Toast.makeText(this, "7 neue Türme freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
             }
             retry.setVisibility(View.VISIBLE);
         }, () -> {
-            if (levelView != null && screen == GAME && world == 1 && level == currentLevel) {
+            if (levelView != null && screen == GAME && world == currentWorld && level == currentLevel) {
                 start.setText("Nächste Welle starten");
                 start.setVisibility(View.VISIBLE);
             }
@@ -221,7 +221,7 @@ public class MainActivity extends Activity {
     private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
 
     private void applyGameFullscreen() {
-        boolean game=screen==GAME && world==1 && level>=1 && level<=7;
+        boolean game=screen==GAME && world<=2 && level>=1 && level<=10;
         View decor=getWindow().getDecorView();
         if(android.os.Build.VERSION.SDK_INT>=30) {
             android.view.WindowInsetsController controller=getWindow().getInsetsController();
