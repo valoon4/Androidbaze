@@ -8,3 +8,6 @@ Fünf Room-Entitäten mit stabilen UUIDs, Fremdschlüsseln, Indizes und Cascade-
 Build, Unit-Tests, Instrumentierung, Schemaexport, Manifestprüfung und Installation müssen noch tatsächlich ausgeführt werden. Kein APK-Artefakt und keine Testergebnisse behauptet. M2 bleibt bis Build-Gate offen.
 ## Wrapper-Start (aktualisiert)
 Linux/CI: `bash validation/bootstrap-wrapper.sh` (curl, sha256sum erforderlich), danach `./gradlew :app:assembleDebug :app:testDebugUnitTest`. Die offiziellen Skripte und Properties sind versioniert; die JAR wird vor Verwendung anhand der veröffentlichten Gradle-8.9-SHA256 verifiziert. Binärdatei noch nicht im Repository. Windows: JAR aus offizieller gepinnter Quelle beziehen und SHA256 vor gradlew.bat prüfen. Kein Root-Wrapper verwendet.
+
+## Aktueller Kandidat für M2.2
+AGP 9.5.3, Gradle 9.6.1, Build Tools 36.0.0, JDK 17; Built-in Kotlin, Kotlin 2.4.21, KSP 2.3.14. compile/target/minSdk unverändert. Erneute CI erforderlich; frühere Versionen oben sind historisch.

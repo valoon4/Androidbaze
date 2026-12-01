@@ -28,3 +28,5 @@ M2.2 Qualitätsrunde: 10/10 JUnit-Tests aus Report bestätigt, 0 Lint-Fehler/11 
 M2.2: Wrapper-Prüfsummenfehler aus Run 46717157226 korrigiert. Skripte und Properties versioniert, JAR über verifizierenden Bootstrap bereitgestellt; JAR selbst noch nicht im Git-Tree. Instrumentierung und OSV weiter offen.
 
 M2.2 Run 46718314844: Build, Wrapper, Schema und Android-Instrumentierung bestanden. OSV 15 betroffene Paketversionen/61 Meldungen; Remediation-Kandidaten und Scope-Bericht ergänzt. Neuer CI-Lauf erforderlich; keine Sicherheitsfreigabe.
+
+M2.2: siebter Lauf an KSP/AGP-Inkompatibilität gescheitert. AGP/Gradle/Build-Tools abgestimmt und Built-in-Kotlin-Migration vorbereitet. Sicherheitsprüfung und vollständige erneute Validierung offen.

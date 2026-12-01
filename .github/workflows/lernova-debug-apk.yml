@@ -29,24 +29,24 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
         with:
-          gradle-version: '8.9'
+          gradle-version: '9.6.1'
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-35 build-tools;36.0.0'
           log-accepted-android-sdk-licenses: false
       - name: Verify and provision independent Gradle wrapper
         run: |
           bash validation/bootstrap-wrapper.sh
           ./gradlew --version
       - name: Build, unit tests and lint
-        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --stacktrace
       - name: Verify debug APK and manifest
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | tee permissions.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee permissions.txt
           if grep -Fq android.permission.INTERNET permissions.txt; then exit 1; fi
           test -s app/schemas/com.lernova.app.data.LernovaDatabase/1.json
       - name: Check committed schema

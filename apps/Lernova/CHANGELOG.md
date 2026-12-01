@@ -30,3 +30,5 @@ M2.2: abschließende Qualitätsrunde vorbereitet, Report ausgewertet, Schema-Bas
 M2.2: Wrapper-Prüfsummenfehler behoben; offiziell veröffentlichte Gradle-8.9-Prüfsummen fixiert, Wrapper-Skripte und Bootstrap ergänzt. CI-Wiederholung ausstehend.
 
 M2.2: erfolgreicher Emulator-Test und Wrapper bestätigt, OSV-Funde dokumentiert, Kotlin/KSP und transitive Buildscript-Abhängigkeiten zur erneuten Validierung aktualisiert.
+
+M2.2: Build 7 ausgewertet; AGP/KSP-Inkompatibilität durch abgestimmte Toolchain adressiert, Validierung offen.
