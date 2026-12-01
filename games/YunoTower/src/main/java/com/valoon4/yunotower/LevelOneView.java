@@ -37,26 +37,27 @@ final class LevelOneView extends View {
     }
     void pause() { running=false; }
     @Override protected void onDetachedFromWindow() { pause(); super.onDetachedFromWindow(); }
-    private float scale() { return Math.min(getWidth()/MAP_W,getHeight()/MAP_H); }
+    // Fill the available board area; use the same transform for rendering and input.
+    private float scaleX() { return getWidth()/MAP_W; }
+    private float scaleY() { return getHeight()/MAP_H; }
     private void drawAlien(Canvas c,LevelOne.Alien a) {
         float x=a.x,y=a.y;
         c.save();
         if(a.boss) c.scale(1.7f,1.7f,x,y);
         int idx=(a.fast?1:0)+(a.slowRemaining>0?2:0);
-        CrayonArt.sprite(c,art.aliens[idx],x-11,y-11,x+11,y+11);
-        paint.setColor(CrayonArt.INK); c.drawRoundRect(x-10,y-16,x+10,y-11,1,1,paint);
-        paint.setColor(0xFF8D4C47); c.drawRect(x-9,y-15,x+9,y-12,paint);
-        paint.setColor(0xFF82BD43); c.drawRect(x-9,y-15,x-9+18f*a.hp/a.maxHp,y-12,paint);
+        CrayonArt.sprite(c,art.aliens[idx],x-18,y-18,x+18,y+18);
+        paint.setColor(CrayonArt.INK); c.drawRoundRect(x-14,y-24,x+14,y-18,1,1,paint);
+        paint.setColor(0xFF8D4C47); c.drawRect(x-13,y-23,x+13,y-19,paint);
+        paint.setColor(0xFF82BD43); c.drawRect(x-13,y-23,x-13+26f*a.hp/a.maxHp,y-19,paint);
         c.restore();
     }
     @Override public boolean onTouchEvent(MotionEvent event) {
         if(event.getAction()==MotionEvent.ACTION_DOWN) return true;
         if(event.getAction()!=MotionEvent.ACTION_UP) return true;
         performClick();
-        if(choosing || sim.finished() || scale()<=0) return true;
-        float s=scale();
-        float x=(event.getX()-(getWidth()-MAP_W*s)/2)/s;
-        float y=(event.getY()-(getHeight()-MAP_H*s)/2)/s;
+        if(choosing || sim.finished() || scaleX()<=0 || scaleY()<=0) return true;
+        float x=event.getX()/scaleX();
+        float y=event.getY()/scaleY();
         for(int i=0;i<sim.pads.length;i++) {
             float[] p=sim.pads[i];
             if(Math.abs(x-p[0])<=19 && Math.abs(y-p[1])<=19) {
@@ -114,10 +115,10 @@ final class LevelOneView extends View {
             if(wasStarted && !sim.started() && !sim.finished()) post(waveReady);
             lastFrame=now;
         }
-        float s=scale(); if(s<=0) return;
-        c.save(); c.translate((getWidth()-MAP_W*s)/2,(getHeight()-MAP_H*s)/2); c.scale(s,s);
+        float sx=scaleX(),sy=scaleY(); if(sx<=0 || sy<=0) return;
+        c.save(); c.scale(sx,sy);
         CrayonArt.sprite(c,board,0,0,MAP_W,MAP_H);
-        CrayonArt.sprite(c,art.portal,0,53,26,99);
+        CrayonArt.sprite(c,art.portal,0,49,34,103);
         boolean spiral=sim.level==2 || sim.level==3;
         boolean doubleCurve=sim.level>=4;
         if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);
@@ -125,24 +126,24 @@ final class LevelOneView extends View {
         for(int i=0;i<sim.capsules();i++) {
             float x=doubleCurve?560+(i%2)*34:280+(i%5)*24;
             float y=doubleCurve?155+(i/2)*19:spiral?180+(i/5)*25:154+(i/5)*37;
-            CrayonArt.sprite(c,art.capsule,x,y,x+(doubleCurve?24:17),y+(doubleCurve?15:spiral?20:29));
+            CrayonArt.sprite(c,art.capsule,x-3,y-2,x+(doubleCurve?28:20),y+(doubleCurve?17:spiral?22:31));
         }
         for(int i=0;i<sim.pads.length;i++) {
             float x=sim.pads[i][0],y=sim.pads[i][1];
-            CrayonArt.sprite(c,art.pad,x-16,y-16,x+16,y+16);
+            CrayonArt.sprite(c,art.pad,x-18,y-18,x+18,y+18);
             if(sim.towers[i]!=LevelOne.EMPTY) {
-                CrayonArt.sprite(c,art.towers[sim.towers[i]][sim.tiers[i]],x-18,y-22,x+18,y+14);
-                paint.setColor(CrayonArt.INK); paint.setTextSize(10);
+                CrayonArt.sprite(c,art.towers[sim.towers[i]][sim.tiers[i]],x-22,y-27,x+22,y+17);
+                paint.setColor(CrayonArt.INK); paint.setTextSize(12);
                 c.drawText((sim.towers[i]==LevelOne.SLOW?"S":sim.towers[i]==LevelOne.ELECTRIC?"E":"")+sim.tiers[i],x-6,y+14,paint);
             } else {
                 int col=sim.canBuild(i)?CrayonArt.INK:0xFF9A8875;
-                CrayonArt.line(c,x-7,y,x+7,y,col,3);
-                CrayonArt.line(c,x,y-7,x,y+7,col,3);
+                CrayonArt.line(c,x-9,y,x+9,y,col,4);
+                CrayonArt.line(c,x,y-9,x,y+9,col,4);
             }
         }
         for(LevelOne.Alien a:sim.aliens) if(a.active) drawAlien(c,a);
         for(LevelOne.Bullet b:sim.bullets) {
-            CrayonArt.sprite(c,b.slow?art.slowShot:art.gunShot,b.x-4,b.y-4,b.x+4,b.y+4);
+            CrayonArt.sprite(c,b.slow?art.slowShot:art.gunShot,b.x-5,b.y-5,b.x+5,b.y+5);
         }
         paint.setColor(0xFF9A50C8); paint.setStrokeWidth(2.5f);
         for(LevelOne.Arc arc:sim.arcs) {
@@ -151,11 +152,11 @@ final class LevelOneView extends View {
             c.drawLine(mx+4,my-4,arc.x2,arc.y2,paint);
         }
         CrayonArt.panel(c,3,3,637,34,0xFFF9E5BB);
-        paint.setColor(CrayonArt.INK); paint.setTextSize(15);
+        paint.setColor(CrayonArt.INK); paint.setTextSize(18);
         c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
         c.drawText("Aliens: "+sim.spawned()+"/"+sim.enemyCount(),165,24,paint);
         c.drawText("$ "+sim.money(),330,24,paint);
-        c.drawText(sim.waveCount==1?"Tutorial":(sim.bossWave()?"BOSS ":"Welle ")+sim.wave()+"/"+sim.waveCount,500,24,paint);
+        c.drawText(sim.waveCount==1?"Level 1":(sim.bossWave()?"BOSS ":"Welle ")+sim.wave()+"/"+sim.waveCount,500,24,paint);
         if(!sim.started()) {
             CrayonArt.panel(c,5,338,635,359,0xFFF9E5BB);
             paint.setColor(CrayonArt.INK); paint.setTextSize(14);

@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
             levelView = null;
         }
         screen = destination;
+        applyGameFullscreen();
         if (screen == GAME && world == 1 && (level >= 1 && level <= 7)) {
             showLevelOne();
             return;
@@ -156,7 +157,6 @@ public class MainActivity extends Activity {
         content.setFitsSystemWindows(true);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setBackgroundColor(CrayonArt.PAPER);
-        addTitle(content, level == 1 ? "Welt 1 – Level 1: Tutorial" : "Welt 1 – Level " + level);
         Button retry = new Button(this);
         retry.setText("Erneut versuchen"); styleButton(retry);
         retry.setVisibility(View.GONE);
@@ -188,6 +188,7 @@ public class MainActivity extends Activity {
         retry.setOnClickListener(v -> showScreen(GAME));
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
+        controls.setGravity(android.view.Gravity.CENTER_VERTICAL);
         start.setOnClickListener(v -> {
             if (levelView != null) levelView.startWave();
             v.setVisibility(View.GONE);
@@ -200,9 +201,44 @@ public class MainActivity extends Activity {
         next.setOnClickListener(v -> showScreen(LEVELS));
         controls.addView(next);
         addButton(controls, "Zurück", v -> showScreen(LEVELS));
+        // Compact native control row; the map receives all remaining space.
+        for (int i=0;i<controls.getChildCount();i++) {
+            View child=controls.getChildAt(i);
+            if(child instanceof Button) {
+                Button b=(Button)child;
+                b.setMinWidth(0); b.setMinimumWidth(0);
+                b.setMinHeight(0); b.setMinimumHeight(0);
+                b.setPadding(dp(10),0,dp(10),0);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48));
+                lp.setMargins(dp(2),0,dp(2),0); b.setLayoutParams(lp);
+            }
+        }
         content.addView(controls);
         setContentView(content);
         levelView.resume();
+    }
+
+    private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
+
+    private void applyGameFullscreen() {
+        boolean game=screen==GAME && world==1 && level>=1 && level<=7;
+        View decor=getWindow().getDecorView();
+        if(android.os.Build.VERSION.SDK_INT>=30) {
+            android.view.WindowInsetsController controller=getWindow().getInsetsController();
+            if(controller!=null) {
+                controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                if(game) controller.hide(android.view.WindowInsets.Type.systemBars());
+                else controller.show(android.view.WindowInsets.Type.systemBars());
+            }
+        } else {
+            decor.setSystemUiVisibility(game ? View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if(hasFocus) applyGameFullscreen();
     }
 
     private void addTitle(LinearLayout content, String text) {

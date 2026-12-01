@@ -2,7 +2,7 @@
 
 Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
 
-Version 0.0.14 — approved crayon launcher icon.
+Version 0.0.15 — larger crayon sprites and full-screen gameplay test.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -87,6 +87,10 @@ User chose style C (Kinderzeichnung / Crayon) and requested broad first-pass int
 ## Launcher icon 0.0.14
 
 User approved the generated crayon illustration showing the YUNO TOWER title, green cyclops, orange speed alien, turret and cryostation. Integrated an actual resized 96 × 96 WebP of that image as the launcher drawable (not the earlier procedural vector). Temporary raster size/compression for first device test; high-resolution/adaptive icon export remains open. No gameplay or other visual changes.
+
+## Display test 0.0.15 — 01.12.2026
+
+User tested 0.0.14 and reported the new art felt worse and much too small, with the play area perceived as only a quarter of the screen. Requested trying larger visuals before replacing the style. Keep Crayon assets and the approved icon for this comparison. Changes: immersive play screen, remove redundant title row, compact bottom controls, board fills available space in both axes with matching inverse touch transform, larger aliens (22 to 36 logical units), towers (36 to 44), pads, capsules, shots and HUD. These sizes and non-uniform board scaling are test defaults, not user-approved final proportions; wide screens may stretch art. Simulation, routes, pad locations, logical hitboxes, campaign and prices unchanged. Build and phone verification pending.
 
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
