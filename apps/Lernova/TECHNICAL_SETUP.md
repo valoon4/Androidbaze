@@ -11,3 +11,5 @@ Linux/CI: `bash validation/bootstrap-wrapper.sh` (curl, sha256sum erforderlich),
 
 ## Aktueller Kandidat für M2.2
 AGP 9.5.3, Gradle 9.6.1, Build Tools 36.0.0, JDK 17; Built-in Kotlin, Kotlin 2.4.21, KSP 2.3.14. compile/target/minSdk unverändert. Erneute CI erforderlich; frühere Versionen oben sind historisch.
+
+Aktualisierung nach Lauf 8: Kotlin/Compose 2.4.20 statt 2.4.21, direkte Compose-Plugin-Modulauflösung. Sonstige Toolchain unverändert. CI-Erfolg noch offen.

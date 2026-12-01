@@ -32,3 +32,5 @@ M2.2: Wrapper-Prüfsummenfehler behoben; offiziell veröffentlichte Gradle-8.9-P
 M2.2: erfolgreicher Emulator-Test und Wrapper bestätigt, OSV-Funde dokumentiert, Kotlin/KSP und transitive Buildscript-Abhängigkeiten zur erneuten Validierung aktualisiert.
 
 M2.2: Build 7 ausgewertet; AGP/KSP-Inkompatibilität durch abgestimmte Toolchain adressiert, Validierung offen.
+
+M2.2: Compose-Plugin-Auflösung nach Build 8 korrigiert (2.4.20, Maven-Modul); erneute Validierung erforderlich.

@@ -30,3 +30,5 @@ M2.2: Wrapper-Prüfsummenfehler aus Run 46717157226 korrigiert. Skripte und Prop
 M2.2 Run 46718314844: Build, Wrapper, Schema und Android-Instrumentierung bestanden. OSV 15 betroffene Paketversionen/61 Meldungen; Remediation-Kandidaten und Scope-Bericht ergänzt. Neuer CI-Lauf erforderlich; keine Sicherheitsfreigabe.
 
 M2.2: siebter Lauf an KSP/AGP-Inkompatibilität gescheitert. AGP/Gradle/Build-Tools abgestimmt und Built-in-Kotlin-Migration vorbereitet. Sicherheitsprüfung und vollständige erneute Validierung offen.
+
+M2.2: achter Lauf an Compose-Marker-Auflösung gescheitert. Kotlin/Compose 2.4.20 und direkte Modulauflösung vorbereitet; neuer Build und OSV offen.
