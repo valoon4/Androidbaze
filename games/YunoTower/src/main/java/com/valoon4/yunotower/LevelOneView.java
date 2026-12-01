@@ -49,6 +49,16 @@ final class LevelOneView extends View {
     private void drawAlien(Canvas c,LevelOne.Alien a) {
         float x=a.x,y=a.y;
         c.save();
+        if(a.revivalLeft>0) {
+            paint.setColor(0xFF776653);c.drawOval(x-12,y-5,x+12,y+5,paint);
+            paint.setTextSize(12);paint.setColor(CrayonArt.INK);
+            c.drawText("Z "+(int)Math.ceil(a.revivalLeft),x-12,y-9,paint);c.restore();return;
+        }
+        if(a.underground()) {
+            paint.setColor(0xFF887056);c.drawOval(x-13,y-7,x+13,y+7,paint);
+            paint.setTextSize(11);paint.setColor(CrayonArt.INK);c.drawText("B",x-3,y+3,paint);
+            c.restore();return;
+        }
         float size=a.kind==LevelOne.TITAN?1.9f:a.boss?1.7f:a.kind==LevelOne.TANK?1.3f:a.kind==LevelOne.MINI?.65f:a.kind==LevelOne.SPLITTER?1.15f:1;
         c.scale(size,size,x,y);
         if(a.kind==LevelOne.TANK || a.kind==LevelOne.SPLITTER || a.kind==LevelOne.TITAN) {
@@ -60,6 +70,12 @@ final class LevelOneView extends View {
             c.drawCircle(x,y,20,paint);paint.setStyle(Paint.Style.FILL);
         }
         int idx=(a.fast?1:0)+(a.slowRemaining>0 || a.iceLeft>0 || a.auraFactor<1?2:0);
+        if(a.kind==LevelOne.FLYER) {
+            paint.setColor(0xFFB7DAE7);c.drawOval(x-26,y-11,x-7,y+6,paint);c.drawOval(x+7,y-11,x+26,y+6,paint);
+        }
+        if(a.kind==LevelOne.MOTHERSHIP) {
+            paint.setColor(0xFF9A8AAE);c.drawOval(x-25,y-9,x+25,y+13,paint);
+        }
         sprite(c,art.aliens[idx],x-18,y-18,x+18,y+18);
         if(a.fireLeft>0) { paint.setColor(0xFFFF7628); c.drawCircle(x+12,y+11,4,paint); }
         if(a.poisonDamage>0) { paint.setColor(0xFF6D9E27); c.drawCircle(x-12,y+11,4,paint); }
@@ -69,7 +85,7 @@ final class LevelOneView extends View {
         paint.setColor(0xFF82BD43); c.drawRect(x-13,y-23,x-13+26f*a.hp/a.maxHp,y-19,paint);
         if(a.traits!=0 || a.kind>=LevelOne.TANK) {
             StringBuilder badge=new StringBuilder();
-            if(a.kind>=LevelOne.TANK) badge.append(LevelOne.ALIEN_NAMES[a.kind].charAt(0));
+            if(a.kind>=LevelOne.TANK) badge.append(a.kind==LevelOne.ZOMBIE?"Zo":a.kind==LevelOne.CLONER?"Kl":a.kind==LevelOne.SABOTEUR?"Sa":a.kind==LevelOne.MOTHERSHIP?"Mu":a.kind==LevelOne.FLYER?"Fl":a.kind==LevelOne.DIGGER?"Bu":LevelOne.ALIEN_NAMES[a.kind].substring(0,2));
             for(int i=0;i<LevelOne.TRAIT_MARKS.length;i++) if(a.has(1<<i)) {
                 if(badge.length()>0) badge.append("/");
                 badge.append(LevelOne.TRAIT_MARKS[i]);
@@ -171,7 +187,7 @@ final class LevelOneView extends View {
         }
         for(int i=0;i<sim.pads.length;i++) {
             int type=sim.towers[i];
-            if(type!=LevelOne.TIME && type!=LevelOne.AMP) continue;
+            if((type!=LevelOne.TIME && type!=LevelOne.AMP) || sim.disabled[i]>0) continue;
             float radius=LevelOne.range(type,sim.tiers[i]);
             float x=sim.pads[i][0],y=sim.pads[i][1];
             paint.setColor(type==LevelOne.TIME?0x226E68D9:0x2291A92C);
@@ -194,6 +210,11 @@ final class LevelOneView extends View {
             sprite(c,art.pad,x-18,y-18,x+18,y+18);
             if(sim.towers[i]!=LevelOne.EMPTY) {
                 sprite(c,art.towers[sim.towers[i]][sim.tiers[i]],x-22,y-27,x+22,y+17);
+                if(sim.disabled[i]>0) {
+                    paint.setColor(0x99BC4939);c.drawCircle(x,y,19,paint);
+                    CrayonArt.line(c,x-10,y-10,x+10,y+10,0xFF8C2828,3);
+                    CrayonArt.line(c,x+10,y-10,x-10,y+10,0xFF8C2828,3);
+                }
                 paint.setColor(CrayonArt.INK); paint.setTextSize(12);
                 c.drawText(LevelOne.MARKS[sim.towers[i]]+sim.tiers[i],x-6,y+14,paint);
             } else {
@@ -202,7 +223,7 @@ final class LevelOneView extends View {
                 CrayonArt.line(c,x,y-9,x,y+9,col,4);
             }
         }
-        for(LevelOne.Alien a:sim.aliens) if(a.active) drawAlien(c,a);
+        for(LevelOne.Alien a:sim.aliens) if(a.active || a.revivalLeft>0) drawAlien(c,a);
         for(LevelOne.Bullet b:sim.bullets) {
             if(b.type==LevelOne.ROCKET || b.type==LevelOne.POISON) {
                 paint.setColor(b.type==LevelOne.ROCKET?0xFFC64F38:0xFF70A438);

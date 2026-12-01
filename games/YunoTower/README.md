@@ -168,6 +168,10 @@ Six new enemy concepts accepted for future implementation:
 
 13 total base types including the seven existing types. These six are approved concepts only; no gameplay code or display rename implemented yet. Other brainstormed types (chameleon, absorber, summoner, parasite) not selected. User prefers enemy variety over investing in a level editor or excessive route variation.
 
+## Enemy implementation 0.0.20 — 01.12.2026
+
+User requested implementing the six accepted enemy concepts. Tank display name now Krieger; original stats preserved. New prototype stats HP/speed: Flieger 4/90%, Buddler 6/90%, Mutterschiff 45/55%, Saboteur 8/80%, Zombie 5/80%, Kloner 6/85%. Flyer travels straight from assigned portal to its station at map movement speed, all towers may hit it subject to range. Digger moves underground during the final 2 seconds of each 5-second cycle; new attacks miss, previously applied damage over time continues, time aura does not affect it underground. Mothership boss spawns up to three minis at 4-second intervals on its own route. Saboteur disables the nearest built tower within 40% radius for 2 seconds, at most once per 3 seconds; disabled towers do not attack or supply auras. Zombie revives once after 5 simulated seconds at the death location with half HP, retains permanent poison, clears temporary slow/burn/ice, reward only on final kill and wave waits for revival. Cloner creates one copy after 5 seconds with current HP, shield and traits; neither can clone again. Children count as additional enemies and retain route. New types introduced in World 3 (L1 flyer, L3 digger, L4 zombie, L5 mothership boss, L6 saboteur, L7 cloner; later mixes, mothership also in L10 final). Worlds 1/2 unchanged except name. No new sprites generated; markers/overlays are temporary. Numbers, counterplay and wave balance are provisional. Tests added for special mechanics; CI and device tests pending.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 

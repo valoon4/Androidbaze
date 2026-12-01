@@ -71,12 +71,12 @@ final class LevelOne {
     };
     static final int FAST_HP=2, BOSS_HP=HP*10, BOSS_COUNT=3;
     static final float FAST_SPEED=1.5f;
-    static final int STANDARD=0, SPEED=1, BOSS=2, TANK=3, MINI=4, SPLITTER=5, TITAN=6;
+    static final int STANDARD=0, SPEED=1, BOSS=2, TANK=3, MINI=4, SPLITTER=5, TITAN=6, FLYER=7, DIGGER=8, MOTHERSHIP=9, SABOTEUR=10, ZOMBIE=11, CLONER=12;
     static final int ARMOR=1, HEAT=2, COLD=4, INSULATED=8, TOXIN=16, TIME_RESIST=32,
         REGEN=64, SHIELD=128, PHANTOM=256, BERSERK=512, HEALER=1024, GOLDEN=2048;
-    static final int[] ALIEN_HP={3,2,30,10,1,6,60};
-    static final float[] ALIEN_SPEED={1,1.5f,1,.5f,2,.8f,.4f};
-    static final String[] ALIEN_NAMES={"Standard","Speed","Boss","Tank","Mini","Splitter","Titan"};
+    static final int[] ALIEN_HP={3,2,30,10,1,6,60,4,6,45,8,5,6};
+    static final float[] ALIEN_SPEED={1,1.5f,1,.5f,2,.8f,.4f,.9f,.9f,.55f,.8f,.8f,.85f};
+    static final String[] ALIEN_NAMES={"Standard","Speed","Boss","Krieger","Mini","Splitter","Titan","Flieger","Buddler","Mutterschiff","Saboteur","Zombie","Kloner"};
     static final String[] TRAIT_MARKS={"P","H","K","E","G","Z","+","S","Ph","B","He","$"};
     final int level, world, layout;
     final CampaignDesign.Stage stage;
@@ -92,10 +92,14 @@ final class LevelOne {
         final boolean fast, boss;
         final int maxHp, kind;
         int traits, path;
-        float hp, shield, supportClock;
+        float hp, shield, supportClock, age, revivalLeft, abilityClock;
+        int children;
+        boolean revived, cloned;
+        boolean underground() { return kind==DIGGER && age%5f>=3f; }
+        boolean targetable() { return active && !underground(); }
         Alien(int kind,int traits) {
             this.kind=kind; this.traits=traits;
-            fast=kind==SPEED || kind==MINI; boss=kind==BOSS || kind==TITAN;
+            fast=kind==SPEED || kind==MINI; boss=kind==BOSS || kind==TITAN || kind==MOTHERSHIP;
             maxHp=ALIEN_HP[kind]; hp=maxHp; shield=has(SHIELD)?3:0;
         }
         boolean has(int trait) { return (traits&trait)!=0; }
@@ -126,7 +130,7 @@ final class LevelOne {
     final List<Arc> arcs=new ArrayList<>();
     Alien[] aliens;
     final int[] towers, tiers, invested;
-    final float[] cooldown;
+    final float[] cooldown, disabled;
     final List<Bullet> bullets = new ArrayList<>();
     private float elapsed;
     private int spawned, nextSpawn, scheduled, lost, resolved, money;
@@ -153,7 +157,7 @@ final class LevelOne {
         towers = new int[pads.length];
         tiers = new int[pads.length];
         invested = new int[pads.length];
-        cooldown = new float[pads.length];
+        cooldown = new float[pads.length]; disabled=new float[pads.length];
         routeLength = pathLengths[0];
         resetWave();
     }
@@ -166,7 +170,7 @@ final class LevelOne {
         }
         elapsed=0; spawned=0; nextSpawn=0; resolved=0;
         bullets.clear(); arcs.clear();
-        java.util.Arrays.fill(cooldown,0);
+        java.util.Arrays.fill(cooldown,0); java.util.Arrays.fill(disabled,0);
     }
     private Alien makeAlien(int i) {
         if(world==1 && level<=7)
@@ -180,12 +184,16 @@ final class LevelOne {
         if(world==3) {
             int[] primary={TIME_RESIST,ARMOR,SHIELD,PHANTOM,INSULATED,HEAT,COLD,REGEN,BERSERK,ARMOR};
             int[] secondary={BERSERK,REGEN,HEALER,TOXIN,SHIELD,INSULATED,TIME_RESIST,HEALER,PHANTOM,SHIELD};
-            if(bossWave()) return new Alien(i==0 && level==10?TITAN:BOSS, i==0?primary[level-1]|secondary[level-1]:primary[level-1]);
+            if(bossWave()) return new Alien(i==0 && level==10?MOTHERSHIP:i==0 && level==5?MOTHERSHIP:BOSS, i==0?primary[level-1]|secondary[level-1]:primary[level-1]);
             int[] kinds=level==2?new int[]{STANDARD,TANK,STANDARD,SPEED}:level==7?new int[]{SPEED,MINI,SPLITTER,STANDARD}:new int[]{STANDARD,SPEED,TANK,MINI,SPLITTER};
             int kind=kinds[(i+wave)%kinds.length];
             int mask=i%4==0?primary[level-1]:i%4==1?secondary[level-1]:0;
             if(level>=8 && wave>=3 && i%5==0) mask=primary[level-1]|secondary[level-1];
             if(level==10 && i%7==0) mask|=GOLDEN;
+            int special=level==1?FLYER:level==3?DIGGER:level==4?ZOMBIE:level==6?SABOTEUR:level==7?CLONER:
+                level==8?DIGGER:level==9?SABOTEUR:level==10?CLONER:-1;
+            if(special>=0 && i%5==0) { kind=special; mask=0; }
+            if(level>=8 && i%7==3) { kind=level==8?ZOMBIE:level==9?FLYER:DIGGER; mask=0; }
             return new Alien(kind,mask);
         }
         int[] traits={ARMOR,HEAT,COLD,INSULATED,TOXIN,TIME_RESIST,REGEN,SHIELD,PHANTOM,BERSERK,HEALER,GOLDEN};
@@ -237,7 +245,7 @@ final class LevelOne {
     boolean build(int i,int type) {
         if(!canBuild(i,type)) return false;
         int cost=buildCost(type);
-        towers[i]=type; tiers[i]=1; invested[i]=cost; cooldown[i]=0; money-=cost;
+        towers[i]=type; tiers[i]=1; invested[i]=cost; cooldown[i]=0; disabled[i]=0; money-=cost;
         return true;
     }
     int upgradeCost(int i) {
@@ -252,7 +260,7 @@ final class LevelOne {
     int sellValue(int i) { return invested[i]/2; }
     boolean sell(int i) {
         if(finished() || i<0 || i>=towers.length || towers[i]==EMPTY) return false;
-        money+=sellValue(i); towers[i]=EMPTY; tiers[i]=0; invested[i]=0; cooldown[i]=0;
+        money+=sellValue(i); towers[i]=EMPTY; tiers[i]=0; invested[i]=0; cooldown[i]=0; disabled[i]=0;
         return true;
     }
     void start() { if (!finished() && !started) started=true; }
@@ -260,10 +268,19 @@ final class LevelOne {
     private static float segmentLength(float[][] path,int i) {
         return (float)Math.hypot(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);
     }
-    private float remaining(Alien a) { return pathLengths[a.path]-a.distance; }
+    float lengthFor(Alien a) {
+        if(a.kind!=FLYER) return pathLengths[a.path];
+        float[][] p=routes[a.path]; return (float)Math.hypot(p[p.length-1][0]-p[0][0],p[p.length-1][1]-p[0][1]);
+    }
+    private float remaining(Alien a) { return lengthFor(a)-a.distance; }
     private void locate(Alien a) {
         float[][] path=routes[a.path];
         float d=a.distance;
+        if(a.kind==FLYER) {
+            float f=Math.min(1,d/Math.max(1,lengthFor(a)));
+            a.x=path[0][0]+f*(path[path.length-1][0]-path[0][0]);
+            a.y=path[0][1]+f*(path[path.length-1][1]-path[0][1]); return;
+        }
         int i=0;
         while(i<path.length-2 && d>segmentLength(path,i)) d-=segmentLength(path,i++);
         float t=Math.min(1f,d/segmentLength(path,i));
@@ -272,23 +289,54 @@ final class LevelOne {
     }
     private void resolve(Alien a, boolean escaped) {
         if(a.resolved) return;
+        if(!escaped && a.kind==ZOMBIE && !a.revived) {
+            a.revived=true; a.active=false; a.hp=0; a.revivalLeft=5f;
+            return;
+        }
         a.active=false; a.resolved=true; resolved++;
         if(escaped) lost++;
         else {
             money+=a.has(GOLDEN)?30:KILL_REWARD;
             if(a.kind==SPLITTER) {
-                int n=aliens.length;
-                aliens=java.util.Arrays.copyOf(aliens,n+2);
-                for(int i=0;i<2;i++) {
-                    Alien child=new Alien(MINI,0);
-                    child.path=a.path; child.distance=Math.max(0,a.distance-i*8); child.active=true; locate(child);
-                    aliens[n+i]=child; spawned++;
+                spawnChild(a,MINI,0,0);
+                spawnChild(a,MINI,0,8);
+            }
+        }
+    }
+    Alien spawnChild(Alien parent,int kind,int traits,float offset) {
+        Alien child=new Alien(kind,traits);
+        child.path=parent.path; child.distance=Math.max(0,parent.distance-offset);
+        child.active=true; locate(child);
+        int n=aliens.length; aliens=java.util.Arrays.copyOf(aliens,n+1);
+        aliens[n]=child; spawned++; return child;
+    }
+    void tickSpecial(Alien a,float dt) {
+        a.age+=dt;
+        if(a.kind==MOTHERSHIP && a.children<3) {
+            a.abilityClock+=dt;
+            if(a.abilityClock>=4f) {
+                a.abilityClock-=4f; a.children++; spawnChild(a,MINI,0,8);
+            }
+        }
+        if(a.kind==CLONER && !a.cloned && a.age>=5f) {
+            a.cloned=true;
+            Alien child=spawnChild(a,CLONER,a.traits,8);
+            child.cloned=true; child.hp=a.hp; child.shield=a.shield;
+        }
+        if(a.kind==SABOTEUR) {
+            a.abilityClock+=dt;
+            if(a.abilityClock>=3f) {
+                int best=-1; float nearest=72.0001f;
+                for(int i=0;i<towers.length;i++) if(towers[i]!=EMPTY) {
+                    float d=(float)Math.hypot(a.x-pads[i][0],a.y-pads[i][1]);
+                    if(d<nearest) {nearest=d;best=i;}
                 }
+                if(best>=0) { disabled[best]=Math.max(disabled[best],2f); a.abilityClock=0; }
             }
         }
     }
     boolean damage(Alien a,float amount,int type,boolean direct) {
-        if(!a.active) return false;
+        if(!a.active || (direct && !a.targetable())) return false;
         if(direct && a.has(PHANTOM) && random.nextFloat()<.2f) return false;
         if(direct && a.has(ARMOR) && (type==GUN || type==ROCKET || type==POISON)) amount*=.5f;
         if(type==FIRE && a.has(HEAT) || type==ICE && a.has(COLD)
@@ -308,6 +356,7 @@ final class LevelOne {
                 other.hp=Math.min(other.maxHp,other.hp+1);
     }
     void applyElement(Alien a,int type,int tier) {
+        if(!a.targetable()) return;
         if(type==FIRE) {
             if(a.fireLeft<=0) a.fireTick=0;
             a.fireLeft=Math.max(a.fireLeft,DOT_DURATION[tier]);
@@ -338,7 +387,7 @@ final class LevelOne {
     float auraAt(float x,float y) {
         float factor=1;
         for(int i=0;i<towers.length;i++)
-            if(towers[i]==TIME && inRange(TIME,tiers[i],(float)Math.hypot(x-pads[i][0],y-pads[i][1])))
+            if(towers[i]==TIME && disabled[i]<=0 && inRange(TIME,tiers[i],(float)Math.hypot(x-pads[i][0],y-pads[i][1])))
                 factor=Math.min(factor,TIME_FACTOR[tiers[i]]);
         return factor;
     }
@@ -353,7 +402,7 @@ final class LevelOne {
         float rate=1;
         if(towers[pad]==TIME || towers[pad]==AMP) return rate;
         for(int i=0;i<towers.length;i++)
-            if(i!=pad && towers[i]==AMP && inRange(AMP,tiers[i],
+            if(i!=pad && towers[i]==AMP && disabled[i]<=0 && inRange(AMP,tiers[i],
                     (float)Math.hypot(pads[pad][0]-pads[i][0],pads[pad][1]-pads[i][1])))
                 rate=Math.max(rate,AMP_RATE[tiers[i]]);
         return rate;
@@ -369,7 +418,7 @@ final class LevelOne {
             target=null;
             float nearest=Float.POSITIVE_INFINITY;
             for(Alien a:aliens) {
-                if(!a.active || hit.contains(a)) continue;
+                if(!a.targetable() || hit.contains(a)) continue;
                 float d=(float)Math.hypot(a.x-x,a.y-y);
                 if(d<nearest) { nearest=d; target=a; }
             }
@@ -378,16 +427,27 @@ final class LevelOne {
     void advance(float dt) {
         if(!started || finished() || dt<=0) return;
         elapsed+=dt;
+        for(int i=0;i<disabled.length;i++) disabled[i]=Math.max(0,disabled[i]-dt);
         for(Iterator<Arc> it=arcs.iterator();it.hasNext();) {
             Arc arc=it.next(); arc.remaining-=dt;
             if(arc.remaining<=0) it.remove();
         }
         for(Alien a:aliens) {
+            if(!a.active && a.revivalLeft>0) {
+                a.revivalLeft=Math.max(0,a.revivalLeft-dt);
+                if(a.revivalLeft<=.00001f) {
+                    a.revivalLeft=0; a.active=true; a.hp=a.maxHp*.5f;
+                    a.fireLeft=a.fireTick=a.iceLeft=a.iceTick=a.slowRemaining=0;
+                    a.slowFactor=a.iceFactor=1;
+                }
+                continue;
+            }
             if(!a.active) continue;
+            tickSpecial(a,dt);
             tickEffects(a,dt);
             if(!a.active) continue;
             support(a,dt);
-            a.auraFactor=a.slowResistance(auraAt(a.x,a.y));
+            a.auraFactor=a.underground()?1:a.slowResistance(auraAt(a.x,a.y));
             float slow=a.slowResistance(a.slowFactor), ice=a.slowResistance(a.iceFactor);
             float slowTime=Math.min(dt,a.slowRemaining), iceTime=Math.min(dt,a.iceLeft);
             float both=Math.min(slowTime,iceTime);
@@ -400,7 +460,7 @@ final class LevelOne {
             a.iceLeft=Math.max(0,a.iceLeft-dt);
             if(a.slowRemaining==0) a.slowFactor=1f;
             if(a.iceLeft==0) a.iceFactor=1f;
-            if(a.distance>=pathLengths[a.path]) { resolve(a,true); if(gameOver()) break; }
+            if(a.distance>=lengthFor(a)) { resolve(a,true); if(gameOver()) break; }
             else locate(a);
         }
         if(gameOver()) { bullets.clear(); return; }
@@ -411,7 +471,7 @@ final class LevelOne {
         Iterator<Bullet> it=bullets.iterator();
         while(it.hasNext()) {
             Bullet b=it.next();
-            if(!b.target.active) { it.remove(); continue; }
+            if(!b.target.targetable()) { it.remove(); continue; }
             float dx=b.target.x-b.x,dy=b.target.y-b.y;
             float d=(float)Math.hypot(dx,dy), step=BULLET_SPEED*dt;
             if(d<=step) {
@@ -437,7 +497,7 @@ final class LevelOne {
         }
         for(int i=0;i<towers.length;i++) {
             int type=towers[i];
-            if(type==EMPTY || type==TIME || type==AMP) continue;
+            if(type==EMPTY || type==TIME || type==AMP || disabled[i]>0) continue;
             boolean slow=type==SLOW, electric=type==ELECTRIC;
             int tier=tiers[i];
             cooldown[i]=Math.max(0,cooldown[i]-dt*attackRate(i));
@@ -445,7 +505,7 @@ final class LevelOne {
             Alien target=null;
             float x=pads[i][0],y=pads[i][1];
             for(Alien a:aliens) {
-                if(a.active && inRange(type,tier,(float)Math.hypot(a.x-x,a.y-y))
+                if(a.targetable() && inRange(type,tier,(float)Math.hypot(a.x-x,a.y-y))
                         && (target==null || (slow && a.slowRemaining<target.slowRemaining-.01f)
                             || ((!slow || Math.abs(a.slowRemaining-target.slowRemaining)<.01f)
                                 && remaining(a)<remaining(target)))) target=a;
@@ -455,7 +515,7 @@ final class LevelOne {
                     chain(x,y,target,tier);
                     cooldown[i]=ELECTRIC_INTERVALS[tier];
                 } else if(type==FIRE || type==ICE) {
-                    for(Alien a:aliens) if(a.active && inRange(type,tier,(float)Math.hypot(a.x-x,a.y-y)))
+                    for(Alien a:aliens) if(a.targetable() && inRange(type,tier,(float)Math.hypot(a.x-x,a.y-y)))
                         applyElement(a,type,tier);
                     cooldown[i]=1f;
                 } else {
