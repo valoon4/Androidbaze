@@ -2,7 +2,7 @@
 
 Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
 
-Version 0.0.15 — larger crayon sprites and full-screen gameplay test.
+Version 0.0.16 — six new tower mechanics, percent ranges, sprite aspect correction.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -112,6 +112,12 @@ Confirmed tower concepts (three already implemented, six planned):
 - Amplifier tower: radius-based reinforcement of nearby towers.
 
 The six planned towers are concepts only, not implemented. Except the confirmed rocket tier-3 outer radius, numerical radii, damage, tick rates, prices, upgrade curves, status stacking, boost target/stat, and unlock levels remain open. No automatic changes to current tower stats or progression. Next build also has the requested screen distortion fix pending.
+
+## Expansion 0.0.16 — six tower prototypes
+
+User requested implementing all six planned tower types. Prototype defaults (not final user balance): all six unlock together with the existing electric tower after Level 6; available on replay, Level 7 is the existing test stage. No additional campaign levels or waves. All use existing tier upgrades ($150/$250), selling and controls. Radius tiers in percent: Fire 30/40/50, Rocket 75/90/100 with minimum 25 at all tiers, Ice 30/40/50, Poison 50/60/70, Time 30/40/50, Amplifier 30/40/50. Build prices respectively $150/$200/$175/$125/$175/$150.
+Fire applies 1 HP/s to all aliens currently in range, duration 3/4/5 s; ice applies 0.5 HP/s and 30/40/50% slow for 3/4/5 s, both pulse once per second and refresh without stacking or resetting tick progress. Rocket homing shot 2/4/6 damage, 1.5 s interval, initial target must be outside dead zone; no splash. Poison initial 0.5/0.75/1 HP, same damage every 2 s for remaining lifetime, 0.65 s shot interval; strongest poison wins, no stacking. Time aura slows 25/40/55%, strongest slow wins across all sources. Amplifier boosts neighboring attacking towers' fire rate 20/30/40%, strongest boost wins, does not alter status durations or affect other support towers. Existing gun, slow and electric balance unchanged absent support. All tick effects and cooldowns use simulated time.
+Tower dialog displays human-readable radius percentages, new prototype sprites and status indicators, aura areas visible. Individual bitmap sprites counteract nonuniform scaling using smaller axis, while full board and input geometry remain unchanged; text and map geometry may still stretch. Capsule redesign not yet chosen; current capsule art retained. Build and phone tests pending.
 
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:

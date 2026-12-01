@@ -9,11 +9,11 @@ final class CrayonArt {
             ORANGE=0xFFF19A38, BLUE=0xFF65BCD4, PURPLE=0xFFA47AD2;
     private static final Paint P=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     final Bitmap[] aliens=new Bitmap[4];
-    final Bitmap[][] towers=new Bitmap[4][4];
+    final Bitmap[][] towers=new Bitmap[LevelOne.TOWER_COUNT+1][4];
     final Bitmap pad, capsule, portal, gunShot, slowShot;
     CrayonArt() {
         for(int i=0;i<4;i++) aliens[i]=alien(i%2==1,i>=2);
-        for(int t=1;t<=3;t++) for(int l=1;l<=3;l++) towers[t][l]=tower(t,l);
+        for(int t=1;t<=LevelOne.TOWER_COUNT;t++) for(int l=1;l<=3;l++) towers[t][l]=tower(t,l);
         pad=make(c->{box(c,7,10,57,55,7,0xFFCAB896,11); line(c,10,48,53,47,0xFF917C65,2);});
         capsule=make(c->{
             box(c,15,3,49,61,12,0xFF87C7D9,30);
@@ -92,7 +92,8 @@ final class CrayonArt {
     }
     private static Bitmap tower(int type,int tier) {
         return make(c->{
-            int col=type==1?0xFF91A4A4:type==2?BLUE:PURPLE;
+            int[] colors={0,0xFF91A4A4,BLUE,PURPLE,0xFFE88036,0xFFC64F38,0xFF9DDEF2,0xFF7FA43C,0xFF7470C9,0xFFB5A33B};
+            int col=colors[type];
             box(c,5,27,59,58,8,0xFFBDAA8D,200);
             box(c,12,17,52,50,9,col,201+type);
             if(type==1) {
@@ -108,10 +109,27 @@ final class CrayonArt {
                     float dx=(float)Math.cos(a)*11,dy=(float)Math.sin(a)*11;
                     line(c,32-dx,19-dy,32+dx,19+dy,0xFF398BAF,2.2f);
                 }
-            } else {
+            } else if(type==LevelOne.ELECTRIC) {
                 box(c,28,5,36,32,3,0xFF8075A1,230);
                 for(int i=0;i<tier+1;i++) oval(c,17,7+i*7,47,16+i*7,col,231+i);
                 oval(c,27,1,37,11,0xFFE6D3FF,236);
+            } else if(type==LevelOne.FIRE) {
+                wax(c,poly(18,30,18,16,27,19,32,2,39,14,46,8,49,26,40,35),0xFFFF8733,250);
+                wax(c,poly(27,30,30,16,38,25,40,32),0xFFFFD75B,251);
+            } else if(type==LevelOne.ROCKET) {
+                wax(c,poly(19,31,19,14,32,2,45,14,45,31,38,27,26,27),0xFFE8E1D2,252);
+                line(c,20,19,44,19,0xFFC64F38,4);
+            } else if(type==LevelOne.ICE) {
+                wax(c,poly(17,21,32,2,47,21,32,39),0xFFC6F3FF,253);
+                line(c,32,5,32,35,0xFF51AFC9,3);
+            } else if(type==LevelOne.POISON) {
+                box(c,23,4,41,12,2,INK,254);
+                oval(c,16,10,48,38,0xFF8FCA4D,255);
+            } else if(type==LevelOne.TIME) {
+                oval(c,15,3,49,37,0xFFE3D9FF,257);
+                line(c,32,20,32,9,INK,3);line(c,32,20,42,24,INK,3);
+            } else if(type==LevelOne.AMP) {
+                wax(c,poly(32,2,48,19,40,19,40,34,24,34,24,19,16,19),0xFFFFDF73,258);
             }
             for(int i=0;i<tier;i++)oval(c,19+i*11,43,25+i*11,49,0xFFFFDB7B,240+i);
         });

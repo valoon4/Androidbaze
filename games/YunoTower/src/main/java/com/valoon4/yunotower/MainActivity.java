@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
                 boolean newElectricUnlock = currentLevel == 6 && clearedThrough() < 6;
                 onLevelWon();
                 if (newSlowUnlock) android.widget.Toast.makeText(this, "Slow-Turm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
-                if (newElectricUnlock) android.widget.Toast.makeText(this, "Elektroturm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
+                if (newElectricUnlock) android.widget.Toast.makeText(this, "7 neue Türme freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
                 next.setVisibility(View.VISIBLE);
             }
             retry.setVisibility(View.VISIBLE);
