@@ -17,3 +17,22 @@ PR #88 gemergt nach Freigabe. Eigenständiges Gradle-Projekt, Room-Schema/DAO, C
 
 ## M2.2 – Teilvalidierung
 PR #89 gemergt. Kotlin/JVM Fortschrittsprüfung 10/11 vor, 11/11 nach Rundungsfix. Android-Build und Tests blockiert; keine APK. Siehe validation/RESULTS.md.
+
+## M2.2 – CI
+PR #90 gemergt. Dedizierter Lernova-Workflow eingerichtet; Build-Ergebnis und Artefakte noch nicht verifiziert. Instrumentierung, Wrapper und Sicherheitsprüfung bleiben offen.
+
+M2.2: dritter CI-Lauf 46713974735 erfolgreich; APK und Reports verfügbar. Instrumentierung, Geräteinstallation, Wrapper, Schema-Versionierung und Sicherheitsprüfung offen. PR #91 noch nicht gemergt.
+
+M2.2 Qualitätsrunde: 10/10 JUnit-Tests aus Report bestätigt, 0 Lint-Fehler/11 Warnungen. Schema-Baseline, Backup-Regeln, gepinnte Actions, Wrapper-Erzeugung, Instrumentierung und OSV-Audit ergänzt. Neuer CI-Lauf noch nicht validiert; Wrapper-Dateien noch nicht eingecheckt.
+
+M2.2: Wrapper-Prüfsummenfehler aus Run 46717157226 korrigiert. Skripte und Properties versioniert, JAR über verifizierenden Bootstrap bereitgestellt; JAR selbst noch nicht im Git-Tree. Instrumentierung und OSV weiter offen.
+
+M2.2 Run 46718314844: Build, Wrapper, Schema und Android-Instrumentierung bestanden. OSV 15 betroffene Paketversionen/61 Meldungen; Remediation-Kandidaten und Scope-Bericht ergänzt. Neuer CI-Lauf erforderlich; keine Sicherheitsfreigabe.
+
+M2.2: siebter Lauf an KSP/AGP-Inkompatibilität gescheitert. AGP/Gradle/Build-Tools abgestimmt und Built-in-Kotlin-Migration vorbereitet. Sicherheitsprüfung und vollständige erneute Validierung offen.
+
+M2.2: achter Lauf an Compose-Marker-Auflösung gescheitert. Kotlin/Compose 2.4.20 und direkte Modulauflösung vorbereitet; neuer Build und OSV offen.
+
+M2.2: neunter Lauf mit 218 geprüften Paketversionen und einer neuen OSV-Meldung; ursprüngliche 60 IDs nicht erneut gemeldet. Room/KSP-Codegenerierung fehlgeschlagen. Room 2.8.4 und Commons Lang 3.18.0 als gezielte Korrekturen eingetragen; erneute CI offen.
+
+M2.2: zehnter Lauf 46750974541 vollständig grün, OSV 226 Paketversionen/0 Funde, Android-Instrumentierung und Room-Schema bestanden. Technische CI-Freigabe erreicht; physischer Smartphone-Test und eingecheckte Wrapper-JAR weiterhin offen. PR #91 wartet auf Nutzerfreigabe; Dokumentationscommit separat zu validieren.

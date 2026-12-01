@@ -19,3 +19,22 @@ PR #88 gemergt. Eigenständiges Android-Fundament und Testquellen ergänzt. Kein
 
 ## M2.2 – 2026-12-01
 PR #89 gemergt; Rundungsfehler korrigiert, 11 lokale Kotlin-Prüfungen bestanden. Build-Blocker und inaktive CI-Vorlage dokumentiert.
+
+## M2.2 – CI, 2026-12-01
+PR #90 nach Freigabe gemergt. Ausschließlich neuer Lernova-Workflow und Lernova-Dokumentation geändert.
+
+M2.2: dritter CI-Build erfolgreich, APK-Artefakt 15523128846; Ergebnisse dokumentiert.
+
+M2.2: abschließende Qualitätsrunde vorbereitet, Report ausgewertet, Schema-Baseline und Backup-Regeln ergänzt.
+
+M2.2: Wrapper-Prüfsummenfehler behoben; offiziell veröffentlichte Gradle-8.9-Prüfsummen fixiert, Wrapper-Skripte und Bootstrap ergänzt. CI-Wiederholung ausstehend.
+
+M2.2: erfolgreicher Emulator-Test und Wrapper bestätigt, OSV-Funde dokumentiert, Kotlin/KSP und transitive Buildscript-Abhängigkeiten zur erneuten Validierung aktualisiert.
+
+M2.2: Build 7 ausgewertet; AGP/KSP-Inkompatibilität durch abgestimmte Toolchain adressiert, Validierung offen.
+
+M2.2: Compose-Plugin-Auflösung nach Build 8 korrigiert (2.4.20, Maven-Modul); erneute Validierung erforderlich.
+
+M2.2: Build 9 ausgewertet; Room/KSP-Kompatibilität und Commons-Lang-Sicherheitsmeldung adressiert. Validierung ausstehend.
+
+M2.2: Build 10 vollständig erfolgreich; Room 2.8.4 und Commons Lang 3.18.0 validiert, 226 geprüfte Paketversionen ohne OSV-Funde. Ergebnisse dokumentiert.
