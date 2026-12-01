@@ -119,6 +119,20 @@ User requested implementing all six planned tower types. Prototype defaults (not
 Fire applies 1 HP/s to all aliens currently in range, duration 3/4/5 s; ice applies 0.5 HP/s and 30/40/50% slow for 3/4/5 s, both pulse once per second and refresh without stacking or resetting tick progress. Rocket homing shot 2/4/6 damage, 1.5 s interval, initial target must be outside dead zone; no splash. Poison initial 0.5/0.75/1 HP, same damage every 2 s for remaining lifetime, 0.65 s shot interval; strongest poison wins, no stacking. Time aura slows 25/40/55%, strongest slow wins across all sources. Amplifier boosts neighboring attacking towers' fire rate 20/30/40%, strongest boost wins, does not alter status durations or affect other support towers. Existing gun, slow and electric balance unchanged absent support. All tick effects and cooldowns use simulated time.
 Tower dialog displays human-readable radius percentages, new prototype sprites and status indicators, aura areas visible. Individual bitmap sprites counteract nonuniform scaling using smaller axis, while full board and input geometry remain unchanged; text and map geometry may still stretch. Capsule redesign not yet chosen; current capsule art retained. Build and phone tests pending.
 
+## Additional tower and shop concepts — user decisions 01.12.2026
+
+Four additional tower concepts accepted (planned, not implemented):
+- Money tower (Geldturm): generates extra money during a wave. Amount, interval, upgrades and price undecided.
+- Mystery tower (Mysteryturm): its first ability is teleporting randomly selected aliens back to the start of their route. Tiers 1/2/3 teleport 1/2/3 aliens respectively. Activation interval, radius, price, boss eligibility and any further mystery abilities are undecided; do not assume random existing tower attacks.
+- Boomerang tower (Bumerangturm): projectile deals damage on outward and return travel, concept accepted. Damage, range, trajectory, hit rules and upgrades undecided.
+- Mutation tower (Mutationsturm): deals damage and has a percentage chance to weaken strong aliens, e.g. removing armor or other bonuses. Probability, affected enemy attributes, eligibility and upgrades undecided; armor/bonus enemy mechanics are not yet implemented.
+
+Two shop item concepts accepted (not permanent tower types):
+- Magnet: apply to any chosen tower; grants a temporary magnet effect pulling aliens backward along their route for a few seconds. Duration, range, strength, price and inventory rules undecided.
+- Mines: shop weapon placing mines on the alien route. Placement, count, damage, duration, price and purchase rules undecided.
+
+This defines two of the three existing placeholder shop slots conceptually; third item and shop currency remain undecided. No implementation or campaign unlock changes authorized by this brainstorming decision alone. Other brainstormed towers remain unselected proposals. Total roster: nine tower prototypes in 0.0.16 plus four planned towers = thirteen distinct types.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
