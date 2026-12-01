@@ -17,3 +17,6 @@ PR #88 gemergt nach Freigabe. Eigenständiges Gradle-Projekt, Room-Schema/DAO, C
 
 ## M2.2 – Teilvalidierung
 PR #89 gemergt. Kotlin/JVM Fortschrittsprüfung 10/11 vor, 11/11 nach Rundungsfix. Android-Build und Tests blockiert; keine APK. Siehe validation/RESULTS.md.
+
+## M2.2 – CI
+PR #90 gemergt. Dedizierter Lernova-Workflow eingerichtet; Build-Ergebnis und Artefakte noch nicht verifiziert. Instrumentierung, Wrapper und Sicherheitsprüfung bleiben offen.

@@ -19,3 +19,6 @@ PR #88 gemergt. Eigenständiges Android-Fundament und Testquellen ergänzt. Kein
 
 ## M2.2 – 2026-12-01
 PR #89 gemergt; Rundungsfehler korrigiert, 11 lokale Kotlin-Prüfungen bestanden. Build-Blocker und inaktive CI-Vorlage dokumentiert.
+
+## M2.2 – CI, 2026-12-01
+PR #90 nach Freigabe gemergt. Ausschließlich neuer Lernova-Workflow und Lernova-Dokumentation geändert.

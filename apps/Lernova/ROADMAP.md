@@ -22,3 +22,5 @@ M1.1: Icon A bestätigt, PR #87 gemergt. M1.2: Spezifikation und Prototyp zur Fr
 M1.2 genehmigt und gemergt. M2.1 Projekt-/Datenfundament erstellt; M2.2 Build-Gate (Wrapper, Schemaexport, Unit-/Gerätetests, APK) offen. M3 erst nach erfolgreichem Gate.
 
 M2.1 gemergt. M2.2: reine Fortschrittslogik lokal geprüft; Android-Build-Gate offen, separater CI-Workflow benötigt ausdrückliche Pfadfreigabe.
+
+M2.2: dedizierter CI-Workflow eingerichtet, tatsächliche Build-/Testresultate ausstehend; Gerätetest und Wrapper weiterhin offen.

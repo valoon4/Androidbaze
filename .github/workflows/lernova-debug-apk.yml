@@ -1,0 +1,58 @@
+name: Lernova Android validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/Lernova/**'
+      - '.github/workflows/lernova-debug-apk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/Lernova/**'
+      - '.github/workflows/lernova-debug-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/Lernova
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build, unit tests and lint
+        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+      - name: Verify debug APK and manifest
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | tee permissions.txt
+          if grep -Fq android.permission.INTERNET permissions.txt; then exit 1; fi
+          test -s app/schemas/com.lernova.app.data.LernovaDatabase/1.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: lernova-debug
+          path: apps/Lernova/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lernova-validation-reports
+          path: |
+            apps/Lernova/app/build/reports/
+            apps/Lernova/app/schemas/
+            apps/Lernova/permissions.txt
