@@ -139,6 +139,10 @@ User approved introducing alien types and variations into Worlds 1 and possibly 
 Twelve combinable traits, provisional defaults: armor halves physical projectile impact (gun, rocket, poison initial); heat/cold/electric/poison resistances halve their respective damage; time resistance halves all slowing strength; regeneration +1 HP every 2 s; shield absorbs 3 HP of damage; phantom 20% evade direct attacks (not ongoing damage or area effects); berserker +50% speed at half HP or below; healer restores 1 HP to other nearby active aliens every 2 s within 30% radius; golden gives $30 rather than $10. Shields do not regenerate. Each trait is independently stored as a flag; no mutation removal implemented yet. Traits visible via short badges, shield ring and wave preview. Art uses existing sprites with size/color markers, no new generated asset files. Four additional towers and shop items remain planned only.
 No new campaign currency or save migration. New waves use existing 10 capsules, $1000, 10 scheduled aliens (three for boss wave), normal rules and tower unlocks. Build and device balance testing pending.
 
+## Device feedback 0.0.17 — 01.12.2026
+
+Dedicated APK build and pure Java smoke tests succeeded (run 46562609234). User installed and played 0.0.17, reports very enjoyable gameplay and strongly approves the initial game foundation, with improvements still to come. Main criticism: levels are too easy; possible causes identified by user are too much starting money, too weak aliens, or both. Exact levels tested and preferred new balance values are not specified. Preserve the enjoyable mechanics; next priority is difficulty/economy tuning rather than expanding Worlds 3/4. Current starting budget $1000, gun $100, ordinary kill reward $10. Proposed first isolated test (assistant suggestion, not approved): keep W1 L1 tutorial at $1000, reduce later levels to $600, then assess whether alien HP/wave composition also needs adjustment. No balance code changes made.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
