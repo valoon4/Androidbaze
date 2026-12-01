@@ -18,3 +18,5 @@ Nächster Schritt: finales visuelles Markenpaket (2–3 Balanced-Bloom-Endvarian
 - M1.2 UI-/Designsystem und UX-Details: noch offen.
 
 M1.1: Icon A bestätigt, PR #87 gemergt. M1.2: Spezifikation und Prototyp zur Freigabe. M2 danach.
+
+M1.2 genehmigt und gemergt. M2.1 Projekt-/Datenfundament erstellt; M2.2 Build-Gate (Wrapper, Schemaexport, Unit-/Gerätetests, APK) offen. M3 erst nach erfolgreichem Gate.
