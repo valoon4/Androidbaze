@@ -154,6 +154,20 @@ Tutorial retains $1000 and ten enemies. Other budgets $600–750; later waves ha
 User requested all ten World 3 levels and research into original TowerMadness bonus maps, specifically Micro. Sources consulted: https://ameblo.jp/tower-madness/entry-10987764194.html (Micro small map, strong enemies, limited money, careful placement); https://blog-madness-capture.ldblog.jp/?p=7 (Micro strategy); https://blog-madness-capture.ldblog.jp/?p=5 (Pinball multiple entrances and central positions; Pitchfork convergent paths; Enigma concentrated fire); https://blog-madness-capture.ldblog.jp/ (map index including Micro variants and bonus-pack names); https://apps.apple.com/ge/app/towermadness/id316491616 (official update history, bonus maps in Lava, Moon and Marsh expansions). No copied coordinates or assets; original fixed-route adaptations, not reconstructions of the source maps. Actual bonus-map screenshots were not verified exhaustively. 
 Ten distinct layouts are defined in WorldThree.java: Runway straight, Micro short and six pads, Gabelung three converging paths, Diagonal, Pinball-inspired dual route, Wellenbrecher zigzag, Zange separated fronts, Inseln spaced fire positions, Kreuzfeuer crossing routes, Endpunkt three approaches and elite finale. Multi-entry paths selected deterministically per scheduled alien; split children inherit their parent's path; targeting prioritizes remaining path distance. Each route ends at the existing right-hand station. Wave sizes, intervals, travel times, traits and budgets individually defined as provisional design. Clusters validated against all routes for clearance and amplifier reach; no new art, flight enemies or dynamic player-built maze routing. World 1/2 stage definitions and unlocks preserved. World 3 becomes playable after W2; World 4 remains placeholder. Nine implemented towers used; money/mystery/boomerang/mutation and shop still planned, deferred to keep this pass focused on map design. CI extended to geometry and multi-route smoke tests, not proof of device balance. 
 
+## Enemy expansion — user decisions 01.12.2026
+
+Rename the existing Tank enemy display name to Krieger (warrior); stats unchanged. Existing Splitter divides into two minis on death. Existing Phantom, Berserker, Healer, Regeneration, Golden and Shield are combinable traits, not separate enemy types; their implemented rules remain unchanged pending further user feedback.
+
+Six new enemy concepts accepted for future implementation:
+- Flieger: flies off the normal route / uses shortcuts. Exact routes, targetability and stats open.
+- Buddler: periodically burrows and becomes temporarily untargetable. Timing and effect interactions open.
+- Mutterschiff: boss that spawns mini aliens while moving. Spawn interval, count and stats open.
+- Saboteur: temporarily disables nearby towers. Radius, timing and eligibility open.
+- Zombie: revives once, five seconds after death; resurrection HP, reward timing and wave-completion handling open.
+- Kloner: duplicates itself after a certain time; interval, clone limits, trait inheritance and stats open.
+
+13 total base types including the seven existing types. These six are approved concepts only; no gameplay code or display rename implemented yet. Other brainstormed types (chameleon, absorber, summoner, parasite) not selected. User prefers enemy variety over investing in a level editor or excessive route variation.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
