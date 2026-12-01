@@ -10,3 +10,6 @@ Run 46709012847: JDK und Gradle erfolgreich eingerichtet; SDK-Schritt fehlgeschl
 
 ## CI zweiter Lauf
 Run 46709239908: SDK-CLI vorhanden, Setup-Action scheitert an ihrem Standardpaket `tools` (nicht mehr verfügbar). Action-Metadaten v3 geprüft: packages ist überschreibbar. Explizit platform-tools, platforms;android-35 und build-tools;35.0.0 gesetzt. Keine Kompilierung oder Tests in diesem Lauf; erneuter Lauf erforderlich.
+
+## CI dritter Lauf – erfolgreich
+Run 46713974735, Head 6ab2f3138aeaf689043933b29546716062f30391: SDK-Setup, assembleDebug, testDebugUnitTest und lintDebug erfolgreich; BUILD SUCCESSFUL in 2m49s. APK-Signaturprüfung erfolgreich, Manifest ohne INTERNET; einzige im Log ausgegebene uses-permission: com.lernova.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. Room-Schema 1.json vorhanden (noch nicht versioniert). Artefakte: lernova-debug 15523128846 (8468728 Bytes ZIP), lernova-validation-reports 15522873898. Keine Instrumentierung, Installation, vollständige Sicherheitsprüfung oder Wrapper-Verifikation. Actions/Node-Deprecations bleiben offen. Quelle: https://github.com/valoon4/Androidbaze/actions/runs/46713974735

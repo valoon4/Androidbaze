@@ -24,3 +24,5 @@ M1.2 genehmigt und gemergt. M2.1 Projekt-/Datenfundament erstellt; M2.2 Build-Ga
 M2.1 gemergt. M2.2: reine Fortschrittslogik lokal geprüft; Android-Build-Gate offen, separater CI-Workflow benötigt ausdrückliche Pfadfreigabe.
 
 M2.2: dedizierter CI-Workflow eingerichtet, tatsächliche Build-/Testresultate ausstehend; Gerätetest und Wrapper weiterhin offen.
+
+M2.2: Android-Build, Gradle-Unit-Tests, Lint, Schemaerzeugung, APK-Signatur und INTERNET-Manifestprüfung erfolgreich in Run 46713974735. Verbleibendes Gate: Instrumentierung, Installation, Wrapper, Schema-Versionierung und Sicherheitsprüfung.
