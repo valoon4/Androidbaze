@@ -4,3 +4,6 @@ Basis: main 684f21e50d81d5c64657be25cee5cac1ae113980. Progress.kt aus GitHub abg
 Kein Gradle, Android SDK oder adb im lokalen Container; GitHub-Host via git nicht auflösbar. Kein Android-Build, keine APK, kein Room-Schemaexport, keine Instrumentierung, keine Abhängigkeits-/Sicherheitsprüfung. Kein Wrapper erzeugt. GitHub-Workflows müssen unter .github/workflows/ liegen; ausdrückliche Zustimmung für eine neue ausschließlich Lernova betreffende Workflow-Datei außerhalb apps/Lernova/ erforderlich. Inaktive Vorlage in diesem Ordner, nicht ausgeführt. Vor Aktivierung Actions-Versionen/Runner prüfen und möglichst auf geprüfte SHAs pinnen. Geräte-/Emulatortests separat erforderlich.
 ## Gate
 M2.2 bleibt offen bis Android-Build, Gradle-Unit-Tests, Lint, Schemaexport, Manifestprüfung und Installation/Instrumentierung nachgewiesen sind. Keine anderen Apps oder gemeinsamen Dateien verändert.
+
+## CI erster Lauf
+Run 46709012847: JDK und Gradle erfolgreich eingerichtet; SDK-Schritt fehlgeschlagen (sdkmanager: command not found, Exit 127). Build und Tests übersprungen, keine APK. Explizites Android-SDK-Setup ergänzt; Wiederholung erforderlich. Warnungen zu veralteten Actions/Node-Versionen noch zu prüfen.
