@@ -38,3 +38,5 @@ M2.2: Compose-Plugin-Auflösung nach Build 8 korrigiert (2.4.20, Maven-Modul); e
 M2.2: Build 9 ausgewertet; Room/KSP-Kompatibilität und Commons-Lang-Sicherheitsmeldung adressiert. Validierung ausstehend.
 
 M2.2: Build 10 vollständig erfolgreich; Room 2.8.4 und Commons Lang 3.18.0 validiert, 226 geprüfte Paketversionen ohne OSV-Funde. Ergebnisse dokumentiert.
+
+M2.2 gemergt. M3: erste Modul-/Kapitelverwaltung samt Katalogregeln und Tests hinzugefügt; CI noch offen.

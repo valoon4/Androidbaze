@@ -23,3 +23,5 @@ D013: M1.2 durch PR-Freigabe bestätigt. D014 (technischer Vorschlag): separates
 D015 (Arbeitsentscheidung): halbe Prozentwerte kaufmännisch aufrunden (12,5 → 13), bei offenen Schritten weiterhin max. 99%. D016 (offen): dedizierte Lernova-CI-Datei außerhalb des App-Ordners nur nach ausdrücklicher Genehmigung.
 
 D016: Nutzer genehmigte ausdrücklich neue .github/workflows/lernova-debug-apk.yml; alle anderen bestehenden Workflows und Apps bleiben unverändert.
+
+M2.2: Nutzer akzeptiert prüfsummengeschützten Bootstrap vorläufig und genehmigt Merge #91. M3 Implementierungsvorschlag: explizite Speichern-Dialoge mit zustandsstabilen Entwürfen, 120 Zeichen Namensgrenze, Pfeiltasten zur Sortierung, Archiv schreibgeschützt für Kapitel, dauerhafte Löschung nur nach Bestätigung. Diese Details sind noch nicht explizit freigegeben.

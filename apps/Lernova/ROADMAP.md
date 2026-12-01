@@ -28,3 +28,5 @@ M2.2: dedizierter CI-Workflow eingerichtet, tatsächliche Build-/Testresultate a
 M2.2: Android-Build, Gradle-Unit-Tests, Lint, Schemaerzeugung, APK-Signatur und INTERNET-Manifestprüfung erfolgreich in Run 46713974735. Verbleibendes Gate: Instrumentierung, Installation, Wrapper, Schema-Versionierung und Sicherheitsprüfung.
 
 M2.2: vollständiges CI-Gate in Lauf 46750974541 bestanden, inklusive OSV ohne Funde. Restpunkte: physische Installation, Wrapper-JAR dauerhaft versionieren bzw. Bootstrap ausdrücklich akzeptieren, Nutzerfreigabe PR #91. Keine vollständige APK-Sicherheitsfreigabe.
+
+M2.2 abgeschlossen nach Nutzerfreigabe PR #91 (CI erfolgreich, Bootstrap vorläufig akzeptiert). M3 begonnen: CRUD, Sortierung, Archiv, lokaler Katalog. M3-Abnahme nach CI und praktischer UX-Prüfung; M4–M9 unverändert.

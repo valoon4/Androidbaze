@@ -1,0 +1,203 @@
+package com.lernova.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lernova.app.data.*
+import com.lernova.app.domain.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+private val accents = listOf(0xFF8873DC,0xFF299F90,0xFFD28C41,0xFFC96C97,0xFF5389CF,0xFFD97569,0xFF73965D,0xFF398CA9,0xFFA16AB8,0xFFB99A38,0xFF626FB7,0xFF718096)
+private val colorNames = listOf("Lavendel","Mint","Apricot","Rosé","Himmelblau","Koralle","Salbei","Ozean","Flieder","Honig","Indigo","Schiefer")
+private val iconNames = listOf("Buch","Gehirn","Diagramm","Blatt","Wissenschaft","Sprache","Stern")
+private val symbols = listOf("▤","◉","▥","❧","⚗","Aa","★")
+private fun accent(key: String) = Color(accents[CatalogRules.colors.indexOf(key).coerceAtLeast(0)])
+private fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerceAtLeast(0)]
+
+@Composable
+fun CatalogScreen(catalog: ModuleCatalog) {
+    val modules by catalog.modules.collectAsStateWithLifecycle(initialValue = null)
+    val chapters by catalog.chapters.collectAsStateWithLifecycle(initialValue = null)
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var archived by rememberSaveable { mutableStateOf(false) }
+    var editor by rememberSaveable { mutableStateOf("") }
+    var editId by rememberSaveable { mutableStateOf<String?>(null) }
+    var draft by rememberSaveable { mutableStateOf("") }
+    var color by rememberSaveable { mutableStateOf("lavender") }
+    var icon by rememberSaveable { mutableStateOf("book") }
+    var confirm by rememberSaveable { mutableStateOf("") }
+    var confirmId by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val current = modules?.firstOrNull { it.id == selected }
+    fun runAction(action: suspend () -> Unit, done: () -> Unit = {}) {
+        if (busy) return
+        busy = true
+        error = null
+        scope.launch {
+            try { action(); done() }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { error = "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen." }
+            finally { busy = false }
+        }
+    }
+    fun editModule(m: ModuleEntity?) {
+        editId = m?.id; draft = m?.name ?: ""; color = m?.colorKey ?: "lavender"; icon = m?.iconKey ?: "book"; editor = "module"; error = null
+    }
+    fun editChapter(c: ChapterEntity?) {
+        editId = c?.id; draft = c?.title ?: ""; editor = "chapter"; error = null
+    }
+    fun back() { if (selected != null) selected = null else archived = false }
+    BackHandler(enabled = selected != null || archived) { if (!busy) back() }
+    LaunchedEffect(modules, selected) { if (modules != null && selected != null && current == null) selected = null }
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Spacer(Modifier.height(8.dp))
+        if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { Text("‹ Zurück") }
+        Text(current?.name ?: if (archived) "Archiv" else "Meine Module", style = MaterialTheme.typography.headlineMedium)
+        if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
+        if (modules == null || chapters == null) {
+            CircularProgressIndicator()
+        } else if (current != null) {
+            val m = current
+            val list = chapters.orEmpty().filter { it.moduleId == m.id }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AccentMark(m)
+                Text("${list.size} Kapitel", modifier = Modifier.weight(1f))
+                TextButton(onClick = { editModule(m) }, enabled = !busy) { Text("Bearbeiten") }
+            }
+            if (m.archived) {
+                Text("Archiviertes Modul · Kapitel sind schreibgeschützt.")
+                Button(onClick = { runAction({ catalog.archive(m.id, false) }, { selected = null; archived = false }) }, enabled = !busy) { Text("Wiederherstellen") }
+            } else Button(onClick = { editChapter(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Kapitel hinzufügen") }
+            if (list.isEmpty()) Text("Noch keine Kapitel. Plane dein erstes Thema.")
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(list, key = { _, c -> c.id }) { index, c ->
+                    Card(shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Text(c.title, style = MaterialTheme.typography.titleMedium)
+                            Text("Lernschritte folgen in M4", style = MaterialTheme.typography.bodySmall)
+                            if (!m.archived) Row {
+                                TextButton(onClick = { editChapter(c) }, enabled = !busy) { Text("Bearbeiten") }
+                                OrderButton("↑", "Kapitel nach oben", !busy && index > 0) { runAction({ catalog.moveChapter(m.id, c.id, -1) }) }
+                                OrderButton("↓", "Kapitel nach unten", !busy && index < list.lastIndex) { runAction({ catalog.moveChapter(m.id, c.id, 1) }) }
+                                MoreMenu(!busy, listOf("Löschen" to { confirm = "chapter"; confirmId = c.id }))
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            val list = modules.orEmpty().filter { it.archived == archived }
+            if (!archived) {
+                Button(onClick = { editModule(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Neues Modul") }
+                TextButton(onClick = { archived = true }, enabled = !busy) { Text("Archiv (${modules.orEmpty().count { it.archived }})") }
+            }
+            if (list.isEmpty()) Text(if (archived) "Keine archivierten Module." else "Noch keine Module. Lege dein erstes Lernmodul an.")
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(list, key = { _, m -> m.id }) { index, m ->
+                    Card(shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selected = m.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                AccentMark(m)
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.name, style = MaterialTheme.typography.titleMedium)
+                                    Text("${chapters.orEmpty().count { it.moduleId == m.id }} Kapitel", style = MaterialTheme.typography.bodyMedium)
+                                }
+                                Text("›")
+                            }
+                            Row {
+                                OrderButton("↑", "Modul nach oben", !busy && index > 0) { runAction({ catalog.moveModule(m.id, -1) }) }
+                                OrderButton("↓", "Modul nach unten", !busy && index < list.lastIndex) { runAction({ catalog.moveModule(m.id, 1) }) }
+                                MoreMenu(!busy, listOf(
+                                    "Bearbeiten" to { editModule(m) },
+                                    (if (m.archived) "Wiederherstellen" else "Archivieren") to { runAction({ catalog.archive(m.id, !m.archived) }) },
+                                    "Löschen" to { confirm = "module"; confirmId = m.id }
+                                ))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (editor.isNotEmpty()) {
+        val valid = draft.trim().isNotEmpty() && draft.trim().length <= 120
+        AlertDialog(onDismissRequest = { if (!busy) editor = "" },
+            title = { Text(if (editor == "module") if (editId == null) "Neues Modul" else "Modul bearbeiten" else if (editId == null) "Neues Kapitel" else "Kapitel bearbeiten") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(value = draft, onValueChange = { draft = it }, label = { Text("Name") }, singleLine = true, isError = draft.length > 120, enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
+                    if (editor == "module") {
+                        Choice("Farbe", CatalogRules.colors, colorNames, color, !busy) { color = it }
+                        Choice("Symbol", CatalogRules.icons, iconNames, icon, !busy) { icon = it }
+                    }
+                    if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = { TextButton(enabled = valid && !busy, onClick = {
+                val kind = editor; val id = editId; val name = draft; val parent = selected; val chosenColor = color; val chosenIcon = icon
+                runAction({ if (kind == "module") catalog.saveModule(id, name, chosenColor, chosenIcon) else catalog.saveChapter(checkNotNull(parent), id, name) }, { editor = "" })
+            }) { Text("Speichern") } },
+            dismissButton = { TextButton(enabled = !busy, onClick = { editor = "" }) { Text("Abbrechen") } }
+        )
+    }
+    if (confirm.isNotEmpty()) {
+        val kind = confirm
+        val id = confirmId
+        val name = if (kind == "module") modules.orEmpty().firstOrNull { it.id == id }?.name else chapters.orEmpty().firstOrNull { it.id == id }?.title
+        AlertDialog(onDismissRequest = { if (!busy) confirm = "" },
+            title = { Text(if (kind == "module") "Modul löschen?" else "Kapitel löschen?") },
+            text = { Text("„${name.orEmpty()}“ und alle zugehörigen Lernschritte" + if (kind == "module") " und Kapitel werden dauerhaft gelöscht." else " werden dauerhaft gelöscht.") },
+            confirmButton = { TextButton(enabled = !busy, onClick = { val parent = selected; runAction({ if (kind == "module") catalog.deleteModule(id) else catalog.deleteChapter(checkNotNull(parent), id) }, { confirm = "" }) }) { Text("Löschen", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(enabled = !busy, onClick = { confirm = "" }) { Text("Abbrechen") } })
+    }
+}
+
+@Composable
+private fun AccentMark(module: ModuleEntity) {
+    Box(Modifier.size(48.dp).background(accent(module.colorKey).copy(alpha = 0.18f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+        Text(symbol(module.iconKey), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+    }
+}
+@Composable
+private fun OrderButton(text: String, description: String, enabled: Boolean, action: () -> Unit) {
+    TextButton(onClick = action, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) { Text(text) }
+}
+@Composable
+private fun MoreMenu(enabled: Boolean, actions: List<Pair<String, () -> Unit>>) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }, enabled = enabled) { Text("Mehr") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            actions.forEach { (label, action) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() }) }
+        }
+    }
+}
+@Composable
+private fun Choice(label: String, keys: List<String>, names: List<String>, value: String, enabled: Boolean, change: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("$label: ${names[keys.indexOf(value).coerceAtLeast(0)]}") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            keys.forEachIndexed { i, key -> DropdownMenuItem(text = { Text(names[i]) }, onClick = { change(key); open = false }) }
+        }
+    }
+}

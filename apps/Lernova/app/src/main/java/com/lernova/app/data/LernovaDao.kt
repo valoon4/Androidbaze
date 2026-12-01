@@ -30,4 +30,30 @@ interface LernovaDao {
     suspend fun deleteTemplate(id: String): Int
     @Query("SELECT * FROM learning_steps WHERE chapterId = :chapterId ORDER BY sortOrder, id")
     suspend fun readSteps(chapterId: String): List<LearningStepEntity>
+    @Query("SELECT * FROM modules ORDER BY archived, sortOrder, id")
+    fun observeAllModules(): Flow<List<ModuleEntity>>
+    @Query("SELECT * FROM chapters ORDER BY sortOrder, id")
+    fun observeAllChapters(): Flow<List<ChapterEntity>>
+    @Query("SELECT * FROM modules WHERE id = :id")
+    suspend fun findModule(id: String): ModuleEntity?
+    @Query("SELECT * FROM chapters WHERE id = :id")
+    suspend fun findChapter(id: String): ChapterEntity?
+    @Query("SELECT COALESCE(MAX(sortOrder), -1) FROM modules")
+    suspend fun maxModuleOrder(): Int
+    @Query("SELECT COALESCE(MAX(sortOrder), -1) FROM chapters WHERE moduleId = :moduleId")
+    suspend fun maxChapterOrder(moduleId: String): Int
+    @Query("UPDATE modules SET name = :name, colorKey = :color, iconKey = :icon WHERE id = :id")
+    suspend fun editModule(id: String, name: String, color: String, icon: String): Int
+    @Query("UPDATE chapters SET title = :title WHERE id = :id")
+    suspend fun renameChapter(id: String, title: String): Int
+    @Query("DELETE FROM chapters WHERE id = :id")
+    suspend fun deleteChapter(id: String): Int
+    @Query("UPDATE modules SET sortOrder = :order WHERE id = :id")
+    suspend fun setModuleOrder(id: String, order: Int): Int
+    @Query("UPDATE chapters SET sortOrder = :order WHERE id = :id")
+    suspend fun setChapterOrder(id: String, order: Int): Int
+    @Query("SELECT * FROM modules WHERE archived = :archived ORDER BY sortOrder, id")
+    suspend fun readModules(archived: Boolean): List<ModuleEntity>
+    @Query("SELECT * FROM chapters WHERE moduleId = :moduleId ORDER BY sortOrder, id")
+    suspend fun readChapters(moduleId: String): List<ChapterEntity>
 }
