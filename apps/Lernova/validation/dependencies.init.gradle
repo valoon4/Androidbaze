@@ -6,11 +6,11 @@ gradle.projectsEvaluated {
     app.tasks.register('exportAuditDependencies') {
         doLast {
             def all = [] as Set
-            def names = ['debugRuntimeClasspath','debugCompileClasspath','debugUnitTestRuntimeClasspath','debugAndroidTestRuntimeClasspath']
+            def names = ['debugRuntimeClasspath','debugCompileClasspath','debugUnitTestRuntimeClasspath','debugAndroidTestRuntimeClasspath','releaseRuntimeClasspath','releaseCompileClasspath']
             names.each { name ->
                 def cfg = app.configurations.getByName(name)
                 cfg.incoming.resolutionResult.allComponents.each { c ->
-                    if (c.id instanceof ModuleComponentIdentifier) all.add([name: c.id.group + ':' + c.id.module, version: c.id.version])
+                    if (c.id instanceof ModuleComponentIdentifier) all.add([name: c.id.group + ':' + c.id.module, version: c.id.version, scope: cfg.name == 'classpath' ? 'buildscript' : cfg.name])
                 }
                 // Force resolution to fail for missing artifacts.
                 if (cfg.incoming.resolutionResult.allDependencies.any { it instanceof UnresolvedDependencyResult }) throw new GradleException('Unresolved dependency in ' + cfg.name)
@@ -19,7 +19,7 @@ gradle.projectsEvaluated {
                 def cfg = p.buildscript.configurations.findByName('classpath')
                 if (cfg != null && cfg.canBeResolved) {
                     cfg.incoming.resolutionResult.allComponents.each { c ->
-                        if (c.id instanceof ModuleComponentIdentifier) all.add([name: c.id.group + ':' + c.id.module, version: c.id.version])
+                        if (c.id instanceof ModuleComponentIdentifier) all.add([name: c.id.group + ':' + c.id.module, version: c.id.version, scope: cfg.name == 'classpath' ? 'buildscript' : cfg.name])
                     }
                     if (cfg.incoming.resolutionResult.allDependencies.any { it instanceof UnresolvedDependencyResult }) throw new GradleException('Unresolved buildscript dependency')
                 }

@@ -28,3 +28,5 @@ M2.2: dritter CI-Build erfolgreich, APK-Artefakt 15523128846; Ergebnisse dokumen
 M2.2: abschließende Qualitätsrunde vorbereitet, Report ausgewertet, Schema-Baseline und Backup-Regeln ergänzt.
 
 M2.2: Wrapper-Prüfsummenfehler behoben; offiziell veröffentlichte Gradle-8.9-Prüfsummen fixiert, Wrapper-Skripte und Bootstrap ergänzt. CI-Wiederholung ausstehend.
+
+M2.2: erfolgreicher Emulator-Test und Wrapper bestätigt, OSV-Funde dokumentiert, Kotlin/KSP und transitive Buildscript-Abhängigkeiten zur erneuten Validierung aktualisiert.

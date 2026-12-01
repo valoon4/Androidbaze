@@ -6,6 +6,13 @@ import time
 
 base = pathlib.Path("app/build")
 deps = json.loads((base / "audit-dependencies.json").read_text())
+grouped = {}
+for d in deps:
+    key = (d["name"], d["version"])
+    entry = grouped.setdefault(key, {"name": d["name"], "version": d["version"], "scopes": []})
+    if d.get("scope") not in entry["scopes"]:
+        entry["scopes"].append(d.get("scope"))
+deps = list(grouped.values())
 if not deps:
     raise RuntimeError("Empty inventory")
 findings = []
