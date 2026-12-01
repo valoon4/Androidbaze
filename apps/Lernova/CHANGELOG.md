@@ -10,3 +10,6 @@
 
 ## M1.1 – 2026-12-01
 PR #86 gemergt nach Nutzerfreigabe. Visuelles Markenpaket als SVG-Entwürfe ergänzt; keine fremden Apps verändert.
+
+## M1.2 – 2026-12-01
+PR #87 gemergt nach Freigabe, Icon A bestätigt. UX-Spezifikation, Design-Tokens, statische Kontrastprüfung und HTML-Konzeptprototyp ergänzt. Keine Android-Implementierung.

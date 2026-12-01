@@ -15,3 +15,5 @@
 Entscheidungen D001–D007 stammen aus den Nutzerentscheidungen im Projektgespräch. D008–D011 sind keine ausdrücklichen Nutzerfreigaben. Änderungen künftig mit Datum, Begründung und Status dokumentieren.
 
 D012 (Vorschlag): Icon A Balanced als skalierbare flache Vektorfassung; Deep Ink #25243A, Aktionsakzent #5140AD. Variantenwahl offen.
+
+D012: Icon A durch Nutzer bestätigt; Farbrollen bleiben Vorschläge. D013 (Vorschlag): Navigation/UX und Tokens nach design/m1.2; Fortschritts- und Filterregeln, Import zunächst Ersetzen statt Zusammenführen.

@@ -8,3 +8,6 @@ Wortmarke Lernova in Plus Jakarta Sans Semibold/Bold, dunkles Blauviolett (exakt
 Erste Namen: LearnFlow, Stepwise, LearnLoop, Clario, LearnGrid, Bloom, Progressio, Lernova, Stepora, TopicFlow, LearnLayers, LumaLearn. Finalisten Lernova und LumaLearn; Blüte und gestapelte Karten. Sechs Konzepte: Balanced Bloom, Radiant Bloom, Progress Cards, Clear Progress, Growth Cards, Luma Progress. Nutzer wählte Balanced Bloom und bestätigte Lernova.
 ## Offen
 2–3 geometrische Endvarianten, finales Brand-Board, Splashscreen, Produktionsassets, Kleingrößen-/Maskentests, Marken-/Store-/Domainprüfung. Bisherige generierte Konzeptgrafik ist hier nur textlich beschrieben; Bilddatei nicht übertragen. Keine rechtliche Freigabe behauptet.
+
+## Bestätigung M1.1
+Nutzer hat Balanced Bloom Variante A bestätigt und PR #87 freigegeben; SVG unter design/m1.1/bloom-a.svg ist gewählte Form. Produktionsprüfung bleibt offen.

@@ -1,0 +1,13 @@
+# Navigation und Bedienabläufe
+## Navigation
+Start: letzte gültige Ansicht wiederherstellen, sonst Übersicht. Drei Haupttabs behalten eigenen Stack im laufenden Prozess; Android-Zurück schließt zuerst Tastatur/Dialog, dann Detailansicht, dann Hauptansicht. Aus Übersicht geöffnetes Modul führt zurück zur Übersicht; aus Modulen geöffnetes Modul zurück zur Modulliste. Deep navigation nutzt stabile IDs, ungültige/gelöschte IDs auf gültigen Elternscreen zurückführen. Einstellungen über Topbar. Editorzustand und Scrollposition wiederherstellen; keine privaten Daten in Logs.
+## Übersicht
+Gesamtring und Zahlen, aktive Module, zuletzt bearbeitetes Kapitel optional als schneller Einstieg (kein zusätzlicher Tab). Leerer Zustand: Modul erstellen. Archivierte Module nicht im Gesamtfortschritt. Keine Statistikseite.
+## Module und Kapitel
+Module-Tab: Liste, Suche, Filter Alle/Offen/Abgeschlossen/Nicht geplant, Archiv als separate Ansicht. Modul erstellen: Name Pflicht, Farbe/Icon optional mit Standard; nach Speichern Modul öffnen. Kapitel hinzufügen: Einzeln oder gesammelt (jede nichtleere getrimmte Zeile ein Titel), Vorschau, optional Vorlage, Bestätigung mit Anzahl. Doppelte Namen sind zulässig, identische Titel im selben Modul vor Übernahme markieren und Auswahl anbieten. Keine stillen Löschungen. Modul-Standardvorlage als späterer Komfort, nicht Pflicht.
+## Kapitel
+Titel und Fortschritt, offene und erledigte Schritte in stabiler Nutzerreihenfolge; optional erledigte einklappen (Filter verändert keinen Nenner). Zeilentipp toggelt, zählt sofort, Rückgängig. Neuer Schritt inline oder Bottom Sheet mit Fokus und sichtbarer Eingabe über Tastatur; Enter/Speichern erstellt, leere Eingabe nicht. Mehrere Schritte nacheinander möglich. Löschen mit Rückgängig oder Bestätigung je nach Auswirkungen. Kapitel als Vorlage speichern ohne Haken. Kopieren erzeugt neue IDs und offene Schritte.
+## Vorlagen
+Vorlagen-Tab: Liste, Editor mit Titel und geordneten Schritten, keine Erledigt-Haken. Übernahme aus Kapitel oder Stapel: Auswahl einer oder mehrerer Vorlagen → Vorschau inkl. identischer Titel → explizite Entscheidung beibehalten/überspringen → atomar anhängen. Keine vorhandenen Haken ändern. Leere Vorlage speicherbar als Entwurf, nicht anwendbar. Änderungen an Vorlagen gelten nur zukünftigen Kopien. Vorlagenlöschung verändert keine Kapitel.
+## Archiv & Backup
+Archivieren erhält Daten und Fortschritt, schließt aus aktiver Übersicht aus. Wiederherstellen nimmt wieder auf. Endgültiges Löschen separat bestätigen. Backup/Import in Einstellungen; Dateiauswahl, Validierung, Vorschau, explizite Ersetzen-Bestätigung; Fehler ohne Bestandsänderung. Zusammenführen nicht Teil des ersten Releases. Keine Anmeldung.

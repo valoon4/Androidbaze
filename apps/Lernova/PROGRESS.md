@@ -8,3 +8,6 @@ M1 visuelles Markenpaket finalisieren, Nutzerfreigabe einholen, anschließend De
 
 ## M1.1 – zur Prüfung
 Drei SVG-Iconvarianten, Brand-Board, Vordergrund-/Monochrom-Studien, zwei Splashscreen-Entwürfe und vier statische UI-Screens unter design/m1.1/ erstellt. A empfohlen, Freigabe offen. Keine Android-Implementierung oder Gerätetests.
+
+## M1.2
+PR #87 gemergt, Balanced Bloom A bestätigt. UI-Tokens, Komponenten, Flows, Zustände, Abnahmeplan, statische Kontrastprüfung und lokaler HTML-Konzeptprototyp erstellt. M1.2 zur Freigabe; keine Android-Implementierung oder Gerätetests.
