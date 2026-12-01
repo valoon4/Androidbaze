@@ -13,3 +13,5 @@
 | D010 | Exakte Blütenform, Farbzuordnung, Schrift, Splashscreen | Arbeitsrichtung; visuelle Freigabe offen |
 | D011 | Lokales Backup, Modulpalette und Komfortfunktionen | Vorschlag |
 Entscheidungen D001–D007 stammen aus den Nutzerentscheidungen im Projektgespräch. D008–D011 sind keine ausdrücklichen Nutzerfreigaben. Änderungen künftig mit Datum, Begründung und Status dokumentieren.
+
+D012 (Vorschlag): Icon A Balanced als skalierbare flache Vektorfassung; Deep Ink #25243A, Aktionsakzent #5140AD. Variantenwahl offen.

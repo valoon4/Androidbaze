@@ -5,3 +5,6 @@ Produktidee, hybrides Vorlagensystem, minimalistischer Umfang, Struktur Module/K
 Produktionsicon, finale geometrische Varianten, tatsächliches Brand-Board/Splashscreen/UI-Assets, technische Implementierung, APK, Tests, Markenprüfung. Konzeptgrafik nicht als Binärdatei übertragen. Keine Aussagen zu funktionierender App.
 ## Nächster Schritt
 M1 visuelles Markenpaket finalisieren, Nutzerfreigabe einholen, anschließend Designsystem und M2 konkretisieren. Bei jeder Änderung Roadmap, Entscheidungen, Changelog und diese Datei synchron halten. Dokumentationsstand ist kein Implementierungsstand.
+
+## M1.1 – zur Prüfung
+Drei SVG-Iconvarianten, Brand-Board, Vordergrund-/Monochrom-Studien, zwei Splashscreen-Entwürfe und vier statische UI-Screens unter design/m1.1/ erstellt. A empfohlen, Freigabe offen. Keine Android-Implementierung oder Gerätetests.

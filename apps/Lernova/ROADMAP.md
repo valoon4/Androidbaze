@@ -12,3 +12,7 @@
 | M8 | Export, Import, Wiederherstellung | Nicht begonnen |
 | M9 | Qualität, Sicherheit, Accessibility, Geräte-/UX-Tests | Nicht begonnen |
 Nächster Schritt: finales visuelles Markenpaket (2–3 Balanced-Bloom-Endvarianten, Splashscreen, Mini-Brand-Board, erste UI-Screens); danach Designfreigabe und technische Entscheidungen. Keine Termine oder Implementierungsfortschritte erfinden. PRs separat prüfen; keine fremden Apps ändern.
+
+## M1-Untermeilensteine
+- M1.1 Visuelles Markenpaket: Entwürfe erstellt, Freigabe offen.
+- M1.2 UI-/Designsystem und UX-Details: noch offen.
