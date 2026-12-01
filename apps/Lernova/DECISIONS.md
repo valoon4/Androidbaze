@@ -1,0 +1,15 @@
+# Entscheidungsregister
+| ID | Entscheidung | Status |
+|---|---|---|
+| D001 | Fächer/Module, Kapitel und beliebige individuelle Schritte mit Fortschrittsanzeige | Nutzeranforderung |
+| D002 | Variante C: Vorlagen plus individuelle Schritte | Bestätigt |
+| D003 | Variante A: minimalistischer Lerntracker statt Lernplattform | Bestätigt |
+| D004 | Colorful Clarity – Vibrant Balance | Bestätigt |
+| D005 | Balanced Bloom (Blüte) | Bestätigt |
+| D006 | Name Lernova | Bestätigt |
+| D007 | Eigener isolierter Bereich im Repository Androidbaze; andere Apps unangetastet | Bestätigt |
+| D008 | Drei Navigationstabs und schrittgewichteter Fortschritt | Vorschlag |
+| D009 | Native Offline-Architektur mit Kotlin/Compose/Room | Vorschlag |
+| D010 | Exakte Blütenform, Farbzuordnung, Schrift, Splashscreen | Arbeitsrichtung; visuelle Freigabe offen |
+| D011 | Lokales Backup, Modulpalette und Komfortfunktionen | Vorschlag |
+Entscheidungen D001–D007 stammen aus den Nutzerentscheidungen im Projektgespräch. D008–D011 sind keine ausdrücklichen Nutzerfreigaben. Änderungen künftig mit Datum, Begründung und Status dokumentieren.
