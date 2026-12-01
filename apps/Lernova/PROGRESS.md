@@ -34,3 +34,5 @@ M2.2: siebter Lauf an KSP/AGP-Inkompatibilität gescheitert. AGP/Gradle/Build-To
 M2.2: achter Lauf an Compose-Marker-Auflösung gescheitert. Kotlin/Compose 2.4.20 und direkte Modulauflösung vorbereitet; neuer Build und OSV offen.
 
 M2.2: neunter Lauf mit 218 geprüften Paketversionen und einer neuen OSV-Meldung; ursprüngliche 60 IDs nicht erneut gemeldet. Room/KSP-Codegenerierung fehlgeschlagen. Room 2.8.4 und Commons Lang 3.18.0 als gezielte Korrekturen eingetragen; erneute CI offen.
+
+M2.2: zehnter Lauf 46750974541 vollständig grün, OSV 226 Paketversionen/0 Funde, Android-Instrumentierung und Room-Schema bestanden. Technische CI-Freigabe erreicht; physischer Smartphone-Test und eingecheckte Wrapper-JAR weiterhin offen. PR #91 wartet auf Nutzerfreigabe; Dokumentationscommit separat zu validieren.
