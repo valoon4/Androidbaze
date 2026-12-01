@@ -40,3 +40,5 @@ M2.2: Build 9 ausgewertet; Room/KSP-Kompatibilität und Commons-Lang-Sicherheits
 M2.2: Build 10 vollständig erfolgreich; Room 2.8.4 und Commons Lang 3.18.0 validiert, 226 geprüfte Paketversionen ohne OSV-Funde. Ergebnisse dokumentiert.
 
 M2.2 gemergt. M3: erste Modul-/Kapitelverwaltung samt Katalogregeln und Tests hinzugefügt; CI noch offen.
+
+M3: erster Funktionsbuild erfolgreich validiert; 18 automatisierte Tests bestanden, OSV ohne Funde. Keine Codeänderungen erforderlich; Gerätetest offen.

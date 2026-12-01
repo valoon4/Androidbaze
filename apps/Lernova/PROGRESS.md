@@ -38,3 +38,5 @@ M2.2: neunter Lauf mit 218 geprüften Paketversionen und einer neuen OSV-Meldung
 M2.2: zehnter Lauf 46750974541 vollständig grün, OSV 226 Paketversionen/0 Funde, Android-Instrumentierung und Room-Schema bestanden. Technische CI-Freigabe erreicht; physischer Smartphone-Test und eingecheckte Wrapper-JAR weiterhin offen. PR #91 wartet auf Nutzerfreigabe; Dokumentationscommit separat zu validieren.
 
 M2.2: PR #91 nach erfolgreichem Lauf 46753009001 gemergt; Nutzer akzeptiert vorläufig verifizierten Wrapper-Bootstrap. Physischer Gerätetest offen. M3 erster Implementierungsschritt: lokale Modul-/Kapitelverwaltung, Bearbeiten, Sortieren, Archiv/Wiederherstellung, bestätigtes Löschen. UI- und CI-Validierung noch offen.
+
+M3: erster Funktionsbuild 46754913639 vollständig grün; 16 Unit- und 2 Instrumentierungstests, 0 Fehler; OSV 226/0, Lint 0 Fehler/12 Versionswarnungen. APK bereitgestellt. Praktischer Geräte-/UX-Test und PR #92 Freigabe offen.
