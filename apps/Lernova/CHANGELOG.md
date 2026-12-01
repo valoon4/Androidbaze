@@ -1,0 +1,9 @@
+# Änderungsverlauf
+## 2026-12-01 – Konzeptbaseline
+- Lerntracker-Idee und Hierarchie Module/Kapitel/Lernschritte definiert.
+- Variante C (hybride Vorlagen) und danach Variante A (minimalistischer Tracker) gewählt.
+- Bedienprototypen, Fortschrittsregeln, Workflow und Roadmap diskutiert.
+- Colorful Clarity, danach Vibrant Balance gewählt.
+- Namens-/Icon-Exploration: Lernova und LumaLearn, Blüte und Karten; Balanced Bloom und Lernova bestätigt.
+- Schriftliche Markenrichtung festgehalten; Produktionsassets noch offen.
+- Eigenen Dokumentationsbereich unter apps/Lernova/ angelegt; keine bestehende App verändert. Keine Implementierung oder Tests.

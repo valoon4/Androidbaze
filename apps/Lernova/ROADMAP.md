@@ -1,0 +1,14 @@
+# Roadmap
+| Meilenstein | Ziel | Status |
+|---|---|---|
+| M0 | Produktkonzept, Anforderungen, Produktregeln | Kern bestätigt; Detailfreigabe offen |
+| M1 | Designsystem, Name, Icon, Splashscreen, Screens | Name/Richtung/Icon bestätigt; visuelles Paket offen |
+| M2 | Eigenständiges technisches Fundament, Datenmodell, lokale Speicherung | Nicht begonnen |
+| M3 | Module und Kapitel, Bearbeiten/Sortieren/Archiv | Nicht begonnen |
+| M4 | Lernschritte und Checklisten | Nicht begonnen |
+| M5 | Vorlagen und Stapelerstellung | Nicht begonnen |
+| M6 | Fortschritt und Dashboard | Nicht begonnen |
+| M7 | Suche, Filter, Rückgängig, Navigation, Animationen | Nicht begonnen |
+| M8 | Export, Import, Wiederherstellung | Nicht begonnen |
+| M9 | Qualität, Sicherheit, Accessibility, Geräte-/UX-Tests | Nicht begonnen |
+Nächster Schritt: finales visuelles Markenpaket (2–3 Balanced-Bloom-Endvarianten, Splashscreen, Mini-Brand-Board, erste UI-Screens); danach Designfreigabe und technische Entscheidungen. Keine Termine oder Implementierungsfortschritte erfinden. PRs separat prüfen; keine fremden Apps ändern.

@@ -1,0 +1,7 @@
+# Projektstand – 2026-12-01
+## Erarbeitet
+Produktidee, hybrides Vorlagensystem, minimalistischer Umfang, Struktur Module/Kapitel/Schritte, konzeptionelle Interaktionsprototypen, Fortschrittsvarianten, Navigation und Roadmap. Drei Colorful-Clarity-Varianten verglichen; Vibrant Balance ausgewählt. Namens- und Icon-Auswahl verengt; Lernova + Balanced Bloom bestätigt. Erste schriftliche Marken-Spezifikation erstellt.
+## Nicht erledigt
+Produktionsicon, finale geometrische Varianten, tatsächliches Brand-Board/Splashscreen/UI-Assets, technische Implementierung, APK, Tests, Markenprüfung. Konzeptgrafik nicht als Binärdatei übertragen. Keine Aussagen zu funktionierender App.
+## Nächster Schritt
+M1 visuelles Markenpaket finalisieren, Nutzerfreigabe einholen, anschließend Designsystem und M2 konkretisieren. Bei jeder Änderung Roadmap, Entscheidungen, Changelog und diese Datei synchron halten. Dokumentationsstand ist kein Implementierungsstand.
