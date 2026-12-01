@@ -1,5 +1,6 @@
 import groovy.json.JsonOutput
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 gradle.projectsEvaluated {
     def app = gradle.rootProject.project(':app')
     app.tasks.register('exportAuditDependencies') {
@@ -12,7 +13,7 @@ gradle.projectsEvaluated {
                     if (c.id instanceof ModuleComponentIdentifier) all.add([name: c.id.group + ':' + c.id.module, version: c.id.version])
                 }
                 // Force resolution to fail for missing artifacts.
-                cfg.resolve()
+                if (cfg.incoming.resolutionResult.allDependencies.any { it instanceof UnresolvedDependencyResult }) throw new GradleException('Unresolved dependency in ' + cfg.name)
             }
             gradle.rootProject.allprojects.each { p ->
                 def cfg = p.buildscript.configurations.findByName('classpath')
@@ -20,7 +21,7 @@ gradle.projectsEvaluated {
                     cfg.incoming.resolutionResult.allComponents.each { c ->
                         if (c.id instanceof ModuleComponentIdentifier) all.add([name: c.id.group + ':' + c.id.module, version: c.id.version])
                     }
-                    cfg.resolve()
+                    if (cfg.incoming.resolutionResult.allDependencies.any { it instanceof UnresolvedDependencyResult }) throw new GradleException('Unresolved buildscript dependency')
                 }
             }
             if (all.isEmpty()) throw new GradleException('No dependencies resolved')

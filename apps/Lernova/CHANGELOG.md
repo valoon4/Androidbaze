@@ -26,3 +26,5 @@ PR #90 nach Freigabe gemergt. Ausschließlich neuer Lernova-Workflow und Lernova
 M2.2: dritter CI-Build erfolgreich, APK-Artefakt 15523128846; Ergebnisse dokumentiert.
 
 M2.2: abschließende Qualitätsrunde vorbereitet, Report ausgewertet, Schema-Baseline und Backup-Regeln ergänzt.
+
+M2.2: Wrapper-Prüfsummenfehler behoben; offiziell veröffentlichte Gradle-8.9-Prüfsummen fixiert, Wrapper-Skripte und Bootstrap ergänzt. CI-Wiederholung ausstehend.
