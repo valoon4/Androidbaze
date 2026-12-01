@@ -34,3 +34,5 @@ M2.2: erfolgreicher Emulator-Test und Wrapper bestätigt, OSV-Funde dokumentiert
 M2.2: Build 7 ausgewertet; AGP/KSP-Inkompatibilität durch abgestimmte Toolchain adressiert, Validierung offen.
 
 M2.2: Compose-Plugin-Auflösung nach Build 8 korrigiert (2.4.20, Maven-Modul); erneute Validierung erforderlich.
+
+M2.2: Build 9 ausgewertet; Room/KSP-Kompatibilität und Commons-Lang-Sicherheitsmeldung adressiert. Validierung ausstehend.

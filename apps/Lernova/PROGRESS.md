@@ -32,3 +32,5 @@ M2.2 Run 46718314844: Build, Wrapper, Schema und Android-Instrumentierung bestan
 M2.2: siebter Lauf an KSP/AGP-Inkompatibilität gescheitert. AGP/Gradle/Build-Tools abgestimmt und Built-in-Kotlin-Migration vorbereitet. Sicherheitsprüfung und vollständige erneute Validierung offen.
 
 M2.2: achter Lauf an Compose-Marker-Auflösung gescheitert. Kotlin/Compose 2.4.20 und direkte Modulauflösung vorbereitet; neuer Build und OSV offen.
+
+M2.2: neunter Lauf mit 218 geprüften Paketversionen und einer neuen OSV-Meldung; ursprüngliche 60 IDs nicht erneut gemeldet. Room/KSP-Codegenerierung fehlgeschlagen. Room 2.8.4 und Commons Lang 3.18.0 als gezielte Korrekturen eingetragen; erneute CI offen.

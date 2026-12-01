@@ -1,6 +1,7 @@
 buildscript {
     configurations.named("classpath") {
         val patched = mapOf(
+    "org.apache.commons:commons-lang3" to "3.18.0",
     "com.google.guava:guava" to "33.8.0-jre",
     "com.google.protobuf:protobuf-java" to "3.25.5",
     "commons-io:commons-io" to "2.18.0",
