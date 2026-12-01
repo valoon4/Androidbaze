@@ -134,7 +134,7 @@ final class CrayonArt {
             for(int i=0;i<tier;i++)oval(c,19+i*11,43,25+i*11,49,0xFFFFDB7B,240+i);
         });
     }
-    static Bitmap board(float[][] route) {
+    static Bitmap board(float[][][] routes) {
         Bitmap b=Bitmap.createBitmap(1280,720,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(b);c.scale(2,2);c.drawColor(PAPER);
         for(int y=39;y<360;y+=18)line(c,0,y,640,y,0x22659BB0,.65f);
@@ -143,8 +143,11 @@ final class CrayonArt {
             float x=r.nextFloat()*640,y=38+r.nextFloat()*322;
             line(c,x,y,x+2+r.nextFloat()*6,y-2,0x0C7C5734,.8f);
         }
-        Path path=new Path();path.moveTo(route[0][0],route[0][1]);
-        for(int i=1;i<route.length;i++)path.lineTo(route[i][0],route[i][1]);
+        Path path=new Path();
+        for(float[][] route:routes) {
+            path.moveTo(route[0][0],route[0][1]);
+            for(int i=1;i<route.length;i++)path.lineTo(route[i][0],route[i][1]);
+        }
         P.setStrokeJoin(Paint.Join.ROUND);P.setStrokeCap(Paint.Cap.ROUND);P.setStyle(Paint.Style.STROKE);
         P.setStrokeWidth(36);P.setColor(0xFF826B56);c.drawPath(path,P);
         P.setStrokeWidth(32);P.setColor(0xFFCDBB9E);c.drawPath(path,P);

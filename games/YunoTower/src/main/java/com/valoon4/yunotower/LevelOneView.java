@@ -23,7 +23,7 @@ final class LevelOneView extends View {
     private long lastFrame;
     private int playbackSpeed=1;
     LevelOneView(Context context,int world,int level,int clearedThrough,boolean testAllTowers,Runnable ended,Runnable waveReady) {
-        super(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.route); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+        super(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.routes); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
     }
     boolean won() { return sim.won(); }
     int cycleSpeed() {
@@ -156,7 +156,10 @@ final class LevelOneView extends View {
         float sx=scaleX(),sy=scaleY(); if(sx<=0 || sy<=0) return;
         c.save(); c.scale(sx,sy);
         CrayonArt.sprite(c,board,0,0,MAP_W,MAP_H);
-        sprite(c,art.portal,0,49,34,103);
+        for(float[][] path:sim.routes) {
+            float x=path[0][0],y=path[0][1];
+            sprite(c,art.portal,Math.max(0,x-17),y-27,Math.max(0,x-17)+34,y+27);
+        }
         boolean spiral=sim.layout==1;
         boolean doubleCurve=sim.layout>=2;
         if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);

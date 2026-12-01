@@ -82,6 +82,8 @@ final class LevelOne {
     final CampaignDesign.Stage stage;
     private final java.util.Random random;
     final float[][] route, pads;
+    final float[][][] routes;
+    final float[] pathLengths;
     final float routeLength;
     final int waveCount;
     private int wave = 1;
@@ -89,7 +91,7 @@ final class LevelOne {
         float distance, x, y;
         final boolean fast, boss;
         final int maxHp, kind;
-        int traits;
+        int traits, path;
         float hp, shield, supportClock;
         Alien(int kind,int traits) {
             this.kind=kind; this.traits=traits;
@@ -141,20 +143,27 @@ final class LevelOne {
         this.clearedThrough=clearedThrough; this.testAllTowers=testAllTowers;
         stage=CampaignDesign.get(world,level);
         layout=stage.layout;
-        route=layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK;
+        routes=stage.customRoutes!=null?stage.customRoutes:new float[][][]{layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK};
+        route=routes[0];
+        pathLengths=new float[routes.length];
+        for(int p=0;p<routes.length;p++) for(int j=0;j<routes[p].length-1;j++)
+            pathLengths[p]+=segmentLength(routes[p],j);
         pads=CampaignDesign.pads(stage);
         waveCount=stage.waves.length; money=stage.budget;
         towers = new int[pads.length];
         tiers = new int[pads.length];
         invested = new int[pads.length];
         cooldown = new float[pads.length];
-        routeLength = routeLength();
+        routeLength = pathLengths[0];
         resetWave();
     }
     private void resetWave() {
         scheduled=stage.waves[wave-1];
         aliens=new Alien[scheduled];
-        for(int i=0;i<scheduled;i++) aliens[i]=makeAlien(i);
+        for(int i=0;i<scheduled;i++) {
+            aliens[i]=makeAlien(i);
+            aliens[i].path=(i+wave-1)%routes.length;
+        }
         elapsed=0; spawned=0; nextSpawn=0; resolved=0;
         bullets.clear(); arcs.clear();
         java.util.Arrays.fill(cooldown,0);
@@ -167,6 +176,17 @@ final class LevelOne {
             if(level==8) return new Alien(i%3==0?TANK:i%3==1?SPEED:STANDARD,i%3==0?ARMOR:0);
             if(level==9) return new Alien(i%4==0?SPLITTER:i%4==1?MINI:STANDARD,i%4==2?HEAT:0);
             return new Alien(i%4==0?TANK:i%4==1?SPLITTER:i%4==2?SPEED:STANDARD,i%4==0?SHIELD:i%4==3?COLD:0);
+        }
+        if(world==3) {
+            int[] primary={TIME_RESIST,ARMOR,SHIELD,PHANTOM,INSULATED,HEAT,COLD,REGEN,BERSERK,ARMOR};
+            int[] secondary={BERSERK,REGEN,HEALER,TOXIN,SHIELD,INSULATED,TIME_RESIST,HEALER,PHANTOM,SHIELD};
+            if(bossWave()) return new Alien(i==0 && level==10?TITAN:BOSS, i==0?primary[level-1]|secondary[level-1]:primary[level-1]);
+            int[] kinds=level==2?new int[]{STANDARD,TANK,STANDARD,SPEED}:level==7?new int[]{SPEED,MINI,SPLITTER,STANDARD}:new int[]{STANDARD,SPEED,TANK,MINI,SPLITTER};
+            int kind=kinds[(i+wave)%kinds.length];
+            int mask=i%4==0?primary[level-1]:i%4==1?secondary[level-1]:0;
+            if(level>=8 && wave>=3 && i%5==0) mask=primary[level-1]|secondary[level-1];
+            if(level==10 && i%7==0) mask|=GOLDEN;
+            return new Alien(kind,mask);
         }
         int[] traits={ARMOR,HEAT,COLD,INSULATED,TOXIN,TIME_RESIST,REGEN,SHIELD,PHANTOM,BERSERK,HEALER,GOLDEN};
         int primary=traits[level-1];
@@ -236,21 +256,19 @@ final class LevelOne {
         return true;
     }
     void start() { if (!finished() && !started) started=true; }
-    float segmentLength(int i) {
-        return (float)Math.hypot(route[i+1][0]-route[i][0], route[i+1][1]-route[i][1]);
+    float segmentLength(int i) { return segmentLength(route,i); }
+    private static float segmentLength(float[][] path,int i) {
+        return (float)Math.hypot(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);
     }
-    private float routeLength() {
-        float result=0;
-        for(int i=0;i<route.length-1;i++) result+=segmentLength(i);
-        return result;
-    }
+    private float remaining(Alien a) { return pathLengths[a.path]-a.distance; }
     private void locate(Alien a) {
+        float[][] path=routes[a.path];
         float d=a.distance;
         int i=0;
-        while(i<route.length-2 && d>segmentLength(i)) d-=segmentLength(i++);
-        float t=Math.min(1f,d/segmentLength(i));
-        a.x=route[i][0]+t*(route[i+1][0]-route[i][0]);
-        a.y=route[i][1]+t*(route[i+1][1]-route[i][1]);
+        while(i<path.length-2 && d>segmentLength(path,i)) d-=segmentLength(path,i++);
+        float t=Math.min(1f,d/segmentLength(path,i));
+        a.x=path[i][0]+t*(path[i+1][0]-path[i][0]);
+        a.y=path[i][1]+t*(path[i+1][1]-path[i][1]);
     }
     private void resolve(Alien a, boolean escaped) {
         if(a.resolved) return;
@@ -263,7 +281,7 @@ final class LevelOne {
                 aliens=java.util.Arrays.copyOf(aliens,n+2);
                 for(int i=0;i<2;i++) {
                     Alien child=new Alien(MINI,0);
-                    child.distance=Math.max(0,a.distance-i*8); child.active=true; locate(child);
+                    child.path=a.path; child.distance=Math.max(0,a.distance-i*8); child.active=true; locate(child);
                     aliens[n+i]=child; spawned++;
                 }
             }
@@ -377,12 +395,12 @@ final class LevelOne {
                 +(slowTime-both)*Math.min(a.auraFactor,slow)
                 +(iceTime-both)*Math.min(a.auraFactor,ice)
                 +(dt-Math.max(slowTime,iceTime))*a.auraFactor;
-            a.distance+=movement*routeLength/TRAVEL_TIME*a.speed();
+            a.distance+=movement*routeLength/stage.travelTime*a.speed();
             a.slowRemaining=Math.max(0,a.slowRemaining-dt);
             a.iceLeft=Math.max(0,a.iceLeft-dt);
             if(a.slowRemaining==0) a.slowFactor=1f;
             if(a.iceLeft==0) a.iceFactor=1f;
-            if(a.distance>=routeLength) { resolve(a,true); if(gameOver()) break; }
+            if(a.distance>=pathLengths[a.path]) { resolve(a,true); if(gameOver()) break; }
             else locate(a);
         }
         if(gameOver()) { bullets.clear(); return; }
@@ -430,7 +448,7 @@ final class LevelOne {
                 if(a.active && inRange(type,tier,(float)Math.hypot(a.x-x,a.y-y))
                         && (target==null || (slow && a.slowRemaining<target.slowRemaining-.01f)
                             || ((!slow || Math.abs(a.slowRemaining-target.slowRemaining)<.01f)
-                                && a.distance>target.distance))) target=a;
+                                && remaining(a)<remaining(target)))) target=a;
             }
             if(target!=null) {
                 if(electric) {

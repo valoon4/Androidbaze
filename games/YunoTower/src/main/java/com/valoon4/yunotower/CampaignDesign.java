@@ -8,10 +8,18 @@ final class CampaignDesign {
         final int layout,budget;
         final int[] groups,waves;
         final boolean boss;
-        final float spawnInterval;
+        final float spawnInterval, travelTime;
+        final float[][][] customRoutes;
+        final float[][] customPads;
         Stage(String name,String lesson,int layout,int budget,boolean boss,float spawnInterval,int[] groups,int... waves) {
             this.name=name;this.lesson=lesson;this.layout=layout;this.budget=budget;
             this.boss=boss;this.spawnInterval=spawnInterval;this.groups=groups;this.waves=waves;
+            travelTime=16;customRoutes=null;customPads=null;
+        }
+        Stage(String name,String lesson,int budget,boolean boss,float interval,float travelTime,float[][][] routes,float[][] pads,int... waves) {
+            this.name=name;this.lesson=lesson;layout=4;this.budget=budget;this.boss=boss;
+            spawnInterval=interval;this.travelTime=travelTime;customRoutes=routes;customPads=pads;this.waves=waves;
+            groups=new int[pads.length/3];
         }
     }
     private static Stage st(String n,String h,int map,int cash,boolean boss,float interval,int[] groups,int... waves) {
@@ -40,7 +48,7 @@ final class CampaignDesign {
         st("Berserkerjagd","Heiler und Berserker brauchen frühzeitigen Schaden.",3,700,false,.75f,gr(0,1,2,3),16,19,22),
         st("Goldener Titan","Kombinierte Eigenschaften und eine letzte Bosswelle.",1,750,true,.75f,gr(0,1,4,5),16,19,22,3)
     };
-    static Stage get(int world,int level) { return STAGES[(world-1)*10+level-1]; }
+    static Stage get(int world,int level) { return world==3?WorldThree.get(level):STAGES[(world-1)*10+level-1]; }
     static int unlockedAfter(int type) { return UNLOCK_AFTER[type]; }
     // A fourth route, with two broad parallel corridors and the same right-hand station.
     static final float[][] SWITCHBACK={{0,76},{510,76},{510,170},{95,170},{95,280},{480,280},{480,200},{550,200}};
@@ -58,6 +66,7 @@ final class CampaignDesign {
          {{170,224},{218,224},{266,224}},{{330,224},{378,224},{426,224}}}
     };
     static float[][] pads(Stage stage) {
+        if(stage.customPads!=null) return stage.customPads;
         float[][] result=new float[stage.groups.length*3][2];
         int i=0;
         for(int group:stage.groups) for(float[] pad:GROUPS[stage.layout][group]) result[i++]=pad.clone();

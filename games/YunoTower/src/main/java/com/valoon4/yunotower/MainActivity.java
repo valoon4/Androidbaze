@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         }
         screen = destination;
         applyGameFullscreen();
-        if (screen == GAME && world <= 2 && level >= 1 && level <= 10) {
+        if (screen == GAME && world <= 3 && level >= 1 && level <= 10) {
             showLevelOne();
             return;
         }
@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
             for (int i = 1; i <= LEVELS_PER_WORLD; i++) {
                 final int selected = i;
                 boolean available = unlocked(world, i);
-                String label = "Level " + i + (world<=2?" – "+CampaignDesign.get(world,i).name:"");
+                String label = "Level " + i + (world<=3?" – "+CampaignDesign.get(world,i).name:"");
                 if (!available) label += " (gesperrt)";
                 else if (levelId(world, i) <= clearedThrough()) label += " (geschafft)";
                 Button button = addButton(content, label, v -> startLevel(selected));
@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
     private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
 
     private void applyGameFullscreen() {
-        boolean game=screen==GAME && world<=2 && level>=1 && level<=10;
+        boolean game=screen==GAME && world<=3 && level>=1 && level<=10;
         View decor=getWindow().getDecorView();
         if(android.os.Build.VERSION.SDK_INT>=30) {
             android.view.WindowInsetsController controller=getWindow().getInsetsController();
