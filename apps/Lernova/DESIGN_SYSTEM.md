@@ -18,3 +18,6 @@ Freundlich und farbig, aber konzentriert; klare Hierarchie, großzügige Abstän
 Keine freie Farbauswahl zunächst; Icon unabhängig. Modulfarbe durch zugehörige Kapitel führen.
 ## Screens
 Übersicht: Spectrum Ring (farbige Segmente = erledigte Schritte pro Modul / alle aktiven Schritte; Rest neutral), Gesamtzahl, Modulkarten mit Prozent und Balken. Module: Liste, Kapitelübersicht mit Fortschritt, Kapitel-Checkliste mit Direkt-Abhaken, Hinzufügen und Vorlage. Vorlagen: Liste, Editor, Vorschau/Übernahme. Einstellungen: Design, Backup. Erledigte Inhalte lesbar. Keine Farbe als alleinige Information. Dezente Haken-/Balkenanimationen, abschaltbar; keine Konfetti- oder Belohnungseffekte. Bisherige Prototypen sind Konzeptstudien, keine getesteten Android-Screens.
+
+## M1.2 Detailstand
+Siehe [UI-Spezifikation](design/m1.2/README.md). Tokens und Komponenten sind zur Freigabe vorgeschlagen; Balanced Bloom A bestätigt.
