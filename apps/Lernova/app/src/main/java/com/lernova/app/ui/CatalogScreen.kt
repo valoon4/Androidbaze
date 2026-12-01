@@ -35,6 +35,7 @@ private fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerce
 fun CatalogScreen(catalog: ModuleCatalog) {
     val modules by catalog.modules.collectAsStateWithLifecycle(initialValue = null)
     val chapters by catalog.chapters.collectAsStateWithLifecycle(initialValue = null)
+    var selectedChapter by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var archived by rememberSaveable { mutableStateOf(false) }
     var editor by rememberSaveable { mutableStateOf("") }
@@ -65,9 +66,19 @@ fun CatalogScreen(catalog: ModuleCatalog) {
     fun editChapter(c: ChapterEntity?) {
         editId = c?.id; draft = c?.title ?: ""; editor = "chapter"; error = null
     }
-    fun back() { if (selected != null) selected = null else archived = false }
+    fun back() { if (selectedChapter != null) selectedChapter = null else if (selected != null) selected = null else archived = false }
     BackHandler(enabled = selected != null || archived) { if (!busy) back() }
-    LaunchedEffect(modules, selected) { if (modules != null && selected != null && current == null) selected = null }
+    LaunchedEffect(modules, selected) { if (modules != null && selected != null && current == null) { selectedChapter = null; selected = null } }
+    val chapter = chapters?.firstOrNull { it.id == selectedChapter && it.moduleId == selected }
+    LaunchedEffect(chapters, selectedChapter, selected) {
+        if (chapters != null && selectedChapter != null && chapter == null) selectedChapter = null
+    }
+    if (chapter != null && current != null) {
+        key(chapter.id) {
+            LearningStepsScreen(catalog, current, chapter, onBack = { selectedChapter = null })
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(8.dp))
         if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { Text("‹ Zurück") }
@@ -92,8 +103,13 @@ fun CatalogScreen(catalog: ModuleCatalog) {
                 itemsIndexed(list, key = { _, c -> c.id }) { index, c ->
                     Card(shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(c.title, style = MaterialTheme.typography.titleMedium)
-                            Text("Lernschritte folgen in M4", style = MaterialTheme.typography.bodySmall)
+                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selectedChapter = c.id }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(c.title, style = MaterialTheme.typography.titleMedium)
+                                    Text("Lernschritte ansehen", style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text("›")
+                            }
                             if (!m.archived) Row {
                                 TextButton(onClick = { editChapter(c) }, enabled = !busy) { Text("Bearbeiten") }
                                 OrderButton("↑", "Kapitel nach oben", !busy && index > 0) { runAction({ catalog.moveChapter(m.id, c.id, -1) }) }

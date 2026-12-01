@@ -42,3 +42,5 @@ M2.2: Build 10 vollständig erfolgreich; Room 2.8.4 und Commons Lang 3.18.0 vali
 M2.2 gemergt. M3: erste Modul-/Kapitelverwaltung samt Katalogregeln und Tests hinzugefügt; CI noch offen.
 
 M3: erster Funktionsbuild erfolgreich validiert; 18 automatisierte Tests bestanden, OSV ohne Funde. Keine Codeänderungen erforderlich; Gerätetest offen.
+
+M3 abgeschlossen und Nutzerabnahme dokumentiert. M4: Lernschrittverwaltung und Checklisten mit persistentem Status, Kapitelzähler und Archivschutz; Tests hinzugefügt. M7-Design-Einstellung vorgemerkt.
