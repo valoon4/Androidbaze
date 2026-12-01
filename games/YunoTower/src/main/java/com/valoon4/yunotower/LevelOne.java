@@ -43,7 +43,8 @@ final class LevelOne {
     static final float[] SLOW_DURATIONS={0,2f,2.5f,3f};
     static final float[] ELECTRIC_INTERVALS={0,1.8f,1.5f,1.2f};
     static final int[] ELECTRIC_TARGETS={0,3,4,5};
-    final boolean slowUnlocked, electricUnlocked;
+    final int clearedThrough;
+    final boolean testAllTowers;
     static final float[][] ROUTE = {
             {0, 76}, {580, 76}, {580, 300}, {64, 300}, {64, 190}, {270, 190}
     };
@@ -78,6 +79,7 @@ final class LevelOne {
     static final String[] ALIEN_NAMES={"Standard","Speed","Boss","Tank","Mini","Splitter","Titan"};
     static final String[] TRAIT_MARKS={"P","H","K","E","G","Z","+","S","Ph","B","He","$"};
     final int level, world, layout;
+    final CampaignDesign.Stage stage;
     private final java.util.Random random;
     final float[][] route, pads;
     final float routeLength;
@@ -125,20 +127,23 @@ final class LevelOne {
     final float[] cooldown;
     final List<Bullet> bullets = new ArrayList<>();
     private float elapsed;
-    private int spawned, nextSpawn, scheduled, lost, resolved, money = START_MONEY;
+    private int spawned, nextSpawn, scheduled, lost, resolved, money;
     private boolean started;
     LevelOne(int level,boolean slowUnlocked,boolean electricUnlocked) {
         this(1,level,slowUnlocked,electricUnlocked);
     }
     LevelOne(int world,int level,boolean slowUnlocked,boolean electricUnlocked) {
+        this(world,level,slowUnlocked?2:0,electricUnlocked);
+    }
+    LevelOne(int world,int level,int clearedThrough,boolean testAllTowers) {
         this.world=world; this.level=level;
         random=new java.util.Random(world*100L+level);
-        this.slowUnlocked=slowUnlocked;
-        this.electricUnlocked=electricUnlocked;
-        layout=world==1?(level==1?0:level<=3?1:level<=9?2:1):(level-1)%3;
-        route=layout==0?ROUTE:layout==1?SPIRAL_ROUTE:DOUBLE_ROUTE;
-        pads=layout==0?PADS:layout==1?SPIRAL_PADS:DOUBLE_PADS;
-        waveCount=world==1 && level==1?1:(world==1 && (level==3||level==6||level==10) || world==2 && (level==5||level==10))?4:3;
+        this.clearedThrough=clearedThrough; this.testAllTowers=testAllTowers;
+        stage=CampaignDesign.get(world,level);
+        layout=stage.layout;
+        route=layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK;
+        pads=CampaignDesign.pads(stage);
+        waveCount=stage.waves.length; money=stage.budget;
         towers = new int[pads.length];
         tiers = new int[pads.length];
         invested = new int[pads.length];
@@ -147,7 +152,7 @@ final class LevelOne {
         resetWave();
     }
     private void resetWave() {
-        scheduled=bossWave()?BOSS_COUNT:COUNT;
+        scheduled=stage.waves[wave-1];
         aliens=new Alien[scheduled];
         for(int i=0;i<scheduled;i++) aliens[i]=makeAlien(i);
         elapsed=0; spawned=0; nextSpawn=0; resolved=0;
@@ -156,7 +161,7 @@ final class LevelOne {
     }
     private Alien makeAlien(int i) {
         if(world==1 && level<=7)
-            return new Alien(bossWave()?BOSS:level>=5 && i%2==1?SPEED:STANDARD,0);
+            return new Alien(bossWave()?BOSS:level>=5 && (i+wave)%2==0?SPEED:STANDARD,0);
         if(world==1) {
             if(bossWave()) return new Alien(i==0?TITAN:BOSS,i==0?ARMOR:0);
             if(level==8) return new Alien(i%3==0?TANK:i%3==1?SPEED:STANDARD,i%3==0?ARMOR:0);
@@ -164,8 +169,8 @@ final class LevelOne {
             return new Alien(i%4==0?TANK:i%4==1?SPLITTER:i%4==2?SPEED:STANDARD,i%4==0?SHIELD:i%4==3?COLD:0);
         }
         int[] traits={ARMOR,HEAT,COLD,INSULATED,TOXIN,TIME_RESIST,REGEN,SHIELD,PHANTOM,BERSERK,HEALER,GOLDEN};
-        int primary=traits[(level+wave-2)%traits.length];
-        int secondary=traits[(level+wave+4)%traits.length];
+        int primary=traits[level-1];
+        int secondary=level==9?HEALER:level==10?GOLDEN:traits[(level+wave+4)%traits.length];
         if(bossWave()) return new Alien(i==0?TITAN:BOSS,i==0?primary|secondary:primary);
         int[] kinds={STANDARD,SPEED,TANK,MINI,SPLITTER};
         int kind=kinds[(i+level+wave)%kinds.length];
@@ -176,9 +181,10 @@ final class LevelOne {
         return new Alien(kind,mask);
     }
     int wave() { return wave; }
-    boolean bossWave() { return waveCount==4 && wave==4; }
+    boolean bossWave() { return stage.boss && wave==waveCount; }
     String waveHint() {
-        if(world==1 && level<=7) return null;
+        if(wave==1) return stage.name+": "+stage.lesson;
+        if(world==1 && level<=7) return bossWave()?"Bosswelle: 3 Zyklopen mit 30 HP!":"Welle "+wave+": "+stage.waves[wave-1]+" Aliens – verteidige die Kapseln.";
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         int mask=0;
         for(Alien a:aliens) { names.add(ALIEN_NAMES[a.kind]); mask|=a.traits; }
@@ -200,8 +206,7 @@ final class LevelOne {
         return type>=GUN && type<=TOWER_COUNT?PRICES[type]:0;
     }
     boolean available(int type) {
-        return type==GUN || (type==SLOW && slowUnlocked)
-            || (type>=ELECTRIC && type<=TOWER_COUNT && electricUnlocked);
+        return type>=GUN && type<=TOWER_COUNT && (testAllTowers || clearedThrough>=CampaignDesign.unlockedAfter(type));
     }
     boolean canBuild(int i) { return canBuild(i,GUN); }
     boolean canBuild(int i,int type) {
@@ -319,6 +324,13 @@ final class LevelOne {
                 factor=Math.min(factor,TIME_FACTOR[tiers[i]]);
         return factor;
     }
+    int ampNeighbors(int pad,int tier,boolean builtOnly) {
+        int count=0;
+        for(int i=0;i<pads.length;i++) if(i!=pad &&
+                (!builtOnly || (towers[i]!=EMPTY && towers[i]!=TIME && towers[i]!=AMP)) &&
+                inRange(AMP,tier,(float)Math.hypot(pads[pad][0]-pads[i][0],pads[pad][1]-pads[i][1]))) count++;
+        return count;
+    }
     float attackRate(int pad) {
         float rate=1;
         if(towers[pad]==TIME || towers[pad]==AMP) return rate;
@@ -374,7 +386,7 @@ final class LevelOne {
             else locate(a);
         }
         if(gameOver()) { bullets.clear(); return; }
-        while(nextSpawn<scheduled && elapsed>=nextSpawn*SPAWN_INTERVAL) {
+        while(nextSpawn<scheduled && elapsed>=nextSpawn*stage.spawnInterval) {
             Alien a=aliens[nextSpawn++]; spawned++;
             a.active=true; locate(a);
         }

@@ -114,6 +114,10 @@ public class MainActivity extends Activity {
         } else if (screen == WORLDS) {
             addTitle(content, "Weltauswahl");
             addButton(content, "Shop", v -> showScreen(SHOP));
+            boolean test=progress.getBoolean("testAllTowers",false);
+            addButton(content,"Testmodus: alle Türme "+(test?"AN":"AUS"),v->{
+                progress.edit().putBoolean("testAllTowers",!test).apply();showScreen(WORLDS);
+            });
             for (int i = 1; i <= WORLD_COUNT; i++) {
                 final int selected = i;
                 String label = "Welt " + i;
@@ -136,7 +140,7 @@ public class MainActivity extends Activity {
             for (int i = 1; i <= LEVELS_PER_WORLD; i++) {
                 final int selected = i;
                 boolean available = unlocked(world, i);
-                String label = "Level " + i;
+                String label = "Level " + i + (world<=2?" – "+CampaignDesign.get(world,i).name:"");
                 if (!available) label += " (gesperrt)";
                 else if (levelId(world, i) <= clearedThrough()) label += " (geschafft)";
                 Button button = addButton(content, label, v -> startLevel(selected));
@@ -166,14 +170,16 @@ public class MainActivity extends Activity {
         Button start = new Button(this);
         start.setText("Welle starten"); styleButton(start);
         final int currentLevel=level, currentWorld=world;
-        levelView = new LevelOneView(this, world,level, clearedThrough() >= 2, clearedThrough() >= 6, () -> {
+        levelView = new LevelOneView(this, world,level,clearedThrough(),progress.getBoolean("testAllTowers",false), () -> {
             if (levelView == null || screen != GAME || world != currentWorld || level != currentLevel) return;
             if (levelView.won()) {
-                boolean newSlowUnlock = currentWorld==1 && currentLevel == 2 && clearedThrough() < 2;
-                boolean newElectricUnlock = currentWorld==1 && currentLevel == 6 && clearedThrough() < 6;
+                int before=clearedThrough();
                 onLevelWon();
-                if (newSlowUnlock) android.widget.Toast.makeText(this, "Slow-Turm freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
-                if (newElectricUnlock) android.widget.Toast.makeText(this, "7 neue Türme freigeschaltet!", android.widget.Toast.LENGTH_LONG).show();
+                for(int type=2;type<=LevelOne.TOWER_COUNT;type++) {
+                    int threshold=CampaignDesign.unlockedAfter(type);
+                    if(before<threshold && clearedThrough()>=threshold)
+                        android.widget.Toast.makeText(this,LevelOne.NAMES[type]+" freigeschaltet!",android.widget.Toast.LENGTH_LONG).show();
+                }
                 next.setVisibility(View.VISIBLE);
             }
             retry.setVisibility(View.VISIBLE);

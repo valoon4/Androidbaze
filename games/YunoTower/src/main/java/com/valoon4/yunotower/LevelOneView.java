@@ -22,8 +22,8 @@ final class LevelOneView extends View {
     private boolean running, reported, choosing;
     private long lastFrame;
     private int playbackSpeed=1;
-    LevelOneView(Context context,int world,int level,boolean slowUnlocked,boolean electricUnlocked,Runnable ended,Runnable waveReady) {
-        super(context); this.sim=new LevelOne(world,level,slowUnlocked,electricUnlocked); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.route); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+    LevelOneView(Context context,int world,int level,int clearedThrough,boolean testAllTowers,Runnable ended,Runnable waveReady) {
+        super(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.route); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
     }
     boolean won() { return sim.won(); }
     int cycleSpeed() {
@@ -103,7 +103,8 @@ final class LevelOneView extends View {
             java.util.ArrayList<String> labels=new java.util.ArrayList<>();
             for(int t=1;t<=LevelOne.TOWER_COUNT;t++) if(sim.available(t)) {
                 types.add(t);
-                labels.add(LevelOne.NAMES[t]+" – "+LevelOne.buildCost(t)+" $");
+                String extra=t==LevelOne.AMP?" ("+sim.ampNeighbors(pad,1,false)+" Nachbarplätze)":"";
+                labels.add(LevelOne.NAMES[t]+" – "+LevelOne.buildCost(t)+" $"+extra);
             }
             builder.setTitle("Turm auswählen").setItems(labels.toArray(new String[0]),(d,which)->{
                 if(!sim.build(pad,types.get(which))) noMoney();
@@ -123,7 +124,7 @@ final class LevelOneView extends View {
                 case LevelOne.ICE: detail="0,5 HP/s | "+Math.round(100*(1-LevelOne.ICE_FACTOR[tier]))+" % langsamer | "+LevelOne.DOT_DURATION[tier]+" s"; break;
                 case LevelOne.POISON: detail=LevelOne.POISON_DAMAGE[tier]+" Treffer + alle 2 s Gift (dauerhaft)"; break;
                 case LevelOne.TIME: detail=Math.round(100*(1-LevelOne.TIME_FACTOR[tier]))+" % langsamer in der Zone"; break;
-                case LevelOne.AMP: detail="+"+Math.round(100*(LevelOne.AMP_RATE[tier]-1))+" % Angriffsrate in der Zone"; break;
+                case LevelOne.AMP: detail="+"+Math.round(100*(LevelOne.AMP_RATE[tier]-1))+" % Angriffsrate | "+sim.ampNeighbors(pad,tier,true)+" aktive / "+sim.ampNeighbors(pad,tier,false)+" mögliche Nachbarn"; break;
             }
             builder.setMessage(range+" | "+detail);
             // Use dialog buttons because a message and list cannot be displayed together reliably.
@@ -157,7 +158,7 @@ final class LevelOneView extends View {
         CrayonArt.sprite(c,board,0,0,MAP_W,MAP_H);
         sprite(c,art.portal,0,49,34,103);
         boolean spiral=sim.layout==1;
-        boolean doubleCurve=sim.layout==2;
+        boolean doubleCurve=sim.layout>=2;
         if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);
         else CrayonArt.panel(c,270,spiral?175:145,410,spiral?231:237,0xFFB4B5AF);
         for(int i=0;i<sim.capsules();i++) {
@@ -175,6 +176,15 @@ final class LevelOneView extends View {
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f);
             paint.setColor(type==LevelOne.TIME?0x886E68D9:0x8891A92C);
             c.drawCircle(x,y,radius,paint);paint.setStyle(Paint.Style.FILL);
+            if(type==LevelOne.AMP) for(int j=0;j<sim.pads.length;j++) {
+                if(j==i || !LevelOne.inRange(type,sim.tiers[i],(float)Math.hypot(x-sim.pads[j][0],y-sim.pads[j][1]))) continue;
+                if(sim.towers[j]!=LevelOne.EMPTY && sim.towers[j]!=LevelOne.TIME && sim.towers[j]!=LevelOne.AMP)
+                    CrayonArt.line(c,x,y,sim.pads[j][0],sim.pads[j][1],0xAA8DAB26,3);
+                else if(sim.towers[j]==LevelOne.EMPTY) {
+                    paint.setColor(0xAA8DAB26);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2);
+                    c.drawCircle(sim.pads[j][0],sim.pads[j][1],20,paint);paint.setStyle(Paint.Style.FILL);
+                }
+            }
         }
         for(int i=0;i<sim.pads.length;i++) {
             float x=sim.pads[i][0],y=sim.pads[i][1];
@@ -207,7 +217,8 @@ final class LevelOneView extends View {
         c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
         c.drawText("Aliens: "+sim.spawned()+"/"+sim.enemyCount(),165,24,paint);
         c.drawText("$ "+sim.money(),330,24,paint);
-        c.drawText(sim.waveCount==1?"Level 1":(sim.bossWave()?"BOSS ":"Welle ")+sim.wave()+"/"+sim.waveCount,500,24,paint);
+        paint.setTextSize(15);
+        c.drawText("W"+sim.world+" L"+sim.level+"  "+(sim.bossWave()?"BOSS ":"")+sim.wave()+"/"+sim.waveCount,470,24,paint);
         if(!sim.started()) {
             CrayonArt.panel(c,5,338,635,359,0xFFF9E5BB);
             paint.setColor(CrayonArt.INK); paint.setTextSize(14);

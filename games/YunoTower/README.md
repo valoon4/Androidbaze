@@ -2,7 +2,7 @@
 
 Design backlog: [ASSET_MASTERLIST.md](ASSET_MASTERLIST.md) — one asset at a time; no gameplay changes.
 
-Version 0.0.17 — alien traits and prototype campaign through World 2.
+Version 0.0.18 — campaign design pass, support clusters and gradual unlocks.
 
 - App launcher icon: simple green alien vector.
 - Main menu → Spielen → four worlds → ten levels each (40 total).
@@ -142,6 +142,12 @@ No new campaign currency or save migration. New waves use existing 10 capsules, 
 ## Device feedback 0.0.17 — 01.12.2026
 
 Dedicated APK build and pure Java smoke tests succeeded (run 46562609234). User installed and played 0.0.17, reports very enjoyable gameplay and strongly approves the initial game foundation, with improvements still to come. Main criticism: levels are too easy; possible causes identified by user are too much starting money, too weak aliens, or both. Exact levels tested and preferred new balance values are not specified. Preserve the enjoyable mechanics; next priority is difficulty/economy tuning rather than expanding Worlds 3/4. Current starting budget $1000, gun $100, ordinary kill reward $10. Proposed first isolated test (assistant suggestion, not approved): keep W1 L1 tutorial at $1000, reduce later levels to $600, then assess whether alien HP/wave composition also needs adjustment. No balance code changes made.
+
+## Campaign design pass 0.0.18 — 01.12.2026
+
+User requested refining existing levels rather than adding more, citing too many towers unlocked too early (useful for testing) and poor pad placement, particularly amplifier towers unable to reach neighbors. Implementation first pass: all 20 stages have explicit names, lesson, layout, pad groups, starting budget, spawn interval and wave sizes in CampaignDesign.java. Preserve approved early route assignments (L1 perimeter, L2/3 spiral, L4 double bend; L5/6 reuse double bend). Add a fourth switchback route for later stages. Layouts are reused deliberately; not 20 unique routes. Pad clusters of three with 48-unit links allow a tier-1 amplifier (54-unit radius) to reach neighbors without changing its stats. UI shows potential/active amplifier neighbors and links to buffed towers. Each stage has 9–12 pads.
+Normal unlocks: after W1 L2 slow, L3 fire, L4 rocket, L5 ice, L6 electric, L7 poison, L8 time, L9 amplifier. Previously earned campaign completion remains intact; some towers temporarily unavailable on normal mode until new thresholds are met. Explicit persistent test-mode toggle in world menu makes all nine implemented towers available on any already-unlocked stage, default off, without unlocking levels or changing progression. Replays use current unlocked roster. No shop/new tower implementation.
+Tutorial retains $1000 and ten enemies. Other budgets $600–750; later waves have more enemies and shorter spawn intervals, with W2 stages focused on a named trait. HP, tower damage, radius, costs and kill rewards unchanged. New layout, unlock thresholds, group placements and wave counts are implementation proposals for device testing, not final balance approval. CI tests geometry, support links, unlocks and finite simulations; do not treat these as proof every level is balanced or winnable. Device tests pending.
 
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:

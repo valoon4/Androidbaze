@@ -1,0 +1,66 @@
+package com.valoon4.yunotower;
+
+/** Curated prototype campaign: geometry, budgets, introductions and wave sizes. */
+final class CampaignDesign {
+    static final int[] UNLOCK_AFTER={0,0,2,6,3,4,5,7,8,9};
+    static final class Stage {
+        final String name, lesson;
+        final int layout,budget;
+        final int[] groups,waves;
+        final boolean boss;
+        final float spawnInterval;
+        Stage(String name,String lesson,int layout,int budget,boolean boss,float spawnInterval,int[] groups,int... waves) {
+            this.name=name;this.lesson=lesson;this.layout=layout;this.budget=budget;
+            this.boss=boss;this.spawnInterval=spawnInterval;this.groups=groups;this.waves=waves;
+        }
+    }
+    private static Stage st(String n,String h,int map,int cash,boolean boss,float interval,int[] groups,int... waves) {
+        return new Stage(n,h,map,cash,boss,interval,groups,waves);
+    }
+    private static int[] gr(int... g) { return g; }
+    private static final Stage[] STAGES={
+        st("Erstkontakt","Bau einen Kugelturm und starte die Welle.",0,1000,false,1f,gr(0,1,2,3),10),
+        st("Spiralfalle","Nutze Stellen, an denen Aliens zweimal vorbeilaufen.",1,600,false,1f,gr(0,2,4,5),10,12,14),
+        st("Der Zyklopenboss","Slow-Türme halten den Boss länger in Reichweite.",1,600,true,.95f,gr(0,1,3,4),10,12,14,3),
+        st("Feuerkorridor","Feuer wirkt am besten direkt am Weg.",2,600,false,.95f,gr(0,1,2),12,14,16),
+        st("Fernkampf","Raketen brauchen Abstand; schnelle Aliens entkommen kurzen Radien.",2,600,false,.9f,gr(0,1,2,3),12,14,16),
+        st("Kälteschock","Eis und Kugeln kombinieren, dann den Boss stoppen.",2,650,true,.9f,gr(0,1,2,3),12,14,16,3),
+        st("Kettenreaktion","Elektro trifft mehrere Aliens; freie Plätze dürfen weit weg sein.",3,600,false,.8f,gr(0,1,2),14,16,18),
+        st("Panzerkolonne","Gift und Elemente umgehen physische Panzerung.",2,650,false,.9f,gr(0,1,2,3),12,15,18),
+        st("Zeitfalle","Zeitbubble an einer Kurve hält Splitter und Minis auf.",3,650,false,.85f,gr(0,2,3),12,15,18),
+        st("Titanenprüfung","Verstärker in die Mitte einer Dreiergruppe bauen.",1,700,true,.85f,gr(0,2,4,5),14,16,18,3),
+        st("Panzerfront","Gepanzerte Tanks: physische Angriffe allein sind schwächer.",0,650,false,.85f,gr(0,1,2,3),14,16,18),
+        st("Hitzeschild","Hitzefeste Gegner mit anderen Elementen bekämpfen.",3,650,false,.8f,gr(0,1,2,3),14,17,20),
+        st("Frostbruch","Kälteresistenz und schnelle Gegner verlangen eine Mischung.",2,650,false,.85f,gr(0,1,2,3),14,16,19),
+        st("Isolation","Elektroresistenz macht alternative Schadensquellen wichtig.",1,650,false,.8f,gr(0,1,3,4),15,17,20),
+        st("Giftlabor","Giftresistente Bosse mit direktem Schaden stoppen.",2,700,true,.85f,gr(0,1,2,3),14,17,20,3),
+        st("Zeitbruch","Zeitresistente Aliens: baue nicht nur Verlangsamung.",3,650,false,.8f,gr(0,1,2,3),15,18,20),
+        st("Regeneration","Regenerierende Gegner mit konzentriertem Schaden besiegen.",1,700,false,.8f,gr(0,2,4,5),15,18,21),
+        st("Schildwall","Schilde und Phantom-Gegner: mehrere Schadensquellen einsetzen.",0,700,false,.8f,gr(0,1,2,3),16,18,21),
+        st("Berserkerjagd","Heiler und Berserker brauchen frühzeitigen Schaden.",3,700,false,.75f,gr(0,1,2,3),16,19,22),
+        st("Goldener Titan","Kombinierte Eigenschaften und eine letzte Bosswelle.",1,750,true,.75f,gr(0,1,4,5),16,19,22,3)
+    };
+    static Stage get(int world,int level) { return STAGES[(world-1)*10+level-1]; }
+    static int unlockedAfter(int type) { return UNLOCK_AFTER[type]; }
+    // A fourth route, with two broad parallel corridors and the same right-hand station.
+    static final float[][] SWITCHBACK={{0,76},{510,76},{510,170},{95,170},{95,280},{480,280},{480,200},{550,200}};
+    // Each group contains three non-overlapping pads, 48 units apart on neighboring links.
+    // Amp tier 1 has radius 54; a middle support pad can therefore reach both neighbors.
+    private static final float[][][][] GROUPS={
+        {{{110,122},{158,122},{206,122}},{{430,122},{478,122},{526,122}},
+         {{110,252},{158,252},{206,252}},{{532,166},{532,214},{532,262}}},
+        {{{110,111},{158,111},{206,111}},{{360,111},{408,111},{456,111}},
+         {{200,289},{248,289},{296,289}},{{390,289},{438,289},{486,289}},
+         {{545,158},{545,206},{545,254}},{{98,185},{98,233},{98,281}}},
+        {{{60,122},{108,122},{108,170}},{{230,155},{278,155},{326,155}},
+         {{230,229},{278,229},{326,229}},{{430,155},{430,203},{430,251}}},
+        {{{140,123},{188,123},{236,123}},{{330,123},{378,123},{426,123}},
+         {{170,224},{218,224},{266,224}},{{330,224},{378,224},{426,224}}}
+    };
+    static float[][] pads(Stage stage) {
+        float[][] result=new float[stage.groups.length*3][2];
+        int i=0;
+        for(int group:stage.groups) for(float[] pad:GROUPS[stage.layout][group]) result[i++]=pad.clone();
+        return result;
+    }
+}
