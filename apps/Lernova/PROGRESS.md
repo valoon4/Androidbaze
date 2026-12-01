@@ -22,3 +22,5 @@ PR #89 gemergt. Kotlin/JVM Fortschrittsprüfung 10/11 vor, 11/11 nach Rundungsfi
 PR #90 gemergt. Dedizierter Lernova-Workflow eingerichtet; Build-Ergebnis und Artefakte noch nicht verifiziert. Instrumentierung, Wrapper und Sicherheitsprüfung bleiben offen.
 
 M2.2: dritter CI-Lauf 46713974735 erfolgreich; APK und Reports verfügbar. Instrumentierung, Geräteinstallation, Wrapper, Schema-Versionierung und Sicherheitsprüfung offen. PR #91 noch nicht gemergt.
+
+M2.2 Qualitätsrunde: 10/10 JUnit-Tests aus Report bestätigt, 0 Lint-Fehler/11 Warnungen. Schema-Baseline, Backup-Regeln, gepinnte Actions, Wrapper-Erzeugung, Instrumentierung und OSV-Audit ergänzt. Neuer CI-Lauf noch nicht validiert; Wrapper-Dateien noch nicht eingecheckt.

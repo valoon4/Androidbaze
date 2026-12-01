@@ -24,3 +24,5 @@ PR #89 gemergt; Rundungsfehler korrigiert, 11 lokale Kotlin-Prüfungen bestanden
 PR #90 nach Freigabe gemergt. Ausschließlich neuer Lernova-Workflow und Lernova-Dokumentation geändert.
 
 M2.2: dritter CI-Build erfolgreich, APK-Artefakt 15523128846; Ergebnisse dokumentiert.
+
+M2.2: abschließende Qualitätsrunde vorbereitet, Report ausgewertet, Schema-Baseline und Backup-Regeln ergänzt.
