@@ -96,6 +96,23 @@ User tested 0.0.14 and reported the new art felt worse and much too small, with 
 
 Confirmed: the next tower is a flamethrower that ignites aliens, causing damage over the following few seconds. Not implemented yet. Range, price, damage per tick, duration, attack pattern, stacking/refresh behavior, upgrade tiers and unlock level remain undecided. Current gun and slow tower targeting radii are 95/110/125 logical units (tiers 1–3); electric tower is map-wide. A visible range indicator remains an optional UI task.
 
+## Tower range language and tower roadmap (user decisions, 01.12.2026)
+
+Range is discussed in human-readable percentages of half the logical board height: the board is 640 × 360; 100% radius = 180 logical units (diameter 360), 25% = 45 units. Conversion: radius units = percentage × 1.8; percentage = units / 180 × 100. This is a reference scale, not a guarantee of reaching all points of the rectangular map; the existing electric tower remains truly global and is not capped at 100%. Existing gun and slow radii remain exactly 95/110/125 units = approximately 52.8%/61.1%/69.4% (tiers 1–3). Display rounding must not alter existing combat balance.
+
+Confirmed tower concepts (three already implemented, six planned):
+- Gun: existing direct projectile damage.
+- Slow: existing projectile-based temporary slowing.
+- Electric: existing global chain damage.
+- Flamethrower: next tower; aliens burn for a few seconds and take damage over time.
+- Rocket launcher: cannot hit close targets, reaches far targets; minimum range/dead zone required, maximum outer radius at tier 3 = 100% (180 units). Lower-tier radii and minimum ranges not decided.
+- Ice tower: like the flamethrower, with damage over time plus slowing.
+- Poison tower: like gun, but weaker initial hit; a hit permanently poisons that alien (ongoing poison for its remaining lifetime, not a fixed-duration burn).
+- Time tower: creates a radius bubble around itself in which aliens move slower.
+- Amplifier tower: radius-based reinforcement of nearby towers.
+
+The six planned towers are concepts only, not implemented. Except the confirmed rocket tier-3 outer radius, numerical radii, damage, tick rates, prices, upgrade curves, status stacking, boost target/stat, and unlock levels remain open. No automatic changes to current tower stats or progression. Next build also has the requested screen distortion fix pending.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
