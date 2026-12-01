@@ -7,3 +7,6 @@ M2.2 bleibt offen bis Android-Build, Gradle-Unit-Tests, Lint, Schemaexport, Mani
 
 ## CI erster Lauf
 Run 46709012847: JDK und Gradle erfolgreich eingerichtet; SDK-Schritt fehlgeschlagen (sdkmanager: command not found, Exit 127). Build und Tests übersprungen, keine APK. Explizites Android-SDK-Setup ergänzt; Wiederholung erforderlich. Warnungen zu veralteten Actions/Node-Versionen noch zu prüfen.
+
+## CI zweiter Lauf
+Run 46709239908: SDK-CLI vorhanden, Setup-Action scheitert an ihrem Standardpaket `tools` (nicht mehr verfügbar). Action-Metadaten v3 geprüft: packages ist überschreibbar. Explizit platform-tools, platforms;android-35 und build-tools;35.0.0 gesetzt. Keine Kompilierung oder Tests in diesem Lauf; erneuter Lauf erforderlich.
