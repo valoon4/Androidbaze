@@ -11,3 +11,6 @@ Drei SVG-Iconvarianten, Brand-Board, Vordergrund-/Monochrom-Studien, zwei Splash
 
 ## M1.2
 PR #87 gemergt, Balanced Bloom A bestätigt. UI-Tokens, Komponenten, Flows, Zustände, Abnahmeplan, statische Kontrastprüfung und lokaler HTML-Konzeptprototyp erstellt. M1.2 zur Freigabe; keine Android-Implementierung oder Gerätetests.
+
+## M2 – erster Implementierungsschritt
+PR #88 gemergt nach Freigabe. Eigenständiges Gradle-Projekt, Room-Schema/DAO, Compose-Startscreen, Fortschrittsfunktion und Testquellen hinzugefügt. Build-Gate offen; keine APK und keine ausgeführten Tests.

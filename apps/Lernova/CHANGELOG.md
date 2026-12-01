@@ -13,3 +13,6 @@ PR #86 gemergt nach Nutzerfreigabe. Visuelles Markenpaket als SVG-Entwürfe erg�
 
 ## M1.2 – 2026-12-01
 PR #87 gemergt nach Freigabe, Icon A bestätigt. UX-Spezifikation, Design-Tokens, statische Kontrastprüfung und HTML-Konzeptprototyp ergänzt. Keine Android-Implementierung.
+
+## M2 – 2026-12-01
+PR #88 gemergt. Eigenständiges Android-Fundament und Testquellen ergänzt. Kein Build ausgeführt, keine APK. Keine Änderungen außerhalb Lernova.
