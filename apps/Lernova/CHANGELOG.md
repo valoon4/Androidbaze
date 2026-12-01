@@ -7,3 +7,6 @@
 - Namens-/Icon-Exploration: Lernova und LumaLearn, Blüte und Karten; Balanced Bloom und Lernova bestätigt.
 - Schriftliche Markenrichtung festgehalten; Produktionsassets noch offen.
 - Eigenen Dokumentationsbereich unter apps/Lernova/ angelegt; keine bestehende App verändert. Keine Implementierung oder Tests.
+
+## M1.1 – 2026-12-01
+PR #86 gemergt nach Nutzerfreigabe. Visuelles Markenpaket als SVG-Entwürfe ergänzt; keine fremden Apps verändert.
