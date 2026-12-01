@@ -171,3 +171,10 @@ Die erste Crayon-Version verwendet zur Laufzeit erzeugte, transparente Bitmap-Sp
 ## Nächster Schritt
 
 Nutzerentscheidung: Stil C (Kinderzeichnung/Crayon); erster breiter Art-Pass statt Einzelfreigaben. Procedural bitmap sprites and paper UI integrated in 0.0.13; test APK on device before marking anything Getestet. Audio, optional effects and unspecified shop items remain open.
+
+## Kryokapsel-Redesign – Nutzerfreigabe 01.12.2026
+
+- AS-004: Variante 3 (unten links, eisblaue Kapsel mit seitlichen Kühlleitungen) als Standard für neun Menschen freigegeben.
+- AS-119: Variante 4 (unten rechts, rosa Herz-Kapsel) als besonderer zehnter Mensch freigegeben. Diese Kapsel bleibt bis zum letzten Kapselverlust bestehen. Keine zusätzlichen HP oder Fähigkeiten beschlossen.
+- Beide neuen Grafiken sind freigegebene Konzepte, noch nicht als einzelne Sprites exportiert oder integriert. Die bisherige prozedurale Kapsel bleibt bis dahin im Build.
+- Nächstes Design: AS-005 Kryostation als leerer Rahmen für separat gerenderte Kapseln; vier Konzepte zur Auswahl.
