@@ -178,3 +178,7 @@ Nutzerentscheidung: Stil C (Kinderzeichnung/Crayon); erster breiter Art-Pass sta
 - AS-119: Variante 4 (unten rechts, rosa Herz-Kapsel) als besonderer zehnter Mensch freigegeben. Diese Kapsel bleibt bis zum letzten Kapselverlust bestehen. Keine zusätzlichen HP oder Fähigkeiten beschlossen.
 - Beide neuen Grafiken sind freigegebene Konzepte, noch nicht als einzelne Sprites exportiert oder integriert. Die bisherige prozedurale Kapsel bleibt bis dahin im Build.
 - Nächstes Design: AS-005 Kryostation als leerer Rahmen für separat gerenderte Kapseln; vier Konzepte zur Auswahl.
+
+## Kryostation und nächster Asset-Pass
+
+AS-005: Vier Crayon-Stationsrahmen entworfen; Nutzer akzeptiert die Richtung, ohne eine konkrete Variante zu wählen. Finale Auswahl/Integration noch offen. Nächster Entwurf: Kugelturm AS-006–008, drei zusammengehörige Upgrade-Stufen mit identischem Sockel und gleicher Grundfläche. Keine Gameplayänderungen.
