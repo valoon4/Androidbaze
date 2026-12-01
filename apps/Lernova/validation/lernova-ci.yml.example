@@ -1,0 +1,39 @@
+# Inactive template. Requires explicit permission to add a dedicated workflow under repository .github/workflows/.
+name: Lernova Android validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/Lernova/**'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/Lernova
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: lernova-debug
+          path: apps/Lernova/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lernova-validation-reports
+          path: |
+            apps/Lernova/app/build/reports/
+            apps/Lernova/app/schemas/

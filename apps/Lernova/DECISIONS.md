@@ -19,3 +19,5 @@ D012 (Vorschlag): Icon A Balanced als skalierbare flache Vektorfassung; Deep Ink
 D012: Icon A durch Nutzer bestätigt; Farbrollen bleiben Vorschläge. D013 (Vorschlag): Navigation/UX und Tokens nach design/m1.2; Fortschritts- und Filterregeln, Import zunächst Ersetzen statt Zusammenführen.
 
 D013: M1.2 durch PR-Freigabe bestätigt. D014 (technischer Vorschlag): separates Gradle-Projekt, JDK 17, minSdk 26, SDK 35, Paket com.lernova.app; gepinnte Versionen siehe TECHNICAL_SETUP.md. Buildprüfung offen.
+
+D015 (Arbeitsentscheidung): halbe Prozentwerte kaufmännisch aufrunden (12,5 → 13), bei offenen Schritten weiterhin max. 99%. D016 (offen): dedizierte Lernova-CI-Datei außerhalb des App-Ordners nur nach ausdrücklicher Genehmigung.

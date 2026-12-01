@@ -14,3 +14,6 @@ PR #87 gemergt, Balanced Bloom A bestätigt. UI-Tokens, Komponenten, Flows, Zust
 
 ## M2 – erster Implementierungsschritt
 PR #88 gemergt nach Freigabe. Eigenständiges Gradle-Projekt, Room-Schema/DAO, Compose-Startscreen, Fortschrittsfunktion und Testquellen hinzugefügt. Build-Gate offen; keine APK und keine ausgeführten Tests.
+
+## M2.2 – Teilvalidierung
+PR #89 gemergt. Kotlin/JVM Fortschrittsprüfung 10/11 vor, 11/11 nach Rundungsfix. Android-Build und Tests blockiert; keine APK. Siehe validation/RESULTS.md.
