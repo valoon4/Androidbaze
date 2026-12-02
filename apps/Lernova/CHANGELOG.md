@@ -50,3 +50,5 @@ M4 erfolgreich abgenommen und gemergt. M5: Vorlagen-CRUD, Mehrfachanwendung, Kap
 M5: persönliche Standardvorlage, Schnellzugriff, persistente Auswahl und Grenzen für große Stapel ergänzt.
 
 M5 vollständig CI-validiert: 29 automatisierte Tests bestanden, OSV ohne Funde, Standardvorlagen-Test erfolgreich. Keine blockierenden Buildfehler; Praxistest offen.
+
+M5 abgenommen und gemergt. M6: Dashboard, Spectrum Ring, Modul-/Kapitelprogress, zentrale Navigation und Tests hinzugefügt.

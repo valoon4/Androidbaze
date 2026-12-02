@@ -36,3 +36,5 @@ M3 abgeschlossen: erfolgreicher Nutzer-Praxistest und CI, PR #92 gemergt. M4 beg
 M4 abgeschlossen (Nutzerabnahme und Merge #93). M5 erste Implementierung: Vorlagen/Mehrfachanwendung/Stapel. Standardvorlage und Schnellzugriff noch offen; M6 unverändert.
 
 M5: Standardvorlage und Schnellzugriff in Kapiteln sowie bei Stapelerstellung ergänzt. Abnahme nach neuem CI und Gerätetest.
+
+M5 abgeschlossen nach Nutzerabnahme und Merge #94. M6 Implementierung: Übersicht, Spectrum Ring, gewichteter Fortschritt, Archiv-Ausschluss, unplanbare/ungeplante Kapitel, Modul-/Kapitelanzeigen, Navigation Übersicht/Module/Vorlagen. M7 weiterhin individuelle Designeinstellung und UX.

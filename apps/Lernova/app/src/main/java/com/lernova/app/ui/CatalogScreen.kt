@@ -28,21 +28,20 @@ private val accents = listOf(0xFF8873DC,0xFF299F90,0xFFD28C41,0xFFC96C97,0xFF538
 private val colorNames = listOf("Lavendel","Mint","Apricot","Rosé","Himmelblau","Koralle","Salbei","Ozean","Flieder","Honig","Indigo","Schiefer")
 private val iconNames = listOf("Buch","Gehirn","Diagramm","Blatt","Wissenschaft","Sprache","Stern")
 private val symbols = listOf("▤","◉","▥","❧","⚗","Aa","★")
-private fun accent(key: String) = Color(accents[CatalogRules.colors.indexOf(key).coerceAtLeast(0)])
-private fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerceAtLeast(0)]
+internal fun accent(key: String) = Color(accents[CatalogRules.colors.indexOf(key).coerceAtLeast(0)])
+internal fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerceAtLeast(0)]
 
 @Composable
-fun CatalogScreen(catalog: ModuleCatalog) {
+fun CatalogScreen(catalog: ModuleCatalog, initialModuleId: String? = null, onExit: () -> Unit = {}) {
     val modules by catalog.modules.collectAsStateWithLifecycle(initialValue = null)
     val chapters by catalog.chapters.collectAsStateWithLifecycle(initialValue = null)
-    var showTemplates by rememberSaveable { mutableStateOf(false) }
     val defaultId by catalog.defaultTemplateId.collectAsStateWithLifecycle()
     val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
     val templateSteps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
     val standard = templates.orEmpty().firstOrNull { t -> t.id == defaultId && templateSteps.orEmpty().any { it.templateId == t.id } }
     var batch by rememberSaveable { mutableStateOf("") }
     var selectedChapter by rememberSaveable { mutableStateOf<String?>(null) }
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf(initialModuleId) }
     var archived by rememberSaveable { mutableStateOf(false) }
     var editor by rememberSaveable { mutableStateOf("") }
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -55,6 +54,10 @@ fun CatalogScreen(catalog: ModuleCatalog) {
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val current = modules?.firstOrNull { it.id == selected }
+    val snapshot by catalog.dashboardSnapshots.collectAsStateWithLifecycle(initialValue = null)
+    val metrics = remember(snapshot) { snapshot?.let { dashboardFromSnapshots(it, true) } }
+    val moduleMetrics = metrics?.modules?.associateBy { it.module.id }.orEmpty()
+    val chapterMetrics = metrics?.modules?.flatMap { it.chapters }?.associateBy { it.chapter.id }.orEmpty()
     fun runAction(action: suspend () -> Unit, done: () -> Unit = {}) {
         if (busy) return
         busy = true
@@ -72,16 +75,12 @@ fun CatalogScreen(catalog: ModuleCatalog) {
     fun editChapter(c: ChapterEntity?) {
         editId = c?.id; draft = c?.title ?: ""; editor = "chapter"; error = null
     }
-    fun back() { if (selectedChapter != null) selectedChapter = null else if (selected != null) selected = null else archived = false }
-    BackHandler(enabled = selected != null || archived) { if (!busy) back() }
+    fun back() { if (selectedChapter != null) selectedChapter = null else if (selected != null) selected = null else if (archived) archived = false else onExit() }
+    BackHandler(enabled = true) { if (!busy) back() }
     LaunchedEffect(modules, selected) { if (modules != null && selected != null && current == null) { selectedChapter = null; selected = null } }
     val chapter = chapters?.firstOrNull { it.id == selectedChapter && it.moduleId == selected }
     LaunchedEffect(chapters, selectedChapter, selected) {
         if (chapters != null && selectedChapter != null && chapter == null) selectedChapter = null
-    }
-    if (showTemplates) {
-        TemplatesScreen(catalog, onBack = { showTemplates = false })
-        return
     }
     if (chapter != null && current != null) {
         key(chapter.id) {
@@ -104,6 +103,7 @@ fun CatalogScreen(catalog: ModuleCatalog) {
                 Text("${list.size} Kapitel", modifier = Modifier.weight(1f))
                 TextButton(onClick = { editModule(m) }, enabled = !busy) { Text("Bearbeiten") }
             }
+            moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
             if (m.archived) {
                 Text("Archiviertes Modul · Kapitel sind schreibgeschützt.")
                 Button(onClick = { runAction({ catalog.archive(m.id, false) }, { selected = null; archived = false }) }, enabled = !busy) { Text("Wiederherstellen") }
@@ -123,7 +123,7 @@ fun CatalogScreen(catalog: ModuleCatalog) {
                             Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selectedChapter = c.id }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(c.title, style = MaterialTheme.typography.titleMedium)
-                                    Text("Lernschritte ansehen", style = MaterialTheme.typography.bodySmall)
+                                    chapterMetrics[c.id]?.let { ChapterProgressSummary(it.progress, accent(m.colorKey)) } ?: Text("Lernschritte ansehen", style = MaterialTheme.typography.bodySmall)
                                 }
                                 Text("›")
                             }
@@ -141,7 +141,6 @@ fun CatalogScreen(catalog: ModuleCatalog) {
             val list = modules.orEmpty().filter { it.archived == archived }
             if (!archived) {
                 Button(onClick = { editModule(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Neues Modul") }
-                TextButton(onClick = { showTemplates = true }, enabled = !busy) { Text("Vorlagen") }
                 TextButton(onClick = { archived = true }, enabled = !busy) { Text("Archiv (${modules.orEmpty().count { it.archived }})") }
             }
             if (list.isEmpty()) Text(if (archived) "Keine archivierten Module." else "Noch keine Module. Lege dein erstes Lernmodul an.")
@@ -154,6 +153,7 @@ fun CatalogScreen(catalog: ModuleCatalog) {
                                 Column(Modifier.weight(1f)) {
                                     Text(m.name, style = MaterialTheme.typography.titleMedium)
                                     Text("${chapters.orEmpty().count { it.moduleId == m.id }} Kapitel", style = MaterialTheme.typography.bodyMedium)
+                                    moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
                                 }
                                 Text("›")
                             }
