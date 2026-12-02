@@ -1,5 +1,7 @@
 package com.lernova.app.ui
 
+import com.lernova.app.ui.design.*
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,12 +28,12 @@ import com.lernova.app.domain.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private val accents = listOf(0xFF8873DC,0xFF299F90,0xFFD28C41,0xFFC96C97,0xFF5389CF,0xFFD97569,0xFF73965D,0xFF398CA9,0xFFA16AB8,0xFFB99A38,0xFF626FB7,0xFF718096)
+
 private val colorNames = listOf("Lavendel","Mint","Apricot","Rosé","Himmelblau","Koralle","Salbei","Ozean","Flieder","Honig","Indigo","Schiefer")
 private val iconNames = listOf("Buch","Gehirn","Diagramm","Blatt","Wissenschaft","Sprache","Stern")
-private val symbols = listOf("▤","◉","▥","❧","⚗","Aa","★")
-internal fun accent(key: String) = Color(accents[CatalogRules.colors.indexOf(key).coerceAtLeast(0)])
-internal fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerceAtLeast(0)]
+
+@Composable
+internal fun accent(key: String) = moduleProgressColor(key)
 
 @Composable
 fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRoute(), onRouteChanged: (CatalogRoute) -> Unit = {}, onExit: () -> Unit = {}) {
@@ -113,13 +115,13 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Archivstatus geändert",modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
                 TextButton(enabled=!busy,onClick={runAction({catalog.archive(id,previous)})}) { Text("Rückgängig") }
-                TextButton(enabled=!busy,onClick={undoArchive=null},modifier=Modifier.semantics { contentDescription = "Rückgängig-Hinweis schließen" }) { Text("×") }
+                TextButton(enabled=!busy,onClick={undoArchive=null},modifier=Modifier.semantics { contentDescription = "Rückgängig-Hinweis schließen" }) { BloomIcon("close") }
             }
         }
         }) {
         item(key = "catalog-heading") { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Spacer(Modifier.height(8.dp))
-        if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { Text("‹ Zurück") }
+        if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { BloomIcon("back"); Spacer(Modifier.width(6.dp)); Text("Zurück") }
         Text(current?.name ?: if (archived) "Archiv" else "Meine Module", style = MaterialTheme.typography.headlineMedium)
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         } }
@@ -161,7 +163,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                                     Text(c.title, style = MaterialTheme.typography.titleMedium)
                                     chapterMetrics[c.id]?.let { ChapterProgressSummary(it.progress, accent(m.colorKey)) } ?: Text("Lernschritte ansehen", style = MaterialTheme.typography.bodySmall)
                                 }
-                                Text("›")
+                                BloomIcon("forward")
                             }
                             if (!m.archived) Row {
                                 TextButton(onClick = { editChapter(c) }, enabled = !busy) { Text("Bearbeiten") }
@@ -196,7 +198,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                                     Text("${chapters.orEmpty().count { it.moduleId == m.id }} Kapitel", style = MaterialTheme.typography.bodyMedium)
                                     moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
                                 }
-                                Text("›")
+                                BloomIcon("forward")
                             }
                             Row {
                                 OrderButton("↑", "Modul nach oben", !busy && !filtered && index > 0) { runAction({ catalog.moveModule(m.id, -1) }) }
@@ -255,19 +257,17 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
 
 @Composable
 private fun AccentMark(module: ModuleEntity) {
-    Box(Modifier.size(48.dp).background(accent(module.colorKey).copy(alpha = 0.18f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-        Text(symbol(module.iconKey), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
-    }
+    ModuleIconTile(module.iconKey, module.colorKey)
 }
 @Composable
 private fun OrderButton(text: String, description: String, enabled: Boolean, action: () -> Unit) {
-    TextButton(onClick = action, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) { Text(text) }
+    TextButton(onClick = action, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) { BloomIcon(if (text == "↑") "up" else "down") }
 }
 @Composable
 internal fun MoreMenu(enabled: Boolean, actions: List<Pair<String, () -> Unit>>, label: String = "Mehr") {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, enabled = enabled && actions.isNotEmpty()) { Text(label) }
+        TextButton(onClick = { open = true }, enabled = enabled && actions.isNotEmpty()) { if (label == "Mehr") BloomIcon("more"); Text(label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { (label, action) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() }) }
         }
@@ -279,7 +279,7 @@ private fun Choice(label: String, keys: List<String>, names: List<String>, value
     Box {
         OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("$label: ${names[keys.indexOf(value).coerceAtLeast(0)]}") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            keys.forEachIndexed { i, key -> DropdownMenuItem(text = { Text(names[i]) }, onClick = { change(key); open = false }) }
+            keys.forEachIndexed { i, key -> DropdownMenuItem(text = { Text(names[i]) }, leadingIcon = { if (label == "Symbol") BloomIcon(key) else Box(Modifier.size(24.dp).background(Color(BloomTokens.module(key).ink(LocalBloomDark.current)), RoundedCornerShape(6.dp))) }, trailingIcon = { if (key == value) BloomIcon("check", description = "Ausgewählt") }, onClick = { change(key); open = false }) }
         }
     }
 }
