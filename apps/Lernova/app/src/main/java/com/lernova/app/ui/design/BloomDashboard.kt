@@ -204,7 +204,8 @@ internal fun BloomDashboardSearch(query: String, onQuery: (String) -> Unit, filt
     val filterControl: @Composable (Modifier) -> Unit = { modifier ->
         Box(modifier) {
             OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .testTag("dashboard-filter"), shape = MaterialTheme.shapes.small) {
+                .testTag("dashboard-filter"), shape = MaterialTheme.shapes.small,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
                 BloomIcon("filter"); Spacer(Modifier.width(6.dp)); Text("Filter")
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

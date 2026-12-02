@@ -65,6 +65,8 @@ class BloomDashboardUiTest {
             val list = compose.onNodeWithTag("dashboard-list")
             list.performScrollToNode(hasTestTag("dashboard-search"))
             compose.onNodeWithTag("dashboard-search").performTextInput("Gedächtnis")
+            list.performScrollToNode(hasText("1 von 3 Modulen"))
+            compose.onNodeWithText("1 von 3 Modulen").assertIsDisplayed()
             list.performScrollToNode(hasTestTag("dashboard-module-test-a"))
             compose.onNodeWithTag("dashboard-module-test-a").assertIsDisplayed().performClick()
             compose.runOnIdle { assertEquals("test-a", opened) }

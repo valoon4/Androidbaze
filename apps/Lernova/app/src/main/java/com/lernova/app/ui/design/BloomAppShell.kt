@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lernova.app.R
@@ -78,7 +79,8 @@ internal fun BloomBottomBar(selectedTab: String, onSelect: (String) -> Unit) {
                             BloomIcon(tab.icon, tint = tint)
                         }
                         Text(tab.label, textAlign = TextAlign.Center,
-                            style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             color = if (selected) colors.primary else colors.onSurfaceVariant)
                     }
                 }
