@@ -70,3 +70,5 @@ M7.3 und M7.3.1 gemeinsam CI-validiert: 54 automatisierte Tests bestanden, OSV o
 M7.3/M7.3.1 abgenommen und gemergt. M7.4: lokale Entwurfssicherung, Wiederaufnahme, scrollbare Editoren, Accessibility-Semantik und responsiver Spectrum Ring.
 
 M7.4 erster Build CI-validiert: 58 automatisierte Tests bestanden, OSV ohne Funde; praktische UI- und Neustart-Abnahme offen.
+
+M7.4 abgenommen und gemergt. M8: versionierte lokale Sicherung, Export/Import, Validierung, Wiederherstellung mit Vorschau und Tests.

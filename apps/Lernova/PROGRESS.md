@@ -68,3 +68,5 @@ M7.3 + M7.3.1: CI 46898838072 erfolgreich, 46 Unit-/8 Instrumentierungstests bes
 M7.3/M7.3.1: Nutzer meldet erfolgreiche gemeinsame Praxistests und genehmigt #98; CI 46900365290 vollständig erfolgreich, OSV 226/0, Merge 0105fd89ae4d2ac0e3b2d5e40b0e7ae3165c4d32. M7.4 erste Implementierung: persistente Texteingabeentwürfe, Baseline-Prüfung, scrollbare Editoren, Radio-/Löschsemantik und responsiver Ring. CI/physische Abnahme offen.
 
 M7.4: CI 46910813225 erfolgreich, 49 Unit-/9 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/17 Warnungen. APK extrahiert, vier ZIP-Prüfsummen verifiziert. Praxisabnahme (insbesondere Prozessneustart, Editor, Tastatur, Konflikte) offen; PR #99 offen, Dokumentationscommit erneut zu validieren.
+
+M7.4: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #99. CI 46912697587 für 3d879d00edd44e695443b4c320f2a0fe271030d0 vollständig erfolgreich, OSV 226/0; bereits gemergt als c62ce6155e85ef83db615ae15ba3345eeac4a7f8. M8 erste Implementierung: versionierter JSON-Export/Import, Validierung, Vorschau, bestätigter transaktionaler Ersatz, lokale Einstellungen. CI und Praxisabnahme offen.
