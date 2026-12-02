@@ -36,3 +36,19 @@ dependencies {
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
+// GHSA-xxph-c9ww-hj94 / CVE-2026-102554: Room's processor pulls an
+// affected Guava JRE version. Use the already resolved buildscript version
+// in KSP processor classpaths only; never add Guava to the app runtime.
+configurations.configureEach {
+    val processorClasspath = name.startsWith("_agp_internal_") && name.endsWith("_kspClasspath") ||
+        name.startsWith("ksp") && name.endsWith("KotlinProcessorClasspath")
+    if (processorClasspath) {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "com.google.guava" && requested.name == "guava") {
+                useVersion("33.8.0-jre")
+                because("Fix GHSA-xxph-c9ww-hj94 in KSP compiler dependencies")
+            }
+        }
+    }
+}

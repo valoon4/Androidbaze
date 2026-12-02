@@ -50,3 +50,15 @@ M7.3.1 verbindlich (Nutzerwunsch): Scroll- und Platzoptimierung vor M7.4. Gemein
 M7.3/M7.3.1 abgeschlossen. M7.4: lokale Texteingabeentwürfe in Modul-/Kapitel-/Schritt-/Vorlageneditor und Kapitelstapel, Wiederöffnung beim erneuten Aufruf des Editors, Verwerfen/Speichern, Baseline-Schutz, Tastatur-/Barrierefreiheitsverbesserungen, UX-Praxistest. Vollständige Dialog-/Auswahl-/Scrollwiederherstellung nicht Teil dieser ersten Implementierung. M8 Backup-Umfang für Entwürfe gesondert entscheiden.
 
 M7 abgeschlossen nach Nutzerabnahme. M8: lokaler Export/Import über Android-Dokumentauswahl, JSON v1, vollständige Datenhierarchie, Fortschritt, Archiv, Vorlagen und Erscheinungsbild/Standardvorlage, Vorabprüfung, Vorschau und ausdrückliche Ersatzbestätigung. Keine automatische Zusammenführung. M9 abschließende Sicherheit und QA.
+
+
+## M9 – Verbindliche Abschluss-Roadmap (Nutzerfreigabe 02.12.2026)
+M9 beginnt nach bestätigtem M8-Merge. Vorbereitung auf separatem Zweig erlaubt keine Freigabe oder Veröffentlichung.
+- M9.1 Statische Sicherheitsanalyse: MobSF-APK-Bericht, Quellcode/Manifest/Dateiverarbeitung, vollständige Abhängigkeiten und SBOM, Native-Code, Datenschutz, Befundtriage. Abnahme: reproduzierbarer Scan und nachvollziehbare Behandlung aller relevanten Befunde.
+- M9.2 Dynamische Sicherheitsanalyse: isolierte Android-Umgebung, Netzwerk-, Dateizugriffs- und Laufzeitprüfung, Datenunterbrechungen.
+- M9.3 Performance und Stabilität: Start, RAM, große Lernpläne/Importe, Scrollen, Langzeitstabilität, physisches leistungsschwächeres Gerät.
+- M9.4 UX/Design: Typografie, Symbole, Animationen, Kontrast, große Schrift, TalkBack, Tastatur und Navigation.
+- M9.5 Release-Härtung: dauerhafte Signatur, nicht-debuggable Release, Installations-/Updateprüfung, Play-Protect-Warnungen untersuchen, Schlüssel nie im Repository.
+- M9.6 Finale Release-Abnahme: Regression, Datenschutzinformationen, Lizenzen und Namensprüfung, Version 1.0.0 erst nach ausdrücklicher Freigabe.
+Release-Gates: keine unbehandelten hohen/kritischen Befunde; keine unerklärten Netzwerkaktivitäten oder unnötigen Berechtigungen; zuverlässige Wiederherstellung ohne reproduzierbaren Datenverlust; Performance und barrierearme Bedienung praktisch bestätigt; dauerhafte Release-Signatur und erfolgreiches Installations-/Updateverfahren; finaler Regressionstest. Kein Release allein aufgrund von OSV.
+M9.1 Vorprüfung: validation/M9.1-SECURITY.md. MobSF und vollständige statische Prüfung offen.
