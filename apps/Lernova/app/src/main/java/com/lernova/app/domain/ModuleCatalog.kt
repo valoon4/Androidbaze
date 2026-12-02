@@ -200,9 +200,10 @@ class ModuleCatalog(private val db: LernovaDatabase, private val preference: Def
         val defaultId = defaultTemplateId.value?.takeIf { id -> templates.any { it.id == id } && templateSteps.any { it.templateId == id } }
         BackupData(dao.backupModules(),dao.backupChapters(),dao.backupSteps(),templates,templateSteps,appearance,defaultId)
     }
-    suspend fun replaceFromBackup(data: BackupData) {
+    suspend fun replaceFromBackup(data: BackupData, expectedCurrent: BackupData? = null) {
         BackupRules.validate(data)
         db.withTransaction {
+            if (expectedCurrent != null) check(backup(expectedCurrent.appearance) == expectedCurrent) { "Daten seit der Sicherung geändert." }
             dao.clearModules()
             dao.clearTemplates()
             data.modules.forEach { dao.insertModule(it) }

@@ -47,6 +47,43 @@ object BackupRules {
     }
 }
 object BackupCodec {
+    // Android JSONObject accepts several nonstandard forms. Reject ambiguous input
+    // and excessive nesting before constructing the object tree.
+    private fun strictJson(text: String) {
+        android.util.JsonReader(java.io.StringReader(text)).use { reader ->
+            reader.isLenient = false
+            fun visit(depth: Int) {
+                require(depth <= 8) { "Sicherung zu tief verschachtelt." }
+                when (reader.peek()) {
+                    android.util.JsonToken.BEGIN_OBJECT -> {
+                        reader.beginObject()
+                        val keys = mutableSetOf<String>()
+                        while (reader.hasNext()) {
+                            require(keys.size < 32 && keys.add(reader.nextName())) { "Mehrdeutige Sicherung." }
+                            visit(depth+1)
+                        }
+                        reader.endObject()
+                    }
+                    android.util.JsonToken.BEGIN_ARRAY -> {
+                        reader.beginArray()
+                        var count = 0
+                        while (reader.hasNext()) {
+                            require(++count <= BackupRules.MAX_ROWS)
+                            visit(depth+1)
+                        }
+                        reader.endArray()
+                    }
+                    android.util.JsonToken.STRING, android.util.JsonToken.NUMBER -> reader.nextString()
+                    android.util.JsonToken.BOOLEAN -> reader.nextBoolean()
+                    android.util.JsonToken.NULL -> reader.nextNull()
+                    else -> throw IllegalArgumentException("Ungültiges JSON.")
+                }
+            }
+            visit(0)
+            require(reader.peek() == android.util.JsonToken.END_DOCUMENT)
+        }
+    }
+
     private fun obj(vararg pairs: Pair<String,Any?>) = JSONObject().apply { pairs.forEach { (k,v) -> put(k,v ?: JSONObject.NULL) } }
     private fun <T> array(list: List<T>, encode: (T)->JSONObject) = JSONArray().apply { list.forEach { put(encode(it)) } }
     private fun JSONObject.string(key: String) = get(key).let { require(it is String); it }
@@ -70,10 +107,12 @@ object BackupCodec {
     fun decode(bytes: ByteArray): BackupData {
         require(bytes.size in 1..BackupRules.MAX_BYTES)
         val text=Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
+        strictJson(text)
         val tokener=org.json.JSONTokener(text)
         val root=tokener.nextValue() as JSONObject
         require(tokener.nextClean() == 0.toChar())
         require(root.string("format")=="lernova-backup" && root.integer("version")==1) { "Unbekanntes Sicherungsformat." }
+        require(root.has("defaultTemplateId"))
         return BackupRules.validate(BackupData(
             root.rows("modules") { ModuleEntity(it.string("id"),it.string("name"),it.string("color"),it.string("icon"),it.integer("order"),it.bool("archived")) },
             root.rows("chapters") { ChapterEntity(it.string("id"),it.string("moduleId"),it.string("title"),it.integer("order")) },
