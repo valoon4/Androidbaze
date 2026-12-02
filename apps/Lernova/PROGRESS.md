@@ -60,3 +60,5 @@ M7.1: Nutzer meldet erfolgreichen Praxistest (20/20 abgehakt) und genehmigt #96;
 M7.2: CI 46875972308 erfolgreich, 42 Unit- und 7 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/15 Warnungen. APK extrahiert und Artefaktprüfsummen verifiziert. Praktische Suche/Filter/Dashboard-Abnahme offen. PR #97 offen, Dokumentationscommit erneut zu validieren.
 
 M7.2: Nutzer meldet erfolgreichen Praxistest und genehmigt #97; 23/24 Checklistenpunkte markiert, Mehrwortsuche unmarkiert (automatisierter Test vorhanden). CI 46894509111 erfolgreich, OSV 226/0, Merge 26f92565cabe8fe9de22c2c38b44796ccd08c472. M7.3 erste Implementierung: Kopien, Schritt-Undo, Archiv-Undo und Einklappen; CI offen.
+
+M7.3 CI 46897008326 erfolgreich (alle Schritte), OSV 226/0. M7.3.1 verbindlich aufgenommen und implementiert, gemeinsame Scrolllisten, kompakte Aktionen, FAB, sichtbarer Undo-Hinweis außerhalb Scrollliste. Neuer CI-Lauf ausstehend.

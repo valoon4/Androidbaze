@@ -63,22 +63,7 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
         editId = step?.id; draft = step?.title.orEmpty(); error = null; editing = true
     }
     BackHandler { if (!busy) onBack() }
-    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onBack, enabled = !busy) { Text("‹ Zurück") }
-        Text(module.name, style = MaterialTheme.typography.bodyMedium)
-        Text(chapter.title, style = MaterialTheme.typography.headlineMedium)
-        if (!writable) Text("Archiviertes Modul · Lernschritte sind schreibgeschützt.")
-        if (all != null) {
-            Text(if (steps.isEmpty()) "Noch nicht geplant" else "$completed von ${steps.size} Lernschritten erledigt", style = MaterialTheme.typography.titleMedium)
-            if (steps.isNotEmpty()) LinearProgressIndicator(progress = { completed.toFloat() / steps.size }, modifier = Modifier.fillMaxWidth().height(8.dp))
-        }
-        if (writable) Button(onClick = { edit(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Lernschritt hinzufügen") }
-        if (writable && standard != null) OutlinedButton(onClick = { quick = true; apply = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("★ Standardvorlage anwenden") }
-        Row {
-            if (writable) TextButton(onClick = { apply = true }, enabled = !busy) { Text("Vorlage anwenden") }
-            TextButton(onClick = { saveAs = true }, enabled = !busy && steps.isNotEmpty()) { Text("Als Vorlage speichern") }
-        }
+    ScrollingList(addLabel = "Lernschritt hinzufügen", onAdd = if (writable && !busy && all != null) ({ edit(null) }) else null, notice = {
         if (undo != null && writable) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(undoMessage,modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
@@ -89,13 +74,30 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
                 TextButton(onClick={undo=null},enabled=!busy) { Text("×") }
             }
         }
+    }) {
+        item(key = "step-heading") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onBack, enabled = !busy) { Text("‹ Zurück") }
+        Text(module.name, style = MaterialTheme.typography.bodyMedium)
+        Text(chapter.title, style = MaterialTheme.typography.headlineMedium)
+        if (!writable) Text("Archiviertes Modul · Lernschritte sind schreibgeschützt.")
+        if (all != null) {
+            Text(if (steps.isEmpty()) "Noch nicht geplant" else "$completed von ${steps.size} Lernschritten erledigt", style = MaterialTheme.typography.titleMedium)
+            if (steps.isNotEmpty()) LinearProgressIndicator(progress = { completed.toFloat() / steps.size }, modifier = Modifier.fillMaxWidth().height(8.dp))
+        }
+        MoreMenu(!busy, buildList {
+            if (writable) add("Vorlage anwenden" to { apply = true })
+            if (writable && standard != null) add("Standardvorlage anwenden" to { quick = true; apply = true })
+            if (steps.isNotEmpty()) add("Als Vorlage speichern" to { saveAs = true })
+        }, label = "Vorlagenaktionen")
         if (completed > 0) TextButton(onClick={ collapsed=!collapsed }) {
             Text(if (collapsed) "$completed erledigte Schritte anzeigen" else "Erledigte Schritte einklappen ($completed)")
         }
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         if (all == null) CircularProgressIndicator()
         else if (steps.isEmpty()) Text("Lege deinen ersten individuellen Lernschritt an.")
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+        if (collapsed && steps.isNotEmpty() && visible.isEmpty()) Text("Alle Lernschritte erledigt.")
+        } }
             itemsIndexed(visible, key = { _, step -> step.id }) { index, step ->
                 Card(shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -121,7 +123,6 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
                     }
                 }
             }
-        }
     }
     if (apply && writable) TemplateBatchDialog(catalog, module.id, listOf(chapter), creating = false, onClose = { apply = false; quick = false; undo = null }, initialTemplateId = if (quick) standard?.id else null)
     if (saveAs) TemplateEditorDialog(catalog, null, chapter.title, steps.map { it.title }.joinToString("\n"), onClose = { saveAs = false })

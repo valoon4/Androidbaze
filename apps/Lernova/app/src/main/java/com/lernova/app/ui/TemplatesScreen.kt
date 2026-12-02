@@ -31,15 +31,15 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     BackHandler { if (!busy) onBack() }
-    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    ScrollingList(addLabel = "Neue Vorlage", onAdd = if (!busy && templates != null && steps != null) ({ edit = "" }) else null) {
+        item(key = "templates-heading") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         TextButton(onClick = onBack, enabled = !busy) { Text("‹ Zurück") }
         Text("Vorlagen", style = MaterialTheme.typography.headlineMedium)
         Text("Lernabläufe einmal erstellen und in mehreren Kapiteln verwenden.")
-        Button(onClick = { edit = "" }, modifier = Modifier.fillMaxWidth()) { Text("+ Neue Vorlage") }
         if (templates == null || steps == null) CircularProgressIndicator()
         else if (templates.orEmpty().isEmpty()) Text("Noch keine Vorlagen.")
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        } }
             items(templates.orEmpty(), key = { it.id }) { t ->
                 val titles = steps.orEmpty().filter { it.templateId == t.id }
                 Card {
@@ -72,7 +72,6 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
                     }
                 }
             }
-        }
     }
     if (edit != null && steps != null) {
         val t = templates.orEmpty().firstOrNull { it.id == edit }

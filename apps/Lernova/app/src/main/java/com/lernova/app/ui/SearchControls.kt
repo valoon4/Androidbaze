@@ -11,17 +11,20 @@ import com.lernova.app.domain.LearningFilter
 internal fun SearchControls(query: String, onQuery: (String) -> Unit, filter: LearningFilter,
     onFilter: (LearningFilter) -> Unit, placeholder: String, enabled: Boolean = true) {
     var menu by remember { mutableStateOf(false) }
-    OutlinedTextField(query, { onQuery(it.take(200)) }, modifier = Modifier.fillMaxWidth(),
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    OutlinedTextField(query, { onQuery(it.take(200)) }, modifier = Modifier.weight(1f),
         label = { Text(placeholder) }, singleLine = true, enabled = enabled,
-        trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { onQuery("") }, enabled = enabled) { Text("Leeren") } })
+        trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { onQuery("") }, enabled = enabled) { Text("×") } })
     Box {
-        OutlinedButton(onClick = { menu = true }, enabled = enabled) { Text("Status: ${filter.label} ▾") }
+        TextButton(onClick = { menu = true }, enabled = enabled) { Text("Filter ▾") }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             LearningFilter.entries.forEach { option ->
                 DropdownMenuItem(text = { Text(option.label) }, onClick = { menu = false; onFilter(option) })
             }
         }
     }
+    }
+    if (filter != LearningFilter.ALL) Text("Status: ${filter.label}", style = MaterialTheme.typography.bodySmall)
 }
 @Composable
 internal fun NoSearchResults(onReset: () -> Unit) {
