@@ -48,3 +48,7 @@ M4: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #93; CI 46759121919 
 M5 erster CI-Lauf 46863754980 vollständig erfolgreich, OSV 226/0. Standardvorlage und Schnellzugriff implementiert, zweiter CI-Lauf ausstehend.
 
 M5: vollständiger zweiter CI-Lauf 46865040549 erfolgreich, 24 Unit-/5 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/13 Warnungen. Standardvorlagen-Persistenztest bestanden. APK bereitgestellt. UI-/Prozessneustart-Praxistest und PR #94 Freigabe offen; Dokumentationscommit erneut zu validieren.
+
+M5: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #94; letzter CI-Lauf 46867629361 erfolgreich, OSV 226/0, Merge bb99240fe9787e033d11b2d8722f18ff90a68a00. M6 begonnen: transaktionale Dashboard-Snapshots, gewichtete Fortschrittsregeln, Spectrum Ring, Modul-/Kapitelanzeigen und zentrale Navigation implementiert. CI und UX-Abnahme offen.
+
+M6 erster CI-Lauf 46869595201 erfolgreich, 29 Unit-/6 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/13 Warnungen. APK bereitgestellt. Spectrum-Ring-Darstellung und Navigation auf physischem Gerät abnehmen; PR #95 offen. Dokumentationscommit erneut zu validieren.

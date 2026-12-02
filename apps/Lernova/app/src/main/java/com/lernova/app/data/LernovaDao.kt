@@ -78,4 +78,7 @@ interface LernovaDao {
     suspend fun renameTemplate(id: String, title: String): Int
     @Query("DELETE FROM template_steps WHERE templateId = :id")
     suspend fun clearTemplateSteps(id: String)
+    @Transaction
+    @Query("SELECT * FROM modules ORDER BY archived, sortOrder, id")
+    fun observeDashboard(): Flow<List<ModuleSnapshot>>
 }

@@ -17,6 +17,7 @@ object CatalogRules {
 
 class ModuleCatalog(private val db: LernovaDatabase, private val preference: DefaultTemplatePreference? = null) {
     private val dao = db.dao()
+    val dashboardSnapshots = dao.observeDashboard()
     val modules = dao.observeAllModules()
     val chapters = dao.observeAllChapters()
     val steps = dao.observeAllSteps()

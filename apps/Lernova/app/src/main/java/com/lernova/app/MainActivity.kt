@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
             else lightColorScheme(primary = Color(0xFF5140AD), onPrimary = Color.White, background = Color(0xFFF6F7FB), surface = Color.White, onBackground = Color(0xFF25243A), onSurface = Color(0xFF25243A))
             MaterialTheme(colorScheme = colors) {
                 Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
-                    com.lernova.app.ui.CatalogScreen(catalog)
+                    com.lernova.app.ui.LernovaRoot(catalog)
                 }
             }
         }
