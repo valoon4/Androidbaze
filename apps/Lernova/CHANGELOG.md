@@ -74,3 +74,5 @@ M7.4 erster Build CI-validiert: 58 automatisierte Tests bestanden, OSV ohne Fund
 M7.4 abgenommen und gemergt. M8: versionierte lokale Sicherung, Export/Import, Validierung, Wiederherstellung mit Vorschau und Tests.
 
 M8 erster Build CI-validiert; Wiederherstellung zusätzlich gehärtet durch verifizierte Pflicht-Sicherheitskopie, Snapshot-Prüfung, strengere JSON-Validierung und Rollback-/Grenztests.
+
+M8-Härtung CI-validiert: 71 automatisierte Tests bestanden, erzwungener SQLite-Rollback bestätigt, OSV ohne Funde; praktische Wiederherstellungsabnahme offen.

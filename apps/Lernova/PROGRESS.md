@@ -72,3 +72,5 @@ M7.4: CI 46910813225 erfolgreich, 49 Unit-/9 Instrumentierungstests bestanden, O
 M7.4: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #99. CI 46912697587 für 3d879d00edd44e695443b4c320f2a0fe271030d0 vollständig erfolgreich, OSV 226/0; bereits gemergt als c62ce6155e85ef83db615ae15ba3345eeac4a7f8. M8 erste Implementierung: versionierter JSON-Export/Import, Validierung, Vorschau, bestätigter transaktionaler Ersatz, lokale Einstellungen. CI und Praxisabnahme offen.
 
 M8 erster CI-Lauf 46916840674 erfolgreich: 56 Unit-/10 Instrumentierungstests, OSV 226/0, Lint 0 Fehler/18 Warnungen, alle vier ZIP-Digests verifiziert. Strengere Restore-Sicherheitsprüfung und 5 zusätzliche Tests ergänzt. Neuer CI-Lauf und Geräteabnahme ausstehend.
+
+M8-Härtung: CI 46922594832 erfolgreich, 58 Unit-/13 Instrumentierungstests bestanden, erzwungener SQLite-Rollback und Schutz vor veraltetem Snapshot bestanden, OSV 226/0, Lint 0 Fehler/18 Warnungen. APK extrahiert, vier ZIP-Prüfsummen lokal verifiziert. Praktische SAF-/Pflicht-Sicherungs-/Restore-Abnahme offen; PR #100 offen, Dokumentationscommit erneut zu validieren.
