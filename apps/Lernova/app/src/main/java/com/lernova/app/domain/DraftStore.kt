@@ -17,6 +17,7 @@ class DraftStore(context: Context) {
         prefs.edit().putString(key,JSONObject().put("baseline",baseline).put("text",text).toString()).apply()
     }
     fun clear(key: String) { prefs.edit().remove(key).apply() }
+    fun clearAll() { prefs.edit().clear().apply() }
 }
 object DraftKeys {
     fun editor(kind: String, parent: String?, id: String?): String =

@@ -81,4 +81,18 @@ interface LernovaDao {
     @Transaction
     @Query("SELECT * FROM modules ORDER BY archived, sortOrder, id")
     fun observeDashboard(): Flow<List<ModuleSnapshot>>
+    @Query("SELECT * FROM modules ORDER BY archived, sortOrder, id")
+    suspend fun backupModules(): List<ModuleEntity>
+    @Query("SELECT * FROM chapters ORDER BY sortOrder, id")
+    suspend fun backupChapters(): List<ChapterEntity>
+    @Query("SELECT * FROM learning_steps ORDER BY sortOrder, id")
+    suspend fun backupSteps(): List<LearningStepEntity>
+    @Query("SELECT * FROM templates ORDER BY title, id")
+    suspend fun backupTemplates(): List<TemplateEntity>
+    @Query("SELECT * FROM template_steps ORDER BY sortOrder, id")
+    suspend fun backupTemplateSteps(): List<TemplateStepEntity>
+    @Query("DELETE FROM modules")
+    suspend fun clearModules()
+    @Query("DELETE FROM templates")
+    suspend fun clearTemplates()
 }

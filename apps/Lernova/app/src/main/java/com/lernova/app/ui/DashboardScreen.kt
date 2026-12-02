@@ -44,10 +44,12 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
     var archived by rememberSaveable { mutableStateOf(initial.catalog.archived) }
     val appearance by preferences.appearance.collectAsStateWithLifecycle()
     var settings by rememberSaveable { mutableStateOf(false) }
+    var backup by rememberSaveable { mutableStateOf(false) }
+    var restoredGeneration by rememberSaveable { mutableStateOf(0) }
     fun persist() { preferences.saveRoute(SavedRoute(tab,CatalogRoute(moduleId,chapterId,archived))) }
     fun selectTab(value: String) { tab = value; persist() }
     var routeGeneration by rememberSaveable { mutableStateOf(0) }
-    val holder = rememberSaveableStateHolder()
+    val holder = key(restoredGeneration) { rememberSaveableStateHolder() }
     fun openModule(id: String) {
         holder.removeState("modules-$routeGeneration")
         moduleId = id; chapterId = null; archived = false
@@ -83,8 +85,13 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
                 }
             }
             Text("Die Auswahl wird auf diesem Gerät gespeichert.",style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider()
+            TextButton(onClick={settings=false;backup=true}) {Text("Datensicherung und Wiederherstellung")}
         } },
         confirmButton = { TextButton(onClick = { settings = false }) { Text("Fertig") } })
+    if(backup) BackupDialog(catalog,preferences,onClose={backup=false},onRestored={
+        moduleId=null; chapterId=null; archived=false; routeGeneration++; restoredGeneration++; selectTab("overview"); backup=false
+    })
 }
 
 @Composable

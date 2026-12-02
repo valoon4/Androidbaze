@@ -194,4 +194,24 @@ class ModuleCatalog(private val db: LernovaDatabase, private val preference: Def
         check(dao.deleteStep(id) == 1)
         snapshot
     }
+    suspend fun backup(appearance: Appearance): BackupData = db.withTransaction {
+        val templates = dao.backupTemplates()
+        val templateSteps = dao.backupTemplateSteps()
+        val defaultId = defaultTemplateId.value?.takeIf { id -> templates.any { it.id == id } && templateSteps.any { it.templateId == id } }
+        BackupData(dao.backupModules(),dao.backupChapters(),dao.backupSteps(),templates,templateSteps,appearance,defaultId)
+    }
+    suspend fun replaceFromBackup(data: BackupData, expectedCurrent: BackupData? = null) {
+        BackupRules.validate(data)
+        db.withTransaction {
+            if (expectedCurrent != null) check(backup(expectedCurrent.appearance) == expectedCurrent) { "Daten seit der Sicherung geändert." }
+            dao.clearModules()
+            dao.clearTemplates()
+            data.modules.forEach { dao.insertModule(it) }
+            data.chapters.forEach { dao.insertChapter(it) }
+            data.steps.chunked(500).forEach { dao.insertSteps(it) }
+            data.templates.forEach { dao.insertTemplate(it) }
+            data.templateSteps.chunked(500).forEach { dao.insertTemplateSteps(it) }
+        }
+        preference?.set(data.defaultTemplateId)
+    }
 }
