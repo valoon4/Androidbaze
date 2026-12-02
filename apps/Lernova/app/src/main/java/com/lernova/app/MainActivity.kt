@@ -15,7 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val catalog = com.lernova.app.domain.ModuleCatalog((application as LernovaApplication).database)
+        val catalog = com.lernova.app.domain.ModuleCatalog((application as LernovaApplication).database, (application as LernovaApplication).defaultTemplate)
         setContent {
             val dark = isSystemInDarkTheme()
             val colors = if (dark) darkColorScheme(primary = Color(0xFFC1B5F8), onPrimary = Color(0xFF25243A), background = Color(0xFF171821), surface = Color(0xFF242530), onBackground = Color(0xFFF6F7FB), onSurface = Color(0xFFF6F7FB))

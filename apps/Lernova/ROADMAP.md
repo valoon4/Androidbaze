@@ -32,3 +32,7 @@ M2.2: vollständiges CI-Gate in Lauf 46750974541 bestanden, inklusive OSV ohne F
 M2.2 abgeschlossen nach Nutzerfreigabe PR #91 (CI erfolgreich, Bootstrap vorläufig akzeptiert). M3 begonnen: CRUD, Sortierung, Archiv, lokaler Katalog. M3-Abnahme nach CI und praktischer UX-Prüfung; M4–M9 unverändert.
 
 M3 abgeschlossen: erfolgreicher Nutzer-Praxistest und CI, PR #92 gemergt. M4 begonnen: Lernschritte/Checklisten. M7 verbindlich ergänzen: eigene persistente Erscheinungsbild-Einstellung mit System (Standard), Hell, Dunkel, unabhängig vom System bei manueller Wahl; Wechsel ohne Datenverlust. Keine Vorziehung in M4.
+
+M4 abgeschlossen (Nutzerabnahme und Merge #93). M5 erste Implementierung: Vorlagen/Mehrfachanwendung/Stapel. Standardvorlage und Schnellzugriff noch offen; M6 unverändert.
+
+M5: Standardvorlage und Schnellzugriff in Kapiteln sowie bei Stapelerstellung ergänzt. Abnahme nach neuem CI und Gerätetest.

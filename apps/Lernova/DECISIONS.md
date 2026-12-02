@@ -27,3 +27,7 @@ D016: Nutzer genehmigte ausdrücklich neue .github/workflows/lernova-debug-apk.y
 M2.2: Nutzer akzeptiert prüfsummengeschützten Bootstrap vorläufig und genehmigt Merge #91. M3 Implementierungsvorschlag: explizite Speichern-Dialoge mit zustandsstabilen Entwürfen, 120 Zeichen Namensgrenze, Pfeiltasten zur Sortierung, Archiv schreibgeschützt für Kapitel, dauerhafte Löschung nur nach Bestätigung. Diese Details sind noch nicht explizit freigegeben.
 
 Nutzer bestätigt M3-Praxistest und genehmigt #92. Nutzer beauftragt individuelle Dunkelmodus-Einstellung für M7 (System/Hell/Dunkel). M4 technische Entscheidungen: max. 500 Zeichen pro Lernschritt, bestätigtes Löschen, Sortierung über Pfeile, gesamte Checkbox-Zeile anklickbar, Kapitelstatus als erledigt/gesamt und Balken; kein globales Dashboard (M6). Diese Implementierungsdetails zur UX-Abnahme.
+
+Nutzer bestätigt M4-Praxistest und genehmigt #93. M5: explizite Vorschau, standardmäßig exakt gleiche getrimmte Titel überspringen (Groß-/Kleinschreibung bleibt relevant), alternativ bewusst beibehalten; max. 200 Zeilen pro Stapel bzw. Vorlage. Vorlagenkopien unabhängig, neue Schritte offen, leere Vorlagen Entwürfe. Umsetzung zur Abnahme.
+
+M5 Standardvorlage: genau eine optional gewählte Vorlage, lokale SharedPreferences (kein Schemawechsel), keine automatische Anwendung ohne Bestätigung. Leere/fehlende Vorlage nicht auswählbar. Löschen entfernt Auswahl. Kombinierte Schritte maximal 1000, Stapel maximal 10000 potentielle Kopien und 200 Zielkapitel zum Schutz kleiner Geräte. Backup-Einstellung in M8 berücksichtigen.

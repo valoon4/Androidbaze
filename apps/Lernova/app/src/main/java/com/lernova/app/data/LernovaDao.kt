@@ -68,4 +68,14 @@ interface LernovaDao {
     suspend fun setStepOrder(id: String, order: Int): Int
     @Query("DELETE FROM learning_steps WHERE id = :id")
     suspend fun deleteStep(id: String): Int
+    @Query("SELECT * FROM template_steps ORDER BY sortOrder, id")
+    fun observeAllTemplateSteps(): Flow<List<TemplateStepEntity>>
+    @Query("SELECT * FROM templates WHERE id = :id")
+    suspend fun findTemplate(id: String): TemplateEntity?
+    @Query("SELECT * FROM template_steps WHERE templateId = :id ORDER BY sortOrder, id")
+    suspend fun readTemplateSteps(id: String): List<TemplateStepEntity>
+    @Query("UPDATE templates SET title = :title WHERE id = :id")
+    suspend fun renameTemplate(id: String, title: String): Int
+    @Query("DELETE FROM template_steps WHERE templateId = :id")
+    suspend fun clearTemplateSteps(id: String)
 }
