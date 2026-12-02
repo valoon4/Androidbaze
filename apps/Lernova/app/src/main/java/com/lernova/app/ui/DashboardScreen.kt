@@ -86,6 +86,9 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
 fun DashboardScreen(catalog: ModuleCatalog, onOpenModule: (String) -> Unit, onModules: () -> Unit) {
     val snapshots by catalog.dashboardSnapshots.collectAsStateWithLifecycle(initialValue = null)
     val data = remember(snapshots) { snapshots?.let { dashboardFromSnapshots(it) } }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filterName by rememberSaveable { mutableStateOf(LearningFilter.ALL.name) }
+    val filter = LearningFilter.valueOf(filterName)
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 16.dp,bottom = 16.dp)) {
         item { Text("Lernova", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary) }
         item { Text("Dein Lernfortschritt", style = MaterialTheme.typography.headlineMedium) }
@@ -112,7 +115,11 @@ fun DashboardScreen(catalog: ModuleCatalog, onOpenModule: (String) -> Unit, onMo
                 Text("Noch keine aktiven Module. Plane deinen ersten Lernablauf.")
                 Button(onClick = onModules) { Text("Module verwalten") }
             }
-            items(data.modules,key = { it.module.id }) { m ->
+            val visible = data.modules.filter { SearchRules.moduleMatches(it,query,filter) }
+            item { SearchControls(query,{ query = it },filter,{ filterName = it.name },"Module und Kapitel suchen") }
+            if (data.modules.isNotEmpty() && visible.isEmpty()) item { NoSearchResults { query = ""; filterName = LearningFilter.ALL.name } }
+            if (query.isNotBlank() || filter != LearningFilter.ALL) item { Text("${visible.size} von ${data.modules.size} Modulen",style=MaterialTheme.typography.bodySmall) }
+            items(visible,key = { it.module.id }) { m ->
                 Card(onClick = { onOpenModule(m.module.id) }, shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

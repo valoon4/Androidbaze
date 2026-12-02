@@ -40,3 +40,5 @@ M5: Standardvorlage und Schnellzugriff in Kapiteln sowie bei Stapelerstellung er
 M5 abgeschlossen nach Nutzerabnahme und Merge #94. M6 Implementierung: Übersicht, Spectrum Ring, gewichteter Fortschritt, Archiv-Ausschluss, unplanbare/ungeplante Kapitel, Modul-/Kapitelanzeigen, Navigation Übersicht/Module/Vorlagen. M7 weiterhin individuelle Designeinstellung und UX.
 
 M6 abgeschlossen. M7 in kleine Abnahmerunden aufgeteilt: M7.1 Erscheinungsbild und persistente Ansicht; M7.2 Suche/Filter; M7.3 Rückgängig/Duplizieren/einklappbare Schritte; M7.4 Entwurfs-/Tastatur-/Barrierefreiheits- und visuelle Qualitätsrunde. M8 berücksichtigt lokale Einstellungen bei Backup. M7.1 CI offen.
+
+M7.1 abgeschlossen. M7.2: lokale Suche nach Modul- und Kapitelnamen, kombinierbare Statusfilter in Übersicht/Modulverwaltung/Archiv, Trefferzahlen und Reset, Sortieraktionen bei gefilterten Listen deaktiviert. M7.3 und M7.4 unverändert.

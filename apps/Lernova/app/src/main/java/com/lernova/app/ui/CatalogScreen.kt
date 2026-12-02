@@ -39,6 +39,10 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
     val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
     val templateSteps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
     val standard = templates.orEmpty().firstOrNull { t -> t.id == defaultId && templateSteps.orEmpty().any { it.templateId == t.id } }
+    var moduleQuery by rememberSaveable { mutableStateOf("") }
+    var moduleFilter by rememberSaveable { mutableStateOf(LearningFilter.ALL.name) }
+    var chapterQuery by rememberSaveable { mutableStateOf("") }
+    var chapterFilter by rememberSaveable { mutableStateOf(LearningFilter.ALL.name) }
     var batch by rememberSaveable { mutableStateOf("") }
     var selectedChapter by rememberSaveable { mutableStateOf(initialRoute.chapterId) }
     var selected by rememberSaveable { mutableStateOf(initialRoute.moduleId) }
@@ -100,14 +104,17 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { Text("‹ Zurück") }
         Text(current?.name ?: if (archived) "Archiv" else "Meine Module", style = MaterialTheme.typography.headlineMedium)
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
-        if (modules == null || chapters == null) {
+        if (modules == null || chapters == null || metrics == null) {
             CircularProgressIndicator()
         } else if (current != null) {
             val m = current
-            val list = chapters.orEmpty().filter { it.moduleId == m.id }
+            val allChapters = chapters.orEmpty().filter { it.moduleId == m.id }
+            val filter = LearningFilter.valueOf(chapterFilter)
+            val list = allChapters.filter { c -> chapterMetrics[c.id]?.let { SearchRules.chapterMatches(it,m.name,chapterQuery,filter) } == true }
+            val filtered = chapterQuery.isNotBlank() || filter != LearningFilter.ALL
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AccentMark(m)
-                Text("${list.size} Kapitel", modifier = Modifier.weight(1f))
+                Text("${allChapters.size} Kapitel", modifier = Modifier.weight(1f))
                 TextButton(onClick = { editModule(m) }, enabled = !busy) { Text("Bearbeiten") }
             }
             moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
@@ -118,11 +125,14 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                 Button(onClick = { editChapter(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Kapitel hinzufügen") }
                 Row {
                     TextButton(onClick = { batch = "create" }, enabled = !busy) { Text("Mehrere Kapitel") }
-                    TextButton(onClick = { batch = "apply" }, enabled = !busy && list.isNotEmpty()) { Text("Vorlagen anwenden") }
+                    TextButton(onClick = { batch = "apply" }, enabled = !busy && allChapters.isNotEmpty()) { Text("Vorlagen anwenden") }
                 }
                 if (standard != null) TextButton(onClick = { batch = "standard" }, enabled = !busy) { Text("★ Kapitel mit Standardvorlage") }
             }
-            if (list.isEmpty()) Text("Noch keine Kapitel. Plane dein erstes Thema.")
+            SearchControls(chapterQuery,{ chapterQuery = it },filter,{ chapterFilter = it.name },"Kapitel suchen",!busy)
+            if (allChapters.isEmpty()) Text("Noch keine Kapitel. Plane dein erstes Thema.")
+            else if (list.isEmpty()) NoSearchResults { chapterQuery = ""; chapterFilter = LearningFilter.ALL.name }
+            else if (filtered) Text("${list.size} von ${allChapters.size} Kapiteln",style=MaterialTheme.typography.bodySmall)
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(list, key = { _, c -> c.id }) { index, c ->
                     Card(shape = RoundedCornerShape(20.dp)) {
@@ -136,8 +146,8 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                             }
                             if (!m.archived) Row {
                                 TextButton(onClick = { editChapter(c) }, enabled = !busy) { Text("Bearbeiten") }
-                                OrderButton("↑", "Kapitel nach oben", !busy && index > 0) { runAction({ catalog.moveChapter(m.id, c.id, -1) }) }
-                                OrderButton("↓", "Kapitel nach unten", !busy && index < list.lastIndex) { runAction({ catalog.moveChapter(m.id, c.id, 1) }) }
+                                OrderButton("↑", "Kapitel nach oben", !busy && !filtered && index > 0) { runAction({ catalog.moveChapter(m.id, c.id, -1) }) }
+                                OrderButton("↓", "Kapitel nach unten", !busy && !filtered && index < list.lastIndex) { runAction({ catalog.moveChapter(m.id, c.id, 1) }) }
                                 MoreMenu(!busy, listOf("Löschen" to { confirm = "chapter"; confirmId = c.id }))
                             }
                         }
@@ -145,17 +155,23 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                 }
             }
         } else {
-            val list = modules.orEmpty().filter { it.archived == archived }
+            val allModules = modules.orEmpty().filter { it.archived == archived }
+            val filter = LearningFilter.valueOf(moduleFilter)
+            val filtered = moduleQuery.isNotBlank() || filter != LearningFilter.ALL
+            val list = allModules.filter { m -> moduleMetrics[m.id]?.let { SearchRules.moduleMatches(it,moduleQuery,filter) } == true }
             if (!archived) {
                 Button(onClick = { editModule(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Neues Modul") }
                 TextButton(onClick = { archived = true }, enabled = !busy) { Text("Archiv (${modules.orEmpty().count { it.archived }})") }
             }
-            if (list.isEmpty()) Text(if (archived) "Keine archivierten Module." else "Noch keine Module. Lege dein erstes Lernmodul an.")
+            SearchControls(moduleQuery,{ moduleQuery = it },filter,{ moduleFilter = it.name },"Module und Kapitel suchen",!busy)
+            if (allModules.isEmpty()) Text(if (archived) "Keine archivierten Module." else "Noch keine Module. Lege dein erstes Lernmodul an.")
+            else if (list.isEmpty()) NoSearchResults { moduleQuery = ""; moduleFilter = LearningFilter.ALL.name }
+            else if (filtered) Text("${list.size} von ${allModules.size} Modulen",style=MaterialTheme.typography.bodySmall)
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(list, key = { _, m -> m.id }) { index, m ->
                     Card(shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selected = m.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selected = m.id; chapterQuery = moduleQuery; chapterFilter = LearningFilter.ALL.name }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 AccentMark(m)
                                 Column(Modifier.weight(1f)) {
                                     Text(m.name, style = MaterialTheme.typography.titleMedium)
@@ -165,8 +181,8 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                                 Text("›")
                             }
                             Row {
-                                OrderButton("↑", "Modul nach oben", !busy && index > 0) { runAction({ catalog.moveModule(m.id, -1) }) }
-                                OrderButton("↓", "Modul nach unten", !busy && index < list.lastIndex) { runAction({ catalog.moveModule(m.id, 1) }) }
+                                OrderButton("↑", "Modul nach oben", !busy && !filtered && index > 0) { runAction({ catalog.moveModule(m.id, -1) }) }
+                                OrderButton("↓", "Modul nach unten", !busy && !filtered && index < list.lastIndex) { runAction({ catalog.moveModule(m.id, 1) }) }
                                 MoreMenu(!busy, listOf(
                                     "Bearbeiten" to { editModule(m) },
                                     (if (m.archived) "Wiederherstellen" else "Archivieren") to { runAction({ catalog.archive(m.id, !m.archived) }) },

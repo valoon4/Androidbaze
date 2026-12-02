@@ -56,3 +56,7 @@ M5 abgenommen und gemergt. M6: Dashboard, Spectrum Ring, Modul-/Kapitelprogress,
 M6: erster Dashboard-Build vollständig CI-validiert, 35 automatisierte Tests bestanden, OSV ohne Funde; praktische UI-Abnahme offen.
 
 M6 abgeschlossen. M7.1: persistente Erscheinungsbild-Auswahl, letzter Tab/Modul/Kapitel/Archiv, ergänzte Farbtoken und Tests.
+
+M7.1 erfolgreich abgenommen und gemergt. M7.2: lokale Titel-Suche, Statusfilter, Trefferanzahl, Reset und Tests.
+
+M7.2 erster Build CI-validiert: 49 automatisierte Tests bestanden, OSV ohne Funde, praktische UI-Abnahme offen.

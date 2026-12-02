@@ -54,3 +54,7 @@ M5: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #94; letzter CI-Lauf
 M6 erster CI-Lauf 46869595201 erfolgreich, 29 Unit-/6 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/13 Warnungen. APK bereitgestellt. Spectrum-Ring-Darstellung und Navigation auf physischem Gerät abnehmen; PR #95 offen. Dokumentationscommit erneut zu validieren.
 
 M6: Nutzer bestätigt erfolgreichen Praxistest, 24/24 Checklistenpunkte markiert, Freigabe #95; CI 46870671099 erfolgreich, OSV 226/0, Merge c9f5ae036f31bc25c4780a3d3aa393d54a887389. M7.1 begonnen: Erscheinungsbild und persistente Navigation implementiert; CI/UX offen.
+
+M7.1: Nutzer meldet erfolgreichen Praxistest (20/20 abgehakt) und genehmigt #96; CI 46872419547 für 4eb4db8709cc6b28e27e484959385a8dc61882bb erfolgreich, OSV 226/0, Merge 10744f88ed1e52d663715a119a942ca304269a57. M7.2 Suche/Filter implementiert, CI und Geräteabnahme offen.
+
+M7.2: CI 46875972308 erfolgreich, 42 Unit- und 7 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/15 Warnungen. APK extrahiert und Artefaktprüfsummen verifiziert. Praktische Suche/Filter/Dashboard-Abnahme offen. PR #97 offen, Dokumentationscommit erneut zu validieren.
