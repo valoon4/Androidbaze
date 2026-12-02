@@ -32,7 +32,7 @@ internal fun accent(key: String) = Color(accents[CatalogRules.colors.indexOf(key
 internal fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerceAtLeast(0)]
 
 @Composable
-fun CatalogScreen(catalog: ModuleCatalog, initialModuleId: String? = null, onExit: () -> Unit = {}) {
+fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRoute(), onRouteChanged: (CatalogRoute) -> Unit = {}, onExit: () -> Unit = {}) {
     val modules by catalog.modules.collectAsStateWithLifecycle(initialValue = null)
     val chapters by catalog.chapters.collectAsStateWithLifecycle(initialValue = null)
     val defaultId by catalog.defaultTemplateId.collectAsStateWithLifecycle()
@@ -40,9 +40,9 @@ fun CatalogScreen(catalog: ModuleCatalog, initialModuleId: String? = null, onExi
     val templateSteps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
     val standard = templates.orEmpty().firstOrNull { t -> t.id == defaultId && templateSteps.orEmpty().any { it.templateId == t.id } }
     var batch by rememberSaveable { mutableStateOf("") }
-    var selectedChapter by rememberSaveable { mutableStateOf<String?>(null) }
-    var selected by rememberSaveable { mutableStateOf(initialModuleId) }
-    var archived by rememberSaveable { mutableStateOf(false) }
+    var selectedChapter by rememberSaveable { mutableStateOf(initialRoute.chapterId) }
+    var selected by rememberSaveable { mutableStateOf(initialRoute.moduleId) }
+    var archived by rememberSaveable { mutableStateOf(initialRoute.archived) }
     var editor by rememberSaveable { mutableStateOf("") }
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable { mutableStateOf("") }
@@ -81,6 +81,13 @@ fun CatalogScreen(catalog: ModuleCatalog, initialModuleId: String? = null, onExi
     val chapter = chapters?.firstOrNull { it.id == selectedChapter && it.moduleId == selected }
     LaunchedEffect(chapters, selectedChapter, selected) {
         if (chapters != null && selectedChapter != null && chapter == null) selectedChapter = null
+    }
+    // Do not persist a transient loading or invalid route.
+    LaunchedEffect(modules, chapters, selected, selectedChapter, archived) {
+        if (modules != null && chapters != null &&
+            (selected == null || current != null) && (selectedChapter == null || chapter != null)) {
+            onRouteChanged(CatalogRoute(selected, selectedChapter, archived))
+        }
     }
     if (chapter != null && current != null) {
         key(chapter.id) {

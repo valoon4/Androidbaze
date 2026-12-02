@@ -54,3 +54,5 @@ M5 vollständig CI-validiert: 29 automatisierte Tests bestanden, OSV ohne Funde,
 M5 abgenommen und gemergt. M6: Dashboard, Spectrum Ring, Modul-/Kapitelprogress, zentrale Navigation und Tests hinzugefügt.
 
 M6: erster Dashboard-Build vollständig CI-validiert, 35 automatisierte Tests bestanden, OSV ohne Funde; praktische UI-Abnahme offen.
+
+M6 abgeschlossen. M7.1: persistente Erscheinungsbild-Auswahl, letzter Tab/Modul/Kapitel/Archiv, ergänzte Farbtoken und Tests.

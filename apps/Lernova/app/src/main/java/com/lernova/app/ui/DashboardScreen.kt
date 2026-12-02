@@ -31,35 +31,55 @@ internal fun dashboardFromSnapshots(rows: List<ModuleSnapshot>, includeArchived:
 }
 
 @Composable
-fun LernovaRoot(catalog: ModuleCatalog) {
-    var tab by rememberSaveable { mutableStateOf("overview") }
-    var requestedModule by rememberSaveable { mutableStateOf<String?>(null) }
+fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
+    val initial = remember { preferences.readRoute() }
+    var tab by rememberSaveable { mutableStateOf(initial.tab) }
+    var moduleId by rememberSaveable { mutableStateOf(initial.catalog.moduleId) }
+    var chapterId by rememberSaveable { mutableStateOf(initial.catalog.chapterId) }
+    var archived by rememberSaveable { mutableStateOf(initial.catalog.archived) }
+    val appearance by preferences.appearance.collectAsStateWithLifecycle()
+    var settings by rememberSaveable { mutableStateOf(false) }
+    fun persist() { preferences.saveRoute(SavedRoute(tab,CatalogRoute(moduleId,chapterId,archived))) }
+    fun selectTab(value: String) { tab = value; persist() }
     var routeGeneration by rememberSaveable { mutableStateOf(0) }
     val holder = rememberSaveableStateHolder()
     fun openModule(id: String) {
         holder.removeState("modules-$routeGeneration")
-        requestedModule = id
+        moduleId = id; chapterId = null; archived = false
         routeGeneration++
-        tab = "modules"
+        selectTab("modules")
     }
-    BackHandler(enabled = tab != "overview") { tab = "overview" }
+    BackHandler(enabled = tab != "overview") { selectTab("overview") }
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) { TextButton(onClick = { settings = true }) { Text("Einstellungen") } } },
         bottomBar = {
             NavigationBar {
                 listOf(Triple("overview","Übersicht","◉"),Triple("modules","Module","▤"),Triple("templates","Vorlagen","▥")).forEach { (key,label,glyph) ->
-                    NavigationBarItem(selected = tab == key, onClick = { tab = key }, icon = { Text(glyph, style = MaterialTheme.typography.titleLarge) }, label = { Text(label) })
+                    NavigationBarItem(selected = tab == key, onClick = { selectTab(key) }, icon = { Text(glyph, style = MaterialTheme.typography.titleLarge) }, label = { Text(label) })
                 }
             }
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (tab) {
-                "modules" -> holder.SaveableStateProvider("modules-$routeGeneration") { CatalogScreen(catalog, requestedModule, onExit = { tab = "overview" }) }
-                "templates" -> holder.SaveableStateProvider("templates") { TemplatesScreen(catalog, onBack = { tab = "overview" }) }
-                else -> holder.SaveableStateProvider("overview") { DashboardScreen(catalog, onOpenModule = ::openModule, onModules = { tab = "modules" }) }
+                "modules" -> holder.SaveableStateProvider("modules-$routeGeneration") { CatalogScreen(catalog, CatalogRoute(moduleId,chapterId,archived), onRouteChanged = { route -> moduleId = route.moduleId; chapterId = route.chapterId; archived = route.archived; persist() }, onExit = { selectTab("overview") }) }
+                "templates" -> holder.SaveableStateProvider("templates") { TemplatesScreen(catalog, onBack = { selectTab("overview") }) }
+                else -> holder.SaveableStateProvider("overview") { DashboardScreen(catalog, onOpenModule = ::openModule, onModules = { selectTab("modules") }) }
             }
         }
     }
+    if (settings) AlertDialog(onDismissRequest = { settings = false },
+        title = { Text("Erscheinungsbild") },
+        text = { Column {
+            listOf(Appearance.SYSTEM to "Systemeinstellung",Appearance.LIGHT to "Hell",Appearance.DARK to "Dunkel").forEach { (value,label) ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { preferences.setAppearance(value) },verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = appearance == value,onClick = null)
+                    Text(label,Modifier.padding(start = 12.dp))
+                }
+            }
+            Text("Die Auswahl wird auf diesem Gerät gespeichert.",style = MaterialTheme.typography.bodySmall)
+        } },
+        confirmButton = { TextButton(onClick = { settings = false }) { Text("Fertig") } })
 }
 
 @Composable
