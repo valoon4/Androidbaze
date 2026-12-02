@@ -21,6 +21,11 @@ class BloomResourcesTest {
     }
     @Test fun bundledFontAndLicenseLoadOffline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val fontBytes = context.resources.openRawResource(R.font.plus_jakarta_sans).use { it.readBytes() }
+        assertEquals(176288, fontBytes.size)
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(fontBytes)
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        assertEquals("89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8", digest)
         val font = context.resources.getFont(R.font.plus_jakarta_sans)
         for (weight in listOf(400,500,600,700)) {
             val paint = Paint().apply { typeface=Typeface.create(font,weight,false); textSize=20f }

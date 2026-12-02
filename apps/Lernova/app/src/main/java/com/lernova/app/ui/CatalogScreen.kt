@@ -279,7 +279,7 @@ private fun Choice(label: String, keys: List<String>, names: List<String>, value
     Box {
         OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("$label: ${names[keys.indexOf(value).coerceAtLeast(0)]}") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            keys.forEachIndexed { i, key -> DropdownMenuItem(text = { Text(names[i]) }, leadingIcon = { if (label == "Symbol") BloomIcon(key) else Box(Modifier.size(24.dp).background(Color(BloomTokens.module(key).tile(LocalBloomDark.current)), RoundedCornerShape(6.dp))) }, trailingIcon = { if (key == value) BloomIcon("check", description = "Ausgewählt") }, onClick = { change(key); open = false }) }
+            keys.forEachIndexed { i, key -> DropdownMenuItem(text = { Text(names[i]) }, leadingIcon = { if (label == "Symbol") BloomIcon(key) else Box(Modifier.size(24.dp).background(Color(BloomTokens.module(key).ink(LocalBloomDark.current)), RoundedCornerShape(6.dp))) }, trailingIcon = { if (key == value) BloomIcon("check", description = "Ausgewählt") }, onClick = { change(key); open = false }) }
         }
     }
 }
