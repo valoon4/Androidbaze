@@ -11,3 +11,6 @@ Erste Namen: LearnFlow, Stepwise, LearnLoop, Clario, LearnGrid, Bloom, Progressi
 
 ## Bestätigung M1.1
 Nutzer hat Balanced Bloom Variante A bestätigt und PR #87 freigegeben; SVG unter design/m1.1/bloom-a.svg ist gewählte Form. Produktionsprüfung bleibt offen.
+
+## M9.4 – verbindliche Weiterentwicklung
+Chromatic Bloom ersetzt Vibrant Balance als visuelle Zielrichtung (Nutzerfreigabe 02.12.2026). Name Lernova und bestätigte vierblättrige Balanced Bloom A bleiben erhalten; keine neue Logoform oder neue Marke. Plus Jakarta Sans, ruhige Lavendeloberflächen, farbcodierte Modulzeichen und klare Navigation. Siehe DESIGN_SYSTEM.md und design/m9.4. Heller und dunkler Modus gleichwertig. Mockup ist Gestaltungsreferenz, keine neue Funktionsfreigabe.
