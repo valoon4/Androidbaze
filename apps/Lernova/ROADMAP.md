@@ -42,3 +42,7 @@ M5 abgeschlossen nach Nutzerabnahme und Merge #94. M6 Implementierung: Übersich
 M6 abgeschlossen. M7 in kleine Abnahmerunden aufgeteilt: M7.1 Erscheinungsbild und persistente Ansicht; M7.2 Suche/Filter; M7.3 Rückgängig/Duplizieren/einklappbare Schritte; M7.4 Entwurfs-/Tastatur-/Barrierefreiheits- und visuelle Qualitätsrunde. M8 berücksichtigt lokale Einstellungen bei Backup. M7.1 CI offen.
 
 M7.1 abgeschlossen. M7.2: lokale Suche nach Modul- und Kapitelnamen, kombinierbare Statusfilter in Übersicht/Modulverwaltung/Archiv, Trefferzahlen und Reset, Sortieraktionen bei gefilterten Listen deaktiviert. M7.3 und M7.4 unverändert.
+
+M7.2 abgeschlossen nach Nutzerfreigabe. M7.3 erste Runde: Duplizieren von Modulen, Kapiteln, Lernschritten, Vorlagen; Rückgängig für Schrittstatus/-löschung und Archivstatus; Einklappen. Weitere Undo-Fälle und UX-Abnahme prüfen.
+
+M7.3.1 verbindlich (Nutzerwunsch): Scroll- und Platzoptimierung vor M7.4. Gemeinsamer LazyColumn-Scrollbereich für Kopf und Inhalte in Modul-/Kapitel-/Archiv-/Schritt-/Vorlagenlisten, kompakte Suche/Filter, FAB, Aktionsmenüs, Tastaturabstand und Geräteabnahme. Dashboard bereits durchgehend scrollbar, Dialoge bereits scrollbar. M7.3.1 auf PR #98, gemeinsamer Praxistest vor Merge.

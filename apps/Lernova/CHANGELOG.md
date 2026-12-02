@@ -60,3 +60,9 @@ M6 abgeschlossen. M7.1: persistente Erscheinungsbild-Auswahl, letzter Tab/Modul/
 M7.1 erfolgreich abgenommen und gemergt. M7.2: lokale Titel-Suche, Statusfilter, Trefferanzahl, Reset und Tests.
 
 M7.2 erster Build CI-validiert: 49 automatisierte Tests bestanden, OSV ohne Funde, praktische UI-Abnahme offen.
+
+M7.2 erfolgreich abgenommen und gemergt. M7.3: Duplizieren, Undo für Lernschritte und Archivstatus, Einklappen erledigter Schritte, Tests.
+
+M7.3.1: gemeinsame Scrollbereiche, kompakte Filter und Aktionsmenüs, schwebende Hinzufügen-Schaltflächen in Listen, kompakter Einstellungen-Zugriff.
+
+M7.3 und M7.3.1 gemeinsam CI-validiert: 54 automatisierte Tests bestanden, OSV ohne Funde, praktische UI-Abnahme offen.

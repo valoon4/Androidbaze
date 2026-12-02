@@ -51,7 +51,7 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
     }
     BackHandler(enabled = tab != "overview") { selectTab("overview") }
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) { TextButton(onClick = { settings = true }) { Text("Einstellungen") } } },
+        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) { IconButton(onClick = { settings = true }, modifier = Modifier.semantics { contentDescription = "Einstellungen" }) { Text("⚙", style = MaterialTheme.typography.titleLarge) } } },
         bottomBar = {
             NavigationBar {
                 listOf(Triple("overview","Übersicht","◉"),Triple("modules","Module","▤"),Triple("templates","Vorlagen","▥")).forEach { (key,label,glyph) ->
@@ -89,7 +89,7 @@ fun DashboardScreen(catalog: ModuleCatalog, onOpenModule: (String) -> Unit, onMo
     var query by rememberSaveable { mutableStateOf("") }
     var filterName by rememberSaveable { mutableStateOf(LearningFilter.ALL.name) }
     val filter = LearningFilter.valueOf(filterName)
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 16.dp,bottom = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 16.dp,bottom = 16.dp)) {
         item { Text("Lernova", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary) }
         item { Text("Dein Lernfortschritt", style = MaterialTheme.typography.headlineMedium) }
         if (data == null) item { CircularProgressIndicator() }
