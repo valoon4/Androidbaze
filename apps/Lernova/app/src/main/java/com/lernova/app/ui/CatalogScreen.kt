@@ -36,6 +36,10 @@ fun CatalogScreen(catalog: ModuleCatalog) {
     val modules by catalog.modules.collectAsStateWithLifecycle(initialValue = null)
     val chapters by catalog.chapters.collectAsStateWithLifecycle(initialValue = null)
     var showTemplates by rememberSaveable { mutableStateOf(false) }
+    val defaultId by catalog.defaultTemplateId.collectAsStateWithLifecycle()
+    val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
+    val templateSteps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
+    val standard = templates.orEmpty().firstOrNull { t -> t.id == defaultId && templateSteps.orEmpty().any { it.templateId == t.id } }
     var batch by rememberSaveable { mutableStateOf("") }
     var selectedChapter by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -109,6 +113,7 @@ fun CatalogScreen(catalog: ModuleCatalog) {
                     TextButton(onClick = { batch = "create" }, enabled = !busy) { Text("Mehrere Kapitel") }
                     TextButton(onClick = { batch = "apply" }, enabled = !busy && list.isNotEmpty()) { Text("Vorlagen anwenden") }
                 }
+                if (standard != null) TextButton(onClick = { batch = "standard" }, enabled = !busy) { Text("★ Kapitel mit Standardvorlage") }
             }
             if (list.isEmpty()) Text("Noch keine Kapitel. Plane dein erstes Thema.")
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -168,7 +173,7 @@ fun CatalogScreen(catalog: ModuleCatalog) {
         }
     }
     if (batch.isNotEmpty() && current != null && !current.archived) {
-        TemplateBatchDialog(catalog, current.id, chapters.orEmpty().filter { it.moduleId == current.id }, creating = batch == "create", onClose = { batch = "" })
+        TemplateBatchDialog(catalog, current.id, chapters.orEmpty().filter { it.moduleId == current.id }, creating = batch != "apply", onClose = { batch = "" }, initialTemplateId = if (batch == "standard") standard?.id else null)
     }
     if (editor.isNotEmpty()) {
         val valid = draft.trim().isNotEmpty() && draft.trim().length <= 120

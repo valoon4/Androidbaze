@@ -46,3 +46,5 @@ M3: erster Funktionsbuild erfolgreich validiert; 18 automatisierte Tests bestand
 M3 abgeschlossen und Nutzerabnahme dokumentiert. M4: Lernschrittverwaltung und Checklisten mit persistentem Status, Kapitelzähler und Archivschutz; Tests hinzugefügt. M7-Design-Einstellung vorgemerkt.
 
 M4 erfolgreich abgenommen und gemergt. M5: Vorlagen-CRUD, Mehrfachanwendung, Kapitellisten per Zeilen, Vorschau, Archivschutz und atomare Kopien mit Tests.
+
+M5: persönliche Standardvorlage, Schnellzugriff, persistente Auswahl und Grenzen für große Stapel ergänzt.

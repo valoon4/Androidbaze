@@ -37,6 +37,11 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable { mutableStateOf("") }
     var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    val defaultId by catalog.defaultTemplateId.collectAsStateWithLifecycle()
+    val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
+    val templateSteps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
+    val standard = templates.orEmpty().firstOrNull { t -> t.id == defaultId && templateSteps.orEmpty().any { it.templateId == t.id } }
+    var quick by rememberSaveable { mutableStateOf(false) }
     var apply by rememberSaveable { mutableStateOf(false) }
     var saveAs by rememberSaveable { mutableStateOf(false) }
     val writable = !module.archived
@@ -65,6 +70,7 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
             if (steps.isNotEmpty()) LinearProgressIndicator(progress = { completed.toFloat() / steps.size }, modifier = Modifier.fillMaxWidth().height(8.dp))
         }
         if (writable) Button(onClick = { edit(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Lernschritt hinzufügen") }
+        if (writable && standard != null) OutlinedButton(onClick = { quick = true; apply = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("★ Standardvorlage anwenden") }
         Row {
             if (writable) TextButton(onClick = { apply = true }, enabled = !busy) { Text("Vorlage anwenden") }
             TextButton(onClick = { saveAs = true }, enabled = !busy && steps.isNotEmpty()) { Text("Als Vorlage speichern") }
@@ -99,7 +105,7 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
             }
         }
     }
-    if (apply && writable) TemplateBatchDialog(catalog, module.id, listOf(chapter), creating = false, onClose = { apply = false })
+    if (apply && writable) TemplateBatchDialog(catalog, module.id, listOf(chapter), creating = false, onClose = { apply = false; quick = false }, initialTemplateId = if (quick) standard?.id else null)
     if (saveAs) TemplateEditorDialog(catalog, null, chapter.title, steps.map { it.title }.joinToString("\n"), onClose = { saveAs = false })
     if (editing && writable) {
         AlertDialog(onDismissRequest = { if (!busy) editing = false },

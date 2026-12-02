@@ -40,3 +40,6 @@ Head a6e68fa63de4117cf62916b4d32f8a80ad72f0fd. Alle CI-Schritte erfolgreich. Tat
 
 ## M4 Lauf 46759121919
 Alle CI-Schritte erfolgreich, 20 Unit-/3 Instrumentierungstests laut voriger Auswertung, Lint 0 Fehler/12 Warnungen, APK-Signatur und Manifestprüfung bestanden, Room-Schema unverändert. OSV-Log 226 geprüfte Paketversionen, 0 Funde. APK-Artefakt 15546927819; Instrumentierung 15547446635; Validierungsberichte 15546502924; OSV 15545959674. Nutzer meldet erfolgreichen Praxistest und genehmigt #93. Merge 47b53aac4747311963fa7234f7fc3eeb99156ad8. M5 CI ausstehend.
+
+## M5 erster CI-Lauf 46863754980
+Alle vorgesehenen CI-Schritte erfolgreich, einschließlich Unit-/Android-13-Tests, Lint, Schema, APK-Signatur, Manifest und OSV. Tatsächlicher OSV-Log: 226 Paketversionen, 0 Funde. Artefakte 15594172443 (APK), 15594812749 (Reports), 15595516329 (Instrumentierung), 15594508327 (Audit). Nachfolgender Standardvorlagen-Commit benötigt erneute vollständige CI. Keine umfassende APK-Sicherheitsanalyse.

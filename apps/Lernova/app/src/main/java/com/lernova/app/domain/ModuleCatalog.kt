@@ -15,13 +15,21 @@ object CatalogRules {
     }
 }
 
-class ModuleCatalog(private val db: LernovaDatabase) {
+class ModuleCatalog(private val db: LernovaDatabase, private val preference: DefaultTemplatePreference? = null) {
     private val dao = db.dao()
     val modules = dao.observeAllModules()
     val chapters = dao.observeAllChapters()
     val steps = dao.observeAllSteps()
     val templates = dao.observeTemplates()
     val templateSteps = dao.observeAllTemplateSteps()
+    val defaultTemplateId = preference?.id ?: kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    suspend fun setDefaultTemplate(id: String?) {
+        if (id != null) {
+            checkNotNull(dao.findTemplate(id))
+            require(dao.readTemplateSteps(id).isNotEmpty())
+        }
+        checkNotNull(preference).set(id)
+    }
     suspend fun saveModule(id: String?, name: String, color: String, icon: String) = db.withTransaction {
         val title = CatalogRules.title(name)
         require(color in CatalogRules.colors && icon in CatalogRules.icons)
@@ -91,13 +99,17 @@ class ModuleCatalog(private val db: LernovaDatabase) {
         if (id != null) { check(dao.renameTemplate(key, title) == 1); dao.clearTemplateSteps(key) }
         dao.insertTemplateSteps(clean.mapIndexed { i, text -> TemplateStepEntity(templateId = key, title = text, sortOrder = i) })
     }
-    suspend fun deleteTemplate(id: String) = db.withTransaction { check(dao.deleteTemplate(id) == 1) }
+    suspend fun deleteTemplate(id: String) {
+        db.withTransaction { check(dao.deleteTemplate(id) == 1) }
+        if (defaultTemplateId.value == id) preference?.set(null)
+    }
     private suspend fun templateTitles(ids: List<String>): List<String> {
         require(ids.distinct().size == ids.size)
+        require(ids.size <= TemplateRules.MAX_LINES)
         return ids.flatMap { id ->
             checkNotNull(dao.findTemplate(id))
             dao.readTemplateSteps(id).map { it.title }.also { require(it.isNotEmpty()) { "Leere Vorlage." } }
-        }
+        }.also { require(it.size <= TemplateRules.MAX_COMBINED_STEPS) }
     }
     private suspend fun appendSteps(chapterId: String, titles: List<String>, skip: Boolean) {
         requireWritableChapter(chapterId)
@@ -110,6 +122,8 @@ class ModuleCatalog(private val db: LernovaDatabase) {
         require(chapterIds.isNotEmpty() && chapterIds.distinct().size == chapterIds.size && templateIds.isNotEmpty())
         val titles = templateTitles(templateIds)
         check(titles == expectedTitles) { "Vorlagen wurden geändert." }
+        require(chapterIds.size <= TemplateRules.MAX_LINES)
+        require(chapterIds.size.toLong() * titles.size <= TemplateRules.MAX_BATCH_STEPS)
         chapterIds.forEach { appendSteps(it,titles,skip) }
     }
     suspend fun createChapters(moduleId: String, names: List<String>, templateIds: List<String>, skip: Boolean, expectedTitles: List<String>) = db.withTransaction {
@@ -118,6 +132,7 @@ class ModuleCatalog(private val db: LernovaDatabase) {
         val clean = names.map(CatalogRules::title)
         val titles = templateTitles(templateIds)
         check(titles == expectedTitles)
+        require(clean.size.toLong() * titles.size <= TemplateRules.MAX_BATCH_STEPS)
         val existing = dao.readChapters(moduleId)
         val start = Math.addExact(dao.maxChapterOrder(moduleId),1)
         TemplateRules.append(existing.map { it.title },clean,skip).forEachIndexed { i, title ->

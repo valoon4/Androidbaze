@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
     val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
     val steps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
+    val defaultId by catalog.defaultTemplateId.collectAsStateWithLifecycle()
     var edit by rememberSaveable { mutableStateOf<String?>(null) }
     var delete by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -45,6 +46,16 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text(t.title, style = MaterialTheme.typography.titleMedium)
                         Text(if (titles.isEmpty()) "Entwurf · keine Lernschritte" else "${titles.size} Lernschritte")
+                        if (t.id == defaultId && titles.isNotEmpty()) Text("★ Standardvorlage", color = MaterialTheme.colorScheme.primary)
+                        TextButton(enabled = !busy && (titles.isNotEmpty() || t.id == defaultId), onClick = {
+                            busy = true
+                            scope.launch {
+                                try { catalog.setDefaultTemplate(if (defaultId == t.id) null else t.id) }
+                                catch (e: CancellationException) { throw e }
+                                catch (e: Exception) { error = "Standardvorlage konnte nicht geändert werden." }
+                                finally { busy = false }
+                            }
+                        }) { Text(if (defaultId == t.id) "Standard entfernen" else "Als Standard festlegen") }
                         Row {
                             TextButton(onClick = { edit = t.id }, enabled = !busy && steps != null) { Text("Bearbeiten") }
                             TextButton(onClick = { delete = t.id }, enabled = !busy) { Text("Löschen") }
@@ -103,11 +114,11 @@ fun TemplateEditorDialog(catalog: ModuleCatalog, id: String?, initialName: Strin
 }
 
 @Composable
-fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List<ChapterEntity>, creating: Boolean, onClose: () -> Unit) {
+fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List<ChapterEntity>, creating: Boolean, onClose: () -> Unit, initialTemplateId: String? = null) {
     val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
     val steps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
     val existing by catalog.steps.collectAsStateWithLifecycle(initialValue = null)
-    var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var chosen by rememberSaveable { mutableStateOf(ArrayList(listOfNotNull(initialTemplateId))) }
     var targets by rememberSaveable { mutableStateOf(ArrayList(if (chapters.size == 1) chapters.map { it.id } else emptyList())) }
     var names by rememberSaveable { mutableStateOf("") }
     var skip by rememberSaveable { mutableStateOf(true) }
@@ -117,10 +128,13 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
     val scope = rememberCoroutineScope()
     val parsed = runCatching { TemplateRules.lines(names,120) }
     val titles = chosen.flatMap { id -> steps.orEmpty().filter { it.templateId == id }.map { it.title } }
-    val valid = templates != null && steps != null && existing != null && chosen.all { id -> templates.orEmpty().any { it.id == id } && steps.orEmpty().any { it.templateId == id } } &&
+    val valid = titles.size <= TemplateRules.MAX_COMBINED_STEPS && templates != null && steps != null && existing != null && chosen.all { id -> templates.orEmpty().any { it.id == id } && steps.orEmpty().any { it.templateId == id } } &&
         if (creating) parsed.getOrNull()?.isNotEmpty() == true else chosen.isNotEmpty() && targets.isNotEmpty() && targets.all { id -> chapters.any { it.id == id } }
     val newChapters = TemplateRules.append(chapters.map { it.title }, parsed.getOrDefault(emptyList()),skip)
     val count = if (creating) newChapters.size * TemplateRules.append(emptyList(),titles,skip).size else targets.sumOf { id -> TemplateRules.append(existing.orEmpty().filter { it.chapterId == id }.map { it.title },titles,skip).size }
+    val withinLimit = (if (creating) parsed.getOrDefault(emptyList()).size else targets.size) <= TemplateRules.MAX_LINES &&
+        (if (creating) parsed.getOrDefault(emptyList()).size else targets.size).toLong() * titles.size <= TemplateRules.MAX_BATCH_STEPS
+    val defaultId by catalog.defaultTemplateId.collectAsStateWithLifecycle()
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text(if (preview) "Vorschau bestätigen" else if (creating) "Mehrere Kapitel erstellen" else "Vorlagen anwenden") },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!preview) {
@@ -131,9 +145,11 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
                     chapters.forEach { c -> Pick(c.title,c.id in targets) { targets = ArrayList(if (it) targets + c.id else targets - c.id) } }
                 }
                 Text(if (creating) "Vorlagen (optional)" else "Vorlagen in gewünschter Reihenfolge auswählen")
+                val standard = templates.orEmpty().firstOrNull { it.id == defaultId && steps.orEmpty().any { s -> s.templateId == it.id } }
+                if (standard != null) TextButton(onClick = { chosen = arrayListOf(standard.id) }) { Text("★ Standardvorlage auswählen") }
                 templates.orEmpty().forEach { t ->
                     val n = steps.orEmpty().count { it.templateId == t.id }
-                    if (n > 0) Pick("${t.title} · $n Schritte" + if (t.id in chosen) " · Nr. ${chosen.indexOf(t.id)+1}" else "",t.id in chosen) { chosen = ArrayList(if (it) chosen + t.id else chosen - t.id) }
+                    if (n > 0) Pick((if (t.id == defaultId) "★ " else "") + "${t.title} · $n Schritte" + if (t.id in chosen) " · Nr. ${chosen.indexOf(t.id)+1}" else "",t.id in chosen) { chosen = ArrayList(if (it) chosen + t.id else chosen - t.id) }
                 }
                 if (templates.orEmpty().isEmpty()) Text("Keine Vorlagen vorhanden.")
                 Pick("Gleiche Namen / Lernschritte überspringen",skip) { skip = it }
@@ -147,9 +163,10 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
                 if (titles.isNotEmpty()) Text("Lernschritte aus Vorlagen:", style = MaterialTheme.typography.titleSmall)
                 titles.forEach { Text("• $it") }
             }
+            if (!withinLimit || titles.size > TemplateRules.MAX_COMBINED_STEPS) Text("Zu viele Einträge. Bitte den Vorgang auf kleinere Stapel aufteilen.", color = MaterialTheme.colorScheme.error)
             if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         } },
-        confirmButton = { TextButton(enabled = valid && !busy, onClick = {
+        confirmButton = { TextButton(enabled = valid && withinLimit && !busy && (!preview || (if (creating) newChapters.isNotEmpty() else count > 0)), onClick = {
             if (!preview) { preview = true; return@TextButton }
             busy = true
             scope.launch {

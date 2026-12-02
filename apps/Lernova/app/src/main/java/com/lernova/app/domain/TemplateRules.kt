@@ -2,6 +2,8 @@ package com.lernova.app.domain
 
 object TemplateRules {
     const val MAX_LINES = 200
+    const val MAX_COMBINED_STEPS = 1000
+    const val MAX_BATCH_STEPS = 10000L
     fun lines(text: String, maxLength: Int): List<String> {
         val lines = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         require(lines.size <= MAX_LINES) { "Maximal 200 Einträge pro Vorgang." }

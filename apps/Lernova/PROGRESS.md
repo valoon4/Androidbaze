@@ -44,3 +44,5 @@ M3: erster Funktionsbuild 46754913639 vollständig grün; 16 Unit- und 2 Instrum
 M3: Nutzer meldet erfolgreichen Smartphone-Praxistest und genehmigt PR #92. Letzter CI-Lauf 46756742762 erfolgreich; PR #92 gemergt (da95e949f1f4b1a06bd3a50c7de588ec357cf272). M4 begonnen: individuelle Lernschritte CRUD, Reihenfolge, persistente Checkboxen, lokale Kapitelanzeige und Archivschutz implementiert; CI und Geräteabnahme offen.
 
 M4: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #93; CI 46759121919 vollständig erfolgreich, OSV 226/0, PR gemergt. M5 begonnen: Vorlagenverwaltung, Kopieren in mehrere Kapitel, Kombination, Stapelerstellung, Vorschau und Dublettenentscheidung implementiert. CI/UX offen.
+
+M5 erster CI-Lauf 46863754980 vollständig erfolgreich, OSV 226/0. Standardvorlage und Schnellzugriff implementiert, zweiter CI-Lauf ausstehend.
