@@ -1,5 +1,7 @@
 package com.lernova.app.ui
 
+import com.lernova.app.ui.design.*
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -58,11 +60,11 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
     }
     BackHandler(enabled = tab != "overview") { selectTab("overview") }
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) { IconButton(onClick = { settings = true }, modifier = Modifier.semantics { contentDescription = "Einstellungen" }) { Text("⚙", style = MaterialTheme.typography.titleLarge) } } },
+        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) { IconButton(onClick = { settings = true }, modifier = Modifier.semantics { contentDescription = "Einstellungen" }) { BloomIcon("settings") } } },
         bottomBar = {
             NavigationBar {
-                listOf(Triple("overview","Übersicht","◉"),Triple("modules","Module","▤"),Triple("templates","Vorlagen","▥")).forEach { (key,label,glyph) ->
-                    NavigationBarItem(selected = tab == key, onClick = { selectTab(key) }, icon = { Text(glyph, style = MaterialTheme.typography.titleLarge) }, label = { Text(label) })
+                listOf(Triple("overview","Übersicht","overview"),Triple("modules","Module","modules"),Triple("templates","Vorlagen","templates")).forEach { (key,label,glyph) ->
+                    NavigationBarItem(selected = tab == key, onClick = { selectTab(key) }, icon = { BloomIcon(glyph) }, label = { Text(label) })
                 }
             }
         }
@@ -135,11 +137,9 @@ fun DashboardScreen(catalog: ModuleCatalog, onOpenModule: (String) -> Unit, onMo
                 Card(onClick = { onOpenModule(m.module.id) }, shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(Modifier.size(48.dp).background(accent(m.module.colorKey).copy(alpha=.2f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                                Text(symbol(m.module.iconKey), style = MaterialTheme.typography.titleLarge)
-                            }
+                            ModuleIconTile(m.module.iconKey, m.module.colorKey)
                             Text(m.module.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                            Text("›")
+                            BloomIcon("forward")
                         }
                         ModuleProgressSummary(m)
                     }
@@ -159,6 +159,7 @@ private fun Metric(value: String, label: String) {
 fun SpectrumRing(data: Dashboard) {
     val segments = remember(data) { DashboardRules.segments(data) }
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val dark = LocalBloomDark.current
     Box(Modifier.widthIn(max=210.dp).fillMaxWidth().aspectRatio(1f).semantics { contentDescription = "Gesamtfortschritt: ${data.progress.completed} von ${data.progress.total} Lernschritten" }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val width = 18.dp.toPx()
@@ -167,9 +168,8 @@ fun SpectrumRing(data: Dashboard) {
             val bounds = Size(size.width-width,size.height-width)
             drawArc(track,-90f,360f,false,top,bounds,style=Stroke(width))
             segments.forEach { s ->
-                val color = accent(s.colorKey)
+                val color = Color(BloomTokens.module(s.colorKey).progress(dark))
                 val start = -90f + (s.start*360).toFloat()
-                drawArc(color.copy(alpha=.20f),start,(s.size*360).toFloat(),false,top,bounds,style=Stroke(width))
                 if (s.completedSize>0) drawArc(color,start,(s.completedSize*360).toFloat(),false,top,bounds,style=Stroke(width))
             }
         }
@@ -184,7 +184,7 @@ fun ChapterProgressSummary(p: Progress, color: Color) {
     if (p.total == 0L) Text("Noch nicht geplant", style = MaterialTheme.typography.bodySmall)
     else {
         Text("${p.percent}% · ${p.completed}/${p.total} erledigt", style = MaterialTheme.typography.bodySmall)
-        LinearProgressIndicator(progress = { p.completed.toFloat()/p.total }, modifier = Modifier.fillMaxWidth().height(6.dp),color=color)
+        LinearProgressIndicator(progress = { p.completed.toFloat()/p.total }, modifier = Modifier.fillMaxWidth().height(6.dp),color=color, trackColor=MaterialTheme.colorScheme.surfaceVariant)
     }
 }
 @Composable

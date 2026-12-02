@@ -1,5 +1,7 @@
 package com.lernova.app.ui
 
+import com.lernova.app.ui.design.*
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -76,13 +78,13 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
                     val action=undo ?: return@TextButton
                     act(action) { undo=null }
                 }) { Text("Rückgängig") }
-                TextButton(onClick={undo=null},enabled=!busy,modifier=Modifier.semantics { contentDescription = "Rückgängig-Hinweis schließen" }) { Text("×") }
+                TextButton(onClick={undo=null},enabled=!busy,modifier=Modifier.semantics { contentDescription = "Rückgängig-Hinweis schließen" }) { BloomIcon("close") }
             }
         }
     }) {
         item(key = "step-heading") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onBack, enabled = !busy) { Text("‹ Zurück") }
+        TextButton(onClick = onBack, enabled = !busy) { BloomIcon("back"); Spacer(Modifier.width(6.dp)); Text("Zurück") }
         Text(module.name, style = MaterialTheme.typography.bodyMedium)
         Text(chapter.title, style = MaterialTheme.typography.headlineMedium)
         if (!writable) Text("Archiviertes Modul · Lernschritte sind schreibgeschützt.")
@@ -113,8 +115,8 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
                         if (writable) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { edit(step) }, enabled = !busy) { Text("Bearbeiten") }
-                                TextButton(onClick = { act({ catalog.moveStep(chapter.id, step.id, -1) }) }, enabled = !busy && !collapsed && index > 0, modifier = Modifier.semantics { contentDescription = "Lernschritt nach oben" }) { Text("↑") }
-                                TextButton(onClick = { act({ catalog.moveStep(chapter.id, step.id, 1) }) }, enabled = !busy && !collapsed && index < visible.lastIndex, modifier = Modifier.semantics { contentDescription = "Lernschritt nach unten" }) { Text("↓") }
+                                TextButton(onClick = { act({ catalog.moveStep(chapter.id, step.id, -1) }) }, enabled = !busy && !collapsed && index > 0, modifier = Modifier.semantics { contentDescription = "Lernschritt nach oben" }) { BloomIcon("up") }
+                                TextButton(onClick = { act({ catalog.moveStep(chapter.id, step.id, 1) }) }, enabled = !busy && !collapsed && index < visible.lastIndex, modifier = Modifier.semantics { contentDescription = "Lernschritt nach unten" }) { BloomIcon("down") }
                                 var menu by remember { mutableStateOf(false) }
                                 Box {
                                     TextButton(onClick = { menu = true }, enabled = !busy) { Text("Mehr") }

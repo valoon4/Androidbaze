@@ -1,5 +1,7 @@
 package com.lernova.app.ui
 
+import com.lernova.app.ui.design.*
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +35,7 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
     BackHandler { if (!busy) onBack() }
     ScrollingList(addLabel = "Neue Vorlage", onAdd = if (!busy && templates != null && steps != null) ({ edit = "" }) else null) {
         item(key = "templates-heading") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        TextButton(onClick = onBack, enabled = !busy) { Text("‹ Zurück") }
+        TextButton(onClick = onBack, enabled = !busy) { BloomIcon("back"); Spacer(Modifier.width(6.dp)); Text("Zurück") }
         Text("Vorlagen", style = MaterialTheme.typography.headlineMedium)
         Text("Lernabläufe einmal erstellen und in mehreren Kapiteln verwenden.")
         if (templates == null || steps == null) CircularProgressIndicator()

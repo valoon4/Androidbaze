@@ -1,5 +1,7 @@
 package com.lernova.app.ui
 
+import com.lernova.app.ui.design.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -23,7 +25,7 @@ internal fun ScrollingList(addLabel: String? = null, onAdd: (() -> Unit)? = null
             if (onAdd != null) FloatingActionButton(onClick = onAdd,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).semantics {
                     contentDescription = addLabel ?: "Hinzufügen"
-                }) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+                }) { BloomIcon("add") }
         }
         notice()
     }
