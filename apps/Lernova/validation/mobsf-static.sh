@@ -4,11 +4,10 @@ APK=app/build/outputs/apk/debug/app-debug.apk
 OUT=app/build/security
 mkdir -p "$OUT"
 test -s "$APK"
-# Resolve and record exact image digest on the runner; pin reviewed digest after first scan.
-TAG=opensecurity/mobile-security-framework-mobsf:v4.6.6
-docker pull --platform linux/amd64 "$TAG"
-IMAGE=$(docker image inspect "$TAG" --format '{{index .RepoDigests 0}}')
-[[ "$IMAGE" =~ ^opensecurity/mobile-security-framework-mobsf@sha256:[a-f0-9]{64}$ ]]
+# MobSF v4.6.6; digest verified against run 46931068485 pull log and report artifact.
+IMAGE=opensecurity/mobile-security-framework-mobsf@sha256:1108d19cf0e1dd1350f049d94f39c64fa9c029f4b5f17ef1dc33b489a149371e
+docker pull --platform linux/amd64 "$IMAGE"
+docker image inspect "$IMAGE" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -Fx "$IMAGE" >/dev/null
 printf '%s\n' "$IMAGE" > "$OUT/mobsf-image.txt"
 KEY=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
 echo "::add-mask::$KEY"
