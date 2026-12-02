@@ -6,7 +6,13 @@ gradle.projectsEvaluated {
     app.tasks.register('exportAuditDependencies') {
         doLast {
             def all = [] as Set
-            def names = ['debugRuntimeClasspath','debugCompileClasspath','debugUnitTestRuntimeClasspath','debugAndroidTestRuntimeClasspath','releaseRuntimeClasspath','releaseCompileClasspath']
+            def required = ['debugRuntimeClasspath','debugCompileClasspath','debugUnitTestRuntimeClasspath','debugAndroidTestRuntimeClasspath','releaseRuntimeClasspath','releaseCompileClasspath']
+            def extra = app.configurations.findAll { cfg ->
+                def n = cfg.name.toLowerCase(java.util.Locale.ROOT)
+                cfg.canBeResolved && (n.contains('ksp') || n.endsWith('compileclasspath') || n.endsWith('runtimeclasspath') || n.contains('annotationprocessor'))
+            }.collect { it.name }
+            def names = (required + extra).unique().sort()
+            println('Audit configurations: ' + names.join(', '))
             names.each { name ->
                 def cfg = app.configurations.getByName(name)
                 cfg.incoming.resolutionResult.allComponents.each { c ->
@@ -25,6 +31,7 @@ gradle.projectsEvaluated {
                 }
             }
             if (all.isEmpty()) throw new GradleException('No dependencies resolved')
+            if (!all.any { it.name == 'androidx.room:room-compiler' }) throw new GradleException('KSP Room compiler missing from audit inventory')
             def out = new File(app.buildDir, 'audit-dependencies.json')
             out.parentFile.mkdirs()
             out.text = JsonOutput.prettyPrint(JsonOutput.toJson(all.toList().sort { it.name + ':' + it.version }))
