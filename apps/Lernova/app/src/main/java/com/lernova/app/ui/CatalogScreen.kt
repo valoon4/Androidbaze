@@ -1,6 +1,8 @@
 package com.lernova.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -47,6 +49,8 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
     var selectedChapter by rememberSaveable { mutableStateOf(initialRoute.chapterId) }
     var selected by rememberSaveable { mutableStateOf(initialRoute.moduleId) }
     var archived by rememberSaveable { mutableStateOf(initialRoute.archived) }
+    val draftStore = rememberDraftStore()
+    var baseline by rememberSaveable { mutableStateOf("") }
     var editor by rememberSaveable { mutableStateOf("") }
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable { mutableStateOf("") }
@@ -75,10 +79,12 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         }
     }
     fun editModule(m: ModuleEntity?) {
-        editId = m?.id; draft = m?.name ?: ""; color = m?.colorKey ?: "lavender"; icon = m?.iconKey ?: "book"; editor = "module"; error = null
+        editId = m?.id; baseline = m?.name.orEmpty(); color = m?.colorKey ?: "lavender"; icon = m?.iconKey ?: "book"; editor = "module"; error = null
+        draft = draftStore.read(DraftKeys.editor("module",null,editId),baseline) ?: baseline
     }
     fun editChapter(c: ChapterEntity?) {
-        editId = c?.id; draft = c?.title ?: ""; editor = "chapter"; error = null
+        editId = c?.id; baseline = c?.title.orEmpty(); editor = "chapter"; error = null
+        draft = draftStore.read(DraftKeys.editor("chapter",selected,editId),baseline) ?: baseline
     }
     fun back() { if (selectedChapter != null) selectedChapter = null else if (selected != null) selected = null else if (archived) archived = false else onExit() }
     BackHandler(enabled = true) { if (!busy) back() }
@@ -107,7 +113,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Archivstatus geändert",modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
                 TextButton(enabled=!busy,onClick={runAction({catalog.archive(id,previous)})}) { Text("Rückgängig") }
-                TextButton(enabled=!busy,onClick={undoArchive=null}) { Text("×") }
+                TextButton(enabled=!busy,onClick={undoArchive=null},modifier=Modifier.semantics { contentDescription = "Rückgängig-Hinweis schließen" }) { Text("×") }
             }
         }
         }) {
@@ -211,12 +217,16 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         TemplateBatchDialog(catalog, current.id, chapters.orEmpty().filter { it.moduleId == current.id }, creating = batch != "apply", onClose = { batch = "" }, initialTemplateId = if (batch == "standard") standard?.id else null)
     }
     if (editor.isNotEmpty()) {
-        val valid = draft.trim().isNotEmpty() && draft.trim().length <= 120
+        val draftKey = DraftKeys.editor(editor,if (editor == "chapter") selected else null,editId)
+        val currentMatches = modules != null && chapters != null && (if (editor == "module") editId == null || modules.orEmpty().any { it.id == editId && it.name == baseline } else current?.archived == false && (editId == null || chapters.orEmpty().any { it.id == editId && it.moduleId == selected && it.title == baseline }))
+        val valid = currentMatches && draft.trim().isNotEmpty() && draft.trim().length <= 120
         AlertDialog(onDismissRequest = { if (!busy) editor = "" },
             title = { Text(if (editor == "module") if (editId == null) "Neues Modul" else "Modul bearbeiten" else if (editId == null) "Neues Kapitel" else "Kapitel bearbeiten") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(value = draft, onValueChange = { draft = it }, label = { Text("Name") }, singleLine = true, isError = draft.length > 120, enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(value = draft, onValueChange = { draft = it; draftStore.write(draftKey,baseline,it) }, label = { Text("Name") }, singleLine = true, isError = draft.length > 120, enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
+                    Text("Entwurf lokal gesichert. Erst Speichern übernimmt den Namen.",style=MaterialTheme.typography.bodySmall)
+                    if (!currentMatches && modules != null && chapters != null) Text("Der ursprüngliche Eintrag ist nicht mehr verfügbar oder wurde geändert.",color=MaterialTheme.colorScheme.error)
                     if (editor == "module") {
                         Choice("Farbe", CatalogRules.colors, colorNames, color, !busy) { color = it }
                         Choice("Symbol", CatalogRules.icons, iconNames, icon, !busy) { icon = it }
@@ -226,9 +236,9 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
             },
             confirmButton = { TextButton(enabled = valid && !busy, onClick = {
                 val kind = editor; val id = editId; val name = draft; val parent = selected; val chosenColor = color; val chosenIcon = icon
-                runAction({ if (kind == "module") catalog.saveModule(id, name, chosenColor, chosenIcon) else catalog.saveChapter(checkNotNull(parent), id, name) }, { editor = "" })
+                runAction({ if (kind == "module") catalog.saveModule(id, name, chosenColor, chosenIcon) else catalog.saveChapter(checkNotNull(parent), id, name) }, { draftStore.clear(draftKey); editor = "" })
             }) { Text("Speichern") } },
-            dismissButton = { TextButton(enabled = !busy, onClick = { editor = "" }) { Text("Abbrechen") } }
+            dismissButton = { TextButton(enabled = !busy, onClick = { draftStore.clear(draftKey); editor = "" }) { Text("Verwerfen") } }
         )
     }
     if (confirm.isNotEmpty()) {
@@ -257,7 +267,7 @@ private fun OrderButton(text: String, description: String, enabled: Boolean, act
 internal fun MoreMenu(enabled: Boolean, actions: List<Pair<String, () -> Unit>>, label: String = "Mehr") {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, enabled = enabled) { Text(label) }
+        TextButton(onClick = { open = true }, enabled = enabled && actions.isNotEmpty()) { Text(label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { (label, action) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() }) }
         }

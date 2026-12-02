@@ -73,9 +73,10 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
                 }
             }
     }
-    if (edit != null && steps != null) {
+    if (edit != null && steps != null && templates != null) {
         val t = templates.orEmpty().firstOrNull { it.id == edit }
-        TemplateEditorDialog(catalog, t?.id, t?.title.orEmpty(), steps.orEmpty().filter { it.templateId == t?.id }.joinToString("\n") { it.title }, onClose = { edit = null })
+        if (edit == "" || t != null) TemplateEditorDialog(catalog, t?.id, t?.title.orEmpty(), steps.orEmpty().filter { it.templateId == t?.id }.joinToString("\n") { it.title }, onClose = { edit = null })
+        else LaunchedEffect(edit) { edit = null; error = "Vorlage nicht mehr verfügbar." }
     }
     if (delete != null) AlertDialog(onDismissRequest = { if (!busy) delete = null },
         title = { Text("Vorlage löschen?") },
@@ -94,31 +95,38 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
 }
 
 @Composable
-fun TemplateEditorDialog(catalog: ModuleCatalog, id: String?, initialName: String, initialText: String, onClose: () -> Unit) {
-    var name by rememberSaveable(id) { mutableStateOf(initialName) }
-    var raw by rememberSaveable(id) { mutableStateOf(initialText) }
+fun TemplateEditorDialog(catalog: ModuleCatalog, id: String?, initialName: String, initialText: String, onClose: () -> Unit, draftParent: String? = null) {
+    val draftStore = rememberDraftStore()
+    val key = DraftKeys.editor("template",draftParent,id)
+    val baseline = rememberSaveable(id,draftParent) { initialName.length.toString() + ":" + initialName + initialText }
+    val saved = remember(key,baseline) { draftStore.read(key,baseline)?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } }
+    var name by rememberSaveable(id,draftParent) { mutableStateOf(saved?.optString("name",initialName) ?: initialName) }
+    var raw by rememberSaveable(id,draftParent) { mutableStateOf(saved?.optString("raw",initialText) ?: initialText) }
+    fun persist(n: String,r: String) { draftStore.write(key,baseline,org.json.JSONObject().put("name",n).put("raw",r).toString()) }
+    val currentMatches = id == null || baseline == initialName.length.toString() + ":" + initialName + initialText
     var busy by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val parsed = runCatching { TemplateRules.lines(raw, StepRules.MAX_LENGTH) }
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text(if (id == null) "Neue Vorlage" else "Vorlage bearbeiten") },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, enabled = !busy)
-            OutlinedTextField(raw, { raw = it }, label = { Text("Ein Lernschritt pro Zeile") }, minLines = 4, maxLines = 8, enabled = !busy)
-            Text("Reihenfolge entspricht den Zeilen. Änderungen wirken nur auf zukünftige Kopien.")
+            OutlinedTextField(name, { name = it; persist(it,raw) }, label = { Text("Name") }, singleLine = true, enabled = !busy)
+            OutlinedTextField(raw, { raw = it; persist(name,it) }, label = { Text("Ein Lernschritt pro Zeile") }, minLines = 4, maxLines = 8, enabled = !busy)
+            Text("Entwurf lokal gesichert. Änderungen wirken erst nach Speichern auf zukünftige Kopien.")
+            if (!currentMatches) Text("Die ursprüngliche Vorlage wurde geändert.",color=MaterialTheme.colorScheme.error)
             if (parsed.isFailure) Text(parsed.exceptionOrNull()?.message.orEmpty(), color = MaterialTheme.colorScheme.error)
             if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         } },
-        confirmButton = { TextButton(enabled = !busy && name.trim().length in 1..120 && parsed.isSuccess, onClick = {
+        confirmButton = { TextButton(enabled = !busy && currentMatches && name.trim().length in 1..120 && parsed.isSuccess, onClick = {
             busy = true
             scope.launch {
-                try { catalog.saveTemplate(id,name,parsed.getOrThrow()); onClose() }
+                try { catalog.saveTemplate(id,name,parsed.getOrThrow()); draftStore.clear(key); onClose() }
                 catch (e: CancellationException) { throw e }
                 catch (e: Exception) { error = "Speichern fehlgeschlagen." }
                 finally { busy = false }
             }
         }) { Text("Speichern") } },
-        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Abbrechen") } })
+        dismissButton = { TextButton(enabled = !busy, onClick = { draftStore.clear(key); onClose() }) { Text("Verwerfen") } })
 }
 
 @Composable
@@ -128,7 +136,9 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
     val existing by catalog.steps.collectAsStateWithLifecycle(initialValue = null)
     var chosen by rememberSaveable { mutableStateOf(ArrayList(listOfNotNull(initialTemplateId))) }
     var targets by rememberSaveable { mutableStateOf(ArrayList(if (chapters.size == 1) chapters.map { it.id } else emptyList())) }
-    var names by rememberSaveable { mutableStateOf("") }
+    val draftStore = rememberDraftStore()
+    val namesKey = DraftKeys.editor("batch",moduleId,null)
+    var names by rememberSaveable { mutableStateOf(if (creating) draftStore.read(namesKey,"") ?: "" else "") }
     var skip by rememberSaveable { mutableStateOf(true) }
     var preview by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -146,7 +156,7 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text(if (preview) "Vorschau bestätigen" else if (creating) "Mehrere Kapitel erstellen" else "Vorlagen anwenden") },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!preview) {
-                if (creating) OutlinedTextField(names,{ names = it },label = { Text("Ein Kapitel pro Zeile") },minLines = 3,maxLines = 6,enabled = !busy)
+                if (creating) OutlinedTextField(names,{ names = it; draftStore.write(namesKey,"",it) },label = { Text("Ein Kapitel pro Zeile") },minLines = 3,maxLines = 6,enabled = !busy)
                 else {
                     Text("Zielkapitel")
                     TextButton(onClick = { targets = ArrayList(chapters.map { it.id }) }) { Text("Alle auswählen") }
@@ -179,7 +189,7 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
             busy = true
             scope.launch {
                 try {
-                    if (creating) catalog.createChapters(moduleId,parsed.getOrThrow(),chosen,skip,titles)
+                    if (creating) { catalog.createChapters(moduleId,parsed.getOrThrow(),chosen,skip,titles); draftStore.clear(namesKey) }
                     else catalog.applyTemplates(targets,chosen,skip,titles)
                     onClose()
                 } catch (e: CancellationException) { throw e }
@@ -187,7 +197,7 @@ fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List
                 finally { busy = false }
             }
         }) { Text(if (preview) "Bestätigen" else "Vorschau") } },
-        dismissButton = { TextButton(enabled = !busy, onClick = { if (preview) preview = false else onClose() }) { Text(if (preview) "Zurück" else "Abbrechen") } })
+        dismissButton = { TextButton(enabled = !busy, onClick = { if (preview) preview = false else { if (creating) draftStore.clear(namesKey); onClose() } }) { Text(if (preview) "Zurück" else "Abbrechen") } })
 }
 @Composable
 private fun Pick(label: String, checked: Boolean, change: (Boolean) -> Unit) {
