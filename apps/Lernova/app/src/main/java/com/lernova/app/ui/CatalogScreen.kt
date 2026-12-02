@@ -35,6 +35,8 @@ private fun symbol(key: String) = symbols[CatalogRules.icons.indexOf(key).coerce
 fun CatalogScreen(catalog: ModuleCatalog) {
     val modules by catalog.modules.collectAsStateWithLifecycle(initialValue = null)
     val chapters by catalog.chapters.collectAsStateWithLifecycle(initialValue = null)
+    var showTemplates by rememberSaveable { mutableStateOf(false) }
+    var batch by rememberSaveable { mutableStateOf("") }
     var selectedChapter by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var archived by rememberSaveable { mutableStateOf(false) }
@@ -73,6 +75,10 @@ fun CatalogScreen(catalog: ModuleCatalog) {
     LaunchedEffect(chapters, selectedChapter, selected) {
         if (chapters != null && selectedChapter != null && chapter == null) selectedChapter = null
     }
+    if (showTemplates) {
+        TemplatesScreen(catalog, onBack = { showTemplates = false })
+        return
+    }
     if (chapter != null && current != null) {
         key(chapter.id) {
             LearningStepsScreen(catalog, current, chapter, onBack = { selectedChapter = null })
@@ -97,7 +103,13 @@ fun CatalogScreen(catalog: ModuleCatalog) {
             if (m.archived) {
                 Text("Archiviertes Modul · Kapitel sind schreibgeschützt.")
                 Button(onClick = { runAction({ catalog.archive(m.id, false) }, { selected = null; archived = false }) }, enabled = !busy) { Text("Wiederherstellen") }
-            } else Button(onClick = { editChapter(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Kapitel hinzufügen") }
+            } else {
+                Button(onClick = { editChapter(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Kapitel hinzufügen") }
+                Row {
+                    TextButton(onClick = { batch = "create" }, enabled = !busy) { Text("Mehrere Kapitel") }
+                    TextButton(onClick = { batch = "apply" }, enabled = !busy && list.isNotEmpty()) { Text("Vorlagen anwenden") }
+                }
+            }
             if (list.isEmpty()) Text("Noch keine Kapitel. Plane dein erstes Thema.")
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(list, key = { _, c -> c.id }) { index, c ->
@@ -124,6 +136,7 @@ fun CatalogScreen(catalog: ModuleCatalog) {
             val list = modules.orEmpty().filter { it.archived == archived }
             if (!archived) {
                 Button(onClick = { editModule(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Neues Modul") }
+                TextButton(onClick = { showTemplates = true }, enabled = !busy) { Text("Vorlagen") }
                 TextButton(onClick = { archived = true }, enabled = !busy) { Text("Archiv (${modules.orEmpty().count { it.archived }})") }
             }
             if (list.isEmpty()) Text(if (archived) "Keine archivierten Module." else "Noch keine Module. Lege dein erstes Lernmodul an.")
@@ -153,6 +166,9 @@ fun CatalogScreen(catalog: ModuleCatalog) {
                 }
             }
         }
+    }
+    if (batch.isNotEmpty() && current != null && !current.archived) {
+        TemplateBatchDialog(catalog, current.id, chapters.orEmpty().filter { it.moduleId == current.id }, creating = batch == "create", onClose = { batch = "" })
     }
     if (editor.isNotEmpty()) {
         val valid = draft.trim().isNotEmpty() && draft.trim().length <= 120

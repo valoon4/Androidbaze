@@ -42,3 +42,5 @@ M2.2: PR #91 nach erfolgreichem Lauf 46753009001 gemergt; Nutzer akzeptiert vorl
 M3: erster Funktionsbuild 46754913639 vollständig grün; 16 Unit- und 2 Instrumentierungstests, 0 Fehler; OSV 226/0, Lint 0 Fehler/12 Versionswarnungen. APK bereitgestellt. Praktischer Geräte-/UX-Test und PR #92 Freigabe offen.
 
 M3: Nutzer meldet erfolgreichen Smartphone-Praxistest und genehmigt PR #92. Letzter CI-Lauf 46756742762 erfolgreich; PR #92 gemergt (da95e949f1f4b1a06bd3a50c7de588ec357cf272). M4 begonnen: individuelle Lernschritte CRUD, Reihenfolge, persistente Checkboxen, lokale Kapitelanzeige und Archivschutz implementiert; CI und Geräteabnahme offen.
+
+M4: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #93; CI 46759121919 vollständig erfolgreich, OSV 226/0, PR gemergt. M5 begonnen: Vorlagenverwaltung, Kopieren in mehrere Kapitel, Kombination, Stapelerstellung, Vorschau und Dublettenentscheidung implementiert. CI/UX offen.

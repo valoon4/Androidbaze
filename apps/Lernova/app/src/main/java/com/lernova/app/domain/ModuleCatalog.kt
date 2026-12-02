@@ -20,6 +20,8 @@ class ModuleCatalog(private val db: LernovaDatabase) {
     val modules = dao.observeAllModules()
     val chapters = dao.observeAllChapters()
     val steps = dao.observeAllSteps()
+    val templates = dao.observeTemplates()
+    val templateSteps = dao.observeAllTemplateSteps()
     suspend fun saveModule(id: String?, name: String, color: String, icon: String) = db.withTransaction {
         val title = CatalogRules.title(name)
         require(color in CatalogRules.colors && icon in CatalogRules.icons)
@@ -80,5 +82,48 @@ class ModuleCatalog(private val db: LernovaDatabase) {
         val current = dao.readSteps(chapterId).map { it.id }
         val next = CatalogRules.moved(current, id, offset)
         if (next != current) next.forEachIndexed { index, key -> check(dao.setStepOrder(key, index) == 1) }
+    }
+    suspend fun saveTemplate(id: String?, name: String, titles: List<String>) = db.withTransaction {
+        val title = CatalogRules.title(name)
+        require(titles.size <= TemplateRules.MAX_LINES)
+        val clean = titles.map(StepRules::title)
+        val key = id ?: TemplateEntity(title = title).let { dao.insertTemplate(it); it.id }
+        if (id != null) { check(dao.renameTemplate(key, title) == 1); dao.clearTemplateSteps(key) }
+        dao.insertTemplateSteps(clean.mapIndexed { i, text -> TemplateStepEntity(templateId = key, title = text, sortOrder = i) })
+    }
+    suspend fun deleteTemplate(id: String) = db.withTransaction { check(dao.deleteTemplate(id) == 1) }
+    private suspend fun templateTitles(ids: List<String>): List<String> {
+        require(ids.distinct().size == ids.size)
+        return ids.flatMap { id ->
+            checkNotNull(dao.findTemplate(id))
+            dao.readTemplateSteps(id).map { it.title }.also { require(it.isNotEmpty()) { "Leere Vorlage." } }
+        }
+    }
+    private suspend fun appendSteps(chapterId: String, titles: List<String>, skip: Boolean) {
+        requireWritableChapter(chapterId)
+        val existing = dao.readSteps(chapterId)
+        val newTitles = TemplateRules.append(existing.map { it.title }, titles, skip)
+        val start = Math.addExact(dao.maxStepOrder(chapterId), 1)
+        dao.insertSteps(newTitles.mapIndexed { i, text -> LearningStepEntity(chapterId = chapterId, title = StepRules.title(text), sortOrder = Math.addExact(start,i)) })
+    }
+    suspend fun applyTemplates(chapterIds: List<String>, templateIds: List<String>, skip: Boolean, expectedTitles: List<String>) = db.withTransaction {
+        require(chapterIds.isNotEmpty() && chapterIds.distinct().size == chapterIds.size && templateIds.isNotEmpty())
+        val titles = templateTitles(templateIds)
+        check(titles == expectedTitles) { "Vorlagen wurden geändert." }
+        chapterIds.forEach { appendSteps(it,titles,skip) }
+    }
+    suspend fun createChapters(moduleId: String, names: List<String>, templateIds: List<String>, skip: Boolean, expectedTitles: List<String>) = db.withTransaction {
+        check(dao.findModule(moduleId)?.archived == false)
+        require(names.isNotEmpty() && names.size <= TemplateRules.MAX_LINES)
+        val clean = names.map(CatalogRules::title)
+        val titles = templateTitles(templateIds)
+        check(titles == expectedTitles)
+        val existing = dao.readChapters(moduleId)
+        val start = Math.addExact(dao.maxChapterOrder(moduleId),1)
+        TemplateRules.append(existing.map { it.title },clean,skip).forEachIndexed { i, title ->
+            val chapter = ChapterEntity(moduleId = moduleId, title = title, sortOrder = Math.addExact(start,i))
+            dao.insertChapter(chapter)
+            appendSteps(chapter.id,titles,skip)
+        }
     }
 }

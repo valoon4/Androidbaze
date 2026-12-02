@@ -37,6 +37,8 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable { mutableStateOf("") }
     var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var apply by rememberSaveable { mutableStateOf(false) }
+    var saveAs by rememberSaveable { mutableStateOf(false) }
     val writable = !module.archived
     fun act(action: suspend () -> Unit, done: () -> Unit = {}) {
         if (busy || !writable) return
@@ -63,6 +65,10 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
             if (steps.isNotEmpty()) LinearProgressIndicator(progress = { completed.toFloat() / steps.size }, modifier = Modifier.fillMaxWidth().height(8.dp))
         }
         if (writable) Button(onClick = { edit(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Lernschritt hinzufügen") }
+        Row {
+            if (writable) TextButton(onClick = { apply = true }, enabled = !busy) { Text("Vorlage anwenden") }
+            TextButton(onClick = { saveAs = true }, enabled = !busy && steps.isNotEmpty()) { Text("Als Vorlage speichern") }
+        }
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         if (all == null) CircularProgressIndicator()
         else if (steps.isEmpty()) Text("Lege deinen ersten individuellen Lernschritt an.")
@@ -93,6 +99,8 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
             }
         }
     }
+    if (apply && writable) TemplateBatchDialog(catalog, module.id, listOf(chapter), creating = false, onClose = { apply = false })
+    if (saveAs) TemplateEditorDialog(catalog, null, chapter.title, steps.map { it.title }.joinToString("\n"), onClose = { saveAs = false })
     if (editing && writable) {
         AlertDialog(onDismissRequest = { if (!busy) editing = false },
             title = { Text(if (editId == null) "Neuer Lernschritt" else "Lernschritt bearbeiten") },

@@ -1,0 +1,173 @@
+package com.lernova.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lernova.app.data.ChapterEntity
+import com.lernova.app.domain.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+@Composable
+fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
+    val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
+    val steps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
+    var edit by rememberSaveable { mutableStateOf<String?>(null) }
+    var delete by rememberSaveable { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    BackHandler { if (!busy) onBack() }
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = onBack, enabled = !busy) { Text("‹ Zurück") }
+        Text("Vorlagen", style = MaterialTheme.typography.headlineMedium)
+        Text("Lernabläufe einmal erstellen und in mehreren Kapiteln verwenden.")
+        Button(onClick = { edit = "" }, modifier = Modifier.fillMaxWidth()) { Text("+ Neue Vorlage") }
+        if (templates == null || steps == null) CircularProgressIndicator()
+        else if (templates.orEmpty().isEmpty()) Text("Noch keine Vorlagen.")
+        if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(templates.orEmpty(), key = { it.id }) { t ->
+                val titles = steps.orEmpty().filter { it.templateId == t.id }
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(t.title, style = MaterialTheme.typography.titleMedium)
+                        Text(if (titles.isEmpty()) "Entwurf · keine Lernschritte" else "${titles.size} Lernschritte")
+                        Row {
+                            TextButton(onClick = { edit = t.id }, enabled = !busy && steps != null) { Text("Bearbeiten") }
+                            TextButton(onClick = { delete = t.id }, enabled = !busy) { Text("Löschen") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (edit != null && steps != null) {
+        val t = templates.orEmpty().firstOrNull { it.id == edit }
+        TemplateEditorDialog(catalog, t?.id, t?.title.orEmpty(), steps.orEmpty().filter { it.templateId == t?.id }.joinToString("\n") { it.title }, onClose = { edit = null })
+    }
+    if (delete != null) AlertDialog(onDismissRequest = { if (!busy) delete = null },
+        title = { Text("Vorlage löschen?") },
+        text = { Text("Bereits kopierte Lernschritte bleiben in deinen Kapiteln erhalten.") },
+        confirmButton = { TextButton(enabled = !busy, onClick = {
+            val id = delete ?: return@TextButton
+            busy = true
+            scope.launch {
+                try { catalog.deleteTemplate(id); delete = null }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { error = "Vorlage konnte nicht gelöscht werden."; delete = null }
+                finally { busy = false }
+            }
+        }) { Text("Löschen") } },
+        dismissButton = { TextButton(enabled = !busy, onClick = { delete = null }) { Text("Abbrechen") } })
+}
+
+@Composable
+fun TemplateEditorDialog(catalog: ModuleCatalog, id: String?, initialName: String, initialText: String, onClose: () -> Unit) {
+    var name by rememberSaveable(id) { mutableStateOf(initialName) }
+    var raw by rememberSaveable(id) { mutableStateOf(initialText) }
+    var busy by remember { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val parsed = runCatching { TemplateRules.lines(raw, StepRules.MAX_LENGTH) }
+    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text(if (id == null) "Neue Vorlage" else "Vorlage bearbeiten") },
+        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, enabled = !busy)
+            OutlinedTextField(raw, { raw = it }, label = { Text("Ein Lernschritt pro Zeile") }, minLines = 4, maxLines = 8, enabled = !busy)
+            Text("Reihenfolge entspricht den Zeilen. Änderungen wirken nur auf zukünftige Kopien.")
+            if (parsed.isFailure) Text(parsed.exceptionOrNull()?.message.orEmpty(), color = MaterialTheme.colorScheme.error)
+            if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
+        } },
+        confirmButton = { TextButton(enabled = !busy && name.trim().length in 1..120 && parsed.isSuccess, onClick = {
+            busy = true
+            scope.launch {
+                try { catalog.saveTemplate(id,name,parsed.getOrThrow()); onClose() }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { error = "Speichern fehlgeschlagen." }
+                finally { busy = false }
+            }
+        }) { Text("Speichern") } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Abbrechen") } })
+}
+
+@Composable
+fun TemplateBatchDialog(catalog: ModuleCatalog, moduleId: String, chapters: List<ChapterEntity>, creating: Boolean, onClose: () -> Unit) {
+    val templates by catalog.templates.collectAsStateWithLifecycle(initialValue = null)
+    val steps by catalog.templateSteps.collectAsStateWithLifecycle(initialValue = null)
+    val existing by catalog.steps.collectAsStateWithLifecycle(initialValue = null)
+    var chosen by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var targets by rememberSaveable { mutableStateOf(ArrayList(if (chapters.size == 1) chapters.map { it.id } else emptyList())) }
+    var names by rememberSaveable { mutableStateOf("") }
+    var skip by rememberSaveable { mutableStateOf(true) }
+    var preview by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val parsed = runCatching { TemplateRules.lines(names,120) }
+    val titles = chosen.flatMap { id -> steps.orEmpty().filter { it.templateId == id }.map { it.title } }
+    val valid = templates != null && steps != null && existing != null && chosen.all { id -> templates.orEmpty().any { it.id == id } && steps.orEmpty().any { it.templateId == id } } &&
+        if (creating) parsed.getOrNull()?.isNotEmpty() == true else chosen.isNotEmpty() && targets.isNotEmpty() && targets.all { id -> chapters.any { it.id == id } }
+    val newChapters = TemplateRules.append(chapters.map { it.title }, parsed.getOrDefault(emptyList()),skip)
+    val count = if (creating) newChapters.size * TemplateRules.append(emptyList(),titles,skip).size else targets.sumOf { id -> TemplateRules.append(existing.orEmpty().filter { it.chapterId == id }.map { it.title },titles,skip).size }
+    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text(if (preview) "Vorschau bestätigen" else if (creating) "Mehrere Kapitel erstellen" else "Vorlagen anwenden") },
+        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!preview) {
+                if (creating) OutlinedTextField(names,{ names = it },label = { Text("Ein Kapitel pro Zeile") },minLines = 3,maxLines = 6,enabled = !busy)
+                else {
+                    Text("Zielkapitel")
+                    TextButton(onClick = { targets = ArrayList(chapters.map { it.id }) }) { Text("Alle auswählen") }
+                    chapters.forEach { c -> Pick(c.title,c.id in targets) { targets = ArrayList(if (it) targets + c.id else targets - c.id) } }
+                }
+                Text(if (creating) "Vorlagen (optional)" else "Vorlagen in gewünschter Reihenfolge auswählen")
+                templates.orEmpty().forEach { t ->
+                    val n = steps.orEmpty().count { it.templateId == t.id }
+                    if (n > 0) Pick("${t.title} · $n Schritte" + if (t.id in chosen) " · Nr. ${chosen.indexOf(t.id)+1}" else "",t.id in chosen) { chosen = ArrayList(if (it) chosen + t.id else chosen - t.id) }
+                }
+                if (templates.orEmpty().isEmpty()) Text("Keine Vorlagen vorhanden.")
+                Pick("Gleiche Namen / Lernschritte überspringen",skip) { skip = it }
+                if (creating && parsed.isFailure) Text(parsed.exceptionOrNull()?.message.orEmpty(), color = MaterialTheme.colorScheme.error)
+            } else {
+                Text(if (creating) "${newChapters.size} neue Kapitel · $count neue Lernschritte" else "${targets.size} Zielkapitel · $count neue Lernschritte")
+                Text("Bestehende Lernschritte und Abhakzustände bleiben unverändert.")
+                Text(if (skip) "Exakt gleiche Titel werden übersprungen." else "Gleiche Titel werden ausdrücklich beibehalten.")
+                if (creating) newChapters.forEach { Text("• $it") }
+                else chapters.filter { it.id in targets }.forEach { Text("• ${it.title}") }
+                if (titles.isNotEmpty()) Text("Lernschritte aus Vorlagen:", style = MaterialTheme.typography.titleSmall)
+                titles.forEach { Text("• $it") }
+            }
+            if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
+        } },
+        confirmButton = { TextButton(enabled = valid && !busy, onClick = {
+            if (!preview) { preview = true; return@TextButton }
+            busy = true
+            scope.launch {
+                try {
+                    if (creating) catalog.createChapters(moduleId,parsed.getOrThrow(),chosen,skip,titles)
+                    else catalog.applyTemplates(targets,chosen,skip,titles)
+                    onClose()
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) { error = "Vorgang fehlgeschlagen. Es wurden keine Teildaten gespeichert."; preview = false }
+                finally { busy = false }
+            }
+        }) { Text(if (preview) "Bestätigen" else "Vorschau") } },
+        dismissButton = { TextButton(enabled = !busy, onClick = { if (preview) preview = false else onClose() }) { Text(if (preview) "Zurück" else "Abbrechen") } })
+}
+@Composable
+private fun Pick(label: String, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Checkbox, onValueChange = change), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked, onCheckedChange = null)
+        Text(label, modifier = Modifier.weight(1f).padding(start = 8.dp))
+    }
+}
