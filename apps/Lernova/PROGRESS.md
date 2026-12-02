@@ -46,3 +46,5 @@ M3: Nutzer meldet erfolgreichen Smartphone-Praxistest und genehmigt PR #92. Letz
 M4: Nutzer meldet erfolgreichen Praxistest und genehmigt PR #93; CI 46759121919 vollständig erfolgreich, OSV 226/0, PR gemergt. M5 begonnen: Vorlagenverwaltung, Kopieren in mehrere Kapitel, Kombination, Stapelerstellung, Vorschau und Dublettenentscheidung implementiert. CI/UX offen.
 
 M5 erster CI-Lauf 46863754980 vollständig erfolgreich, OSV 226/0. Standardvorlage und Schnellzugriff implementiert, zweiter CI-Lauf ausstehend.
+
+M5: vollständiger zweiter CI-Lauf 46865040549 erfolgreich, 24 Unit-/5 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/13 Warnungen. Standardvorlagen-Persistenztest bestanden. APK bereitgestellt. UI-/Prozessneustart-Praxistest und PR #94 Freigabe offen; Dokumentationscommit erneut zu validieren.

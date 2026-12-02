@@ -48,3 +48,5 @@ M3 abgeschlossen und Nutzerabnahme dokumentiert. M4: Lernschrittverwaltung und C
 M4 erfolgreich abgenommen und gemergt. M5: Vorlagen-CRUD, Mehrfachanwendung, Kapitellisten per Zeilen, Vorschau, Archivschutz und atomare Kopien mit Tests.
 
 M5: persönliche Standardvorlage, Schnellzugriff, persistente Auswahl und Grenzen für große Stapel ergänzt.
+
+M5 vollständig CI-validiert: 29 automatisierte Tests bestanden, OSV ohne Funde, Standardvorlagen-Test erfolgreich. Keine blockierenden Buildfehler; Praxistest offen.
