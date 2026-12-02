@@ -1,6 +1,14 @@
 package com.lernova.app.ui.design
 
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,6 +20,7 @@ import com.lernova.app.domain.*
 import com.lernova.app.ui.DashboardScreen
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,6 +45,56 @@ class BloomDashboardUiTest {
             // Navigation preference only; never clear or modify the user's learning database.
             prefs.saveRoute(oldRoute)
         }
+    }
+
+    @Test fun actualRingPixelsShowModuleAllocationAndCompletionInBothThemes() {
+        val a = ModuleEntity(id="ring-a",name="A",colorKey="lavender")
+        val b = ModuleEntity(id="ring-b",name="B",colorKey="mint")
+        val chapters = listOf(a,b).map { ChapterEntity(id=it.id+"-c",moduleId=it.id,title=it.name) }
+        fun data(doneB: Int): Dashboard {
+            val steps = listOf(a,b).flatMap { m ->
+                List(4) { i -> LearningStepEntity(id=m.id+i,chapterId=m.id+"-c",
+                    title="Step "+i,completed=i < if(m.id==a.id) 2 else doneB) }
+            }
+            return DashboardRules.calculate(listOf(a,b),chapters,steps)
+        }
+        val state = mutableStateOf(data(0))
+        val dark = mutableStateOf(false)
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                BloomTheme(dark.value) {
+                    Box(Modifier.width(210.dp).testTag("ring-render")) { BloomProgressRing(state.value) }
+                }
+            }
+        }
+        fun verify(isDark: Boolean, doneB: Boolean) {
+            val pixels = compose.onNodeWithTag("ring-render").captureToImage().toPixelMap()
+            val center = (pixels.width - 1) / 2.0
+            val radius = pixels.width * (1.0 - 14.0 / 210.0) / 2.0
+            fun sample(degrees: Double, expected: Long) {
+                val angle = Math.toRadians(degrees)
+                val x = (center + radius * kotlin.math.cos(angle)).toInt()
+                val y = (center + radius * kotlin.math.sin(angle)).toInt()
+                val actual = pixels[x,y].toArgb()
+                for (shift in listOf(0,8,16)) {
+                    val diff = kotlin.math.abs(((actual shr shift) and 255) - ((expected shr shift).toInt() and 255))
+                    assertTrue("Unexpected ring pixel at "+degrees+" channel "+shift+" diff "+diff,diff <= 3)
+                }
+            }
+            val first = BloomTokens.module("lavender")
+            val second = BloomTokens.module("mint")
+            sample(-45.0,first.progress(isDark))
+            sample(45.0,first.ringOpen(isDark))
+            sample(135.0,if(doneB) second.progress(isDark) else second.ringOpen(isDark))
+            sample(225.0,second.ringOpen(isDark))
+        }
+        verify(false,false)
+        compose.runOnIdle { state.value=data(2) }
+        verify(false,true)
+        compose.runOnIdle { dark.value=true }
+        verify(true,true)
+        compose.runOnIdle { state.value=data(0) }
+        verify(true,false)
     }
 
     @Test fun realDashboardSearchFilterAndModuleClick() {

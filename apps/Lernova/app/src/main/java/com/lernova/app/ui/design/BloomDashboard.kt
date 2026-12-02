@@ -65,9 +65,18 @@ internal fun BloomProgressRing(data: Dashboard) {
                         val top = Offset(width / 2f, width / 2f)
                         val bounds = Size(size.width - width, size.height - width)
                         drawArc(track, -90f, 360f, false, top, bounds, style = Stroke(width))
+                        // Draw all module allocations first, then their completed portions.
                         arcs.forEach { arc ->
-                            drawArc(Color(BloomTokens.module(arc.colorKey).progress(dark)),
-                                arc.startDegrees, arc.sweepDegrees, false, top, bounds, style = Stroke(width))
+                            if (arc.totalSweepDegrees > 0f) {
+                                drawArc(Color(BloomTokens.module(arc.colorKey).ringOpen(dark)),
+                                    arc.startDegrees, arc.totalSweepDegrees, false, top, bounds, style = Stroke(width))
+                            }
+                        }
+                        arcs.forEach { arc ->
+                            if (arc.completedSweepDegrees > 0f) {
+                                drawArc(Color(BloomTokens.module(arc.colorKey).progress(dark)),
+                                    arc.startDegrees, arc.completedSweepDegrees, false, top, bounds, style = Stroke(width))
+                            }
                         }
                     }
                 }
@@ -97,6 +106,7 @@ internal fun BloomDashboardHero(data: Dashboard) {
             Text("Dein Lernfortschritt", style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.fillMaxWidth())
             BloomProgressRing(data)
+            if (data.progress.total > 0L) BloomRingLegend()
             Text(
                 if (data.progress.total == 0L) "Noch nicht geplant"
                 else "${data.progress.completed} von ${data.progress.total} Lernschritten erledigt",
@@ -112,6 +122,33 @@ internal fun BloomDashboardHero(data: Dashboard) {
                 style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             BloomMetrics(data)
+        }
+    }
+}
+
+@Composable
+private fun BloomRingLegend() {
+    val dark = LocalBloomDark.current
+    val accent = BloomTokens.module("lavender")
+    // Text is the non-color alternative; exact counts remain on each module card.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Segmentgröße = Anzahl der Lernschritte", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).background(Color(accent.progress(dark)), RoundedCornerShape(3.dp)))
+                Spacer(Modifier.width(6.dp))
+                Text("Erledigt", style = MaterialTheme.typography.bodySmall)
+            }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).background(Color(accent.ringOpen(dark)), RoundedCornerShape(3.dp)))
+                Spacer(Modifier.width(6.dp))
+                Text("Offen", style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -172,7 +209,7 @@ internal fun BloomModuleCard(module: ModuleProgress, onClick: () -> Unit) {
             }
             if (progress.total > 0L) {
                 LinearProgressIndicator(progress = { (progress.completed.toDouble() / progress.total).toFloat() },
-                    modifier = Modifier.fillMaxWidth().height(8.dp), color = accent, trackColor = colors.surfaceVariant)
+                    modifier = Modifier.fillMaxWidth().height(8.dp), color = accent, trackColor = Color(BloomTokens.module(module.module.colorKey).ringOpen(LocalBloomDark.current)))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(module.status, style = MaterialTheme.typography.labelMedium,
                         color = if (module.complete) Color(BloomTokens.colors(LocalBloomDark.current).success) else colors.onSurfaceVariant,
