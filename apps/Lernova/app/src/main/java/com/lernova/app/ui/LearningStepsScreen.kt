@@ -2,6 +2,9 @@ package com.lernova.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.lernova.app.domain.DraftKeys
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
@@ -37,6 +40,8 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val draftStore = rememberDraftStore()
+    var baseline by rememberSaveable { mutableStateOf("") }
     var editing by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by rememberSaveable { mutableStateOf("") }
@@ -60,7 +65,7 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
         }
     }
     fun edit(step: LearningStepEntity?) {
-        editId = step?.id; draft = step?.title.orEmpty(); error = null; editing = true
+        editId = step?.id; baseline = step?.title.orEmpty(); draft = draftStore.read(DraftKeys.editor("step",chapter.id,editId),baseline) ?: baseline; error = null; editing = true
     }
     BackHandler { if (!busy) onBack() }
     ScrollingList(addLabel = "Lernschritt hinzufügen", onAdd = if (writable && !busy && all != null) ({ edit(null) }) else null, notice = {
@@ -71,7 +76,7 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
                     val action=undo ?: return@TextButton
                     act(action) { undo=null }
                 }) { Text("Rückgängig") }
-                TextButton(onClick={undo=null},enabled=!busy) { Text("×") }
+                TextButton(onClick={undo=null},enabled=!busy,modifier=Modifier.semantics { contentDescription = "Rückgängig-Hinweis schließen" }) { Text("×") }
             }
         }
     }) {
@@ -125,20 +130,24 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
             }
     }
     if (apply && writable) TemplateBatchDialog(catalog, module.id, listOf(chapter), creating = false, onClose = { apply = false; quick = false; undo = null }, initialTemplateId = if (quick) standard?.id else null)
-    if (saveAs) TemplateEditorDialog(catalog, null, chapter.title, steps.map { it.title }.joinToString("\n"), onClose = { saveAs = false })
+    if (saveAs) TemplateEditorDialog(catalog, null, chapter.title, steps.map { it.title }.joinToString("\n"), onClose = { saveAs = false }, draftParent = chapter.id)
     if (editing && writable) {
+        val draftKey = DraftKeys.editor("step",chapter.id,editId)
+        val currentMatches = all != null && (editId == null || steps.any { it.id == editId && it.title == baseline })
         AlertDialog(onDismissRequest = { if (!busy) editing = false },
             title = { Text(if (editId == null) "Neuer Lernschritt" else "Lernschritt bearbeiten") },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = draft, onValueChange = { draft = it }, label = { Text("Lernschritt") }, minLines = 2, maxLines = 5, enabled = !busy, isError = draft.trim().length > StepRules.MAX_LENGTH, modifier = Modifier.fillMaxWidth())
+            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = draft, onValueChange = { draft = it; draftStore.write(draftKey,baseline,it) }, label = { Text("Lernschritt") }, minLines = 2, maxLines = 5, enabled = !busy, isError = draft.trim().length > StepRules.MAX_LENGTH, modifier = Modifier.fillMaxWidth())
                 Text("${draft.trim().length} / ${StepRules.MAX_LENGTH}", style = MaterialTheme.typography.bodySmall)
+                Text("Entwurf lokal gesichert. Erst Speichern übernimmt den Lernschritt.",style=MaterialTheme.typography.bodySmall)
+                if (!currentMatches && all != null) Text("Der ursprüngliche Lernschritt wurde geändert oder gelöscht.",color=MaterialTheme.colorScheme.error)
                 if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
             } },
-            confirmButton = { TextButton(enabled = !busy && draft.isNotBlank() && draft.trim().length <= StepRules.MAX_LENGTH, onClick = {
+            confirmButton = { TextButton(enabled = !busy && currentMatches && draft.isNotBlank() && draft.trim().length <= StepRules.MAX_LENGTH, onClick = {
                 val id = editId; val name = draft
-                act({ catalog.saveStep(chapter.id, id, name) }, { editing = false })
+                act({ catalog.saveStep(chapter.id, id, name) }, { draftStore.clear(draftKey); editing = false })
             }) { Text("Speichern") } },
-            dismissButton = { TextButton(enabled = !busy, onClick = { editing = false }) { Text("Abbrechen") } })
+            dismissButton = { TextButton(enabled = !busy, onClick = { draftStore.clear(draftKey); editing = false }) { Text("Verwerfen") } })
     }
     if (deleteId != null && writable) {
         val id = deleteId.orEmpty()

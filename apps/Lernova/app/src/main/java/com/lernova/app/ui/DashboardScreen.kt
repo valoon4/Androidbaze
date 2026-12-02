@@ -4,6 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,9 +75,9 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
     }
     if (settings) AlertDialog(onDismissRequest = { settings = false },
         title = { Text("Erscheinungsbild") },
-        text = { Column {
+        text = { Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
             listOf(Appearance.SYSTEM to "Systemeinstellung",Appearance.LIGHT to "Hell",Appearance.DARK to "Dunkel").forEach { (value,label) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { preferences.setAppearance(value) },verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected=appearance == value,role=Role.RadioButton,onClick={ preferences.setAppearance(value) }),verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = appearance == value,onClick = null)
                     Text(label,Modifier.padding(start = 12.dp))
                 }
@@ -147,7 +152,7 @@ private fun Metric(value: String, label: String) {
 fun SpectrumRing(data: Dashboard) {
     val segments = remember(data) { DashboardRules.segments(data) }
     val track = MaterialTheme.colorScheme.surfaceVariant
-    Box(Modifier.size(210.dp).semantics { contentDescription = "Gesamtfortschritt: ${data.progress.completed} von ${data.progress.total} Lernschritten" }, contentAlignment = Alignment.Center) {
+    Box(Modifier.widthIn(max=210.dp).fillMaxWidth().aspectRatio(1f).semantics { contentDescription = "Gesamtfortschritt: ${data.progress.completed} von ${data.progress.total} Lernschritten" }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val width = 18.dp.toPx()
             val inset = width/2

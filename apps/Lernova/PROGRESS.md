@@ -64,3 +64,5 @@ M7.2: Nutzer meldet erfolgreichen Praxistest und genehmigt #97; 23/24 Checkliste
 M7.3 CI 46897008326 erfolgreich (alle Schritte), OSV 226/0. M7.3.1 verbindlich aufgenommen und implementiert, gemeinsame Scrolllisten, kompakte Aktionen, FAB, sichtbarer Undo-Hinweis außerhalb Scrollliste. Neuer CI-Lauf ausstehend.
 
 M7.3 + M7.3.1: CI 46898838072 erfolgreich, 46 Unit-/8 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/15 Warnungen. APK extrahiert, vier Artefaktprüfsummen verifiziert. Praktische gemeinsame Abnahme offen; PR #98 offen, Dokumentationscommit erneut zu validieren.
+
+M7.3/M7.3.1: Nutzer meldet erfolgreiche gemeinsame Praxistests und genehmigt #98; CI 46900365290 vollständig erfolgreich, OSV 226/0, Merge 0105fd89ae4d2ac0e3b2d5e40b0e7ae3165c4d32. M7.4 erste Implementierung: persistente Texteingabeentwürfe, Baseline-Prüfung, scrollbare Editoren, Radio-/Löschsemantik und responsiver Ring. CI/physische Abnahme offen.
