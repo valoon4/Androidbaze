@@ -142,4 +142,56 @@ class ModuleCatalog(private val db: LernovaDatabase, private val preference: Def
             appendSteps(chapter.id,titles,skip)
         }
     }
+    // Undo restores only the explicitly captured change, never a whole database snapshot.
+    suspend fun restoreStep(step: LearningStepEntity) = db.withTransaction {
+        requireWritableChapter(step.chapterId)
+        check(dao.findStep(step.id) == null)
+        val current = dao.readSteps(step.chapterId)
+        val position = current.indexOfFirst { it.sortOrder >= step.sortOrder }.let { if (it < 0) current.size else it }
+        dao.insertSteps(listOf(step))
+        current.toMutableList().apply { add(position,step) }.forEachIndexed { index, item ->
+            check(dao.setStepOrder(item.id,index) == 1)
+        }
+    }
+    suspend fun undoCompletion(chapterId: String, id: String, expected: Boolean, previous: Boolean) = db.withTransaction {
+        requireWritableChapter(chapterId)
+        requireStep(chapterId,id)
+        check(dao.findStep(id)?.completed == expected)
+        check(dao.setCompleted(id,previous) == 1)
+    }
+    suspend fun duplicateStep(chapterId: String, id: String) = db.withTransaction {
+        requireWritableChapter(chapterId); requireStep(chapterId,id)
+        val source = checkNotNull(dao.findStep(id))
+        dao.insertSteps(listOf(LearningStepEntity(chapterId=chapterId,title=source.title,sortOrder=Math.addExact(dao.maxStepOrder(chapterId),1))))
+    }
+    suspend fun duplicateChapter(moduleId: String, id: String) = db.withTransaction {
+        check(dao.findModule(moduleId)?.archived == false)
+        val source = checkNotNull(dao.findChapter(id))
+        check(source.moduleId == moduleId)
+        val copy = ChapterEntity(moduleId=moduleId,title=CopyRules.name(source.title),sortOrder=Math.addExact(dao.maxChapterOrder(moduleId),1))
+        dao.insertChapter(copy)
+        dao.insertSteps(dao.readSteps(id).mapIndexed { index,s -> LearningStepEntity(chapterId=copy.id,title=s.title,sortOrder=index) })
+    }
+    suspend fun duplicateModule(id: String) = db.withTransaction {
+        val source = checkNotNull(dao.findModule(id))
+        val copy = ModuleEntity(name=CopyRules.name(source.name),colorKey=source.colorKey,iconKey=source.iconKey,sortOrder=Math.addExact(dao.maxModuleOrder(),1))
+        dao.insertModule(copy)
+        dao.readChapters(id).forEachIndexed { index,c ->
+            val chapter = ChapterEntity(moduleId=copy.id,title=c.title,sortOrder=index)
+            dao.insertChapter(chapter)
+            dao.insertSteps(dao.readSteps(c.id).mapIndexed { i,s -> LearningStepEntity(chapterId=chapter.id,title=s.title,sortOrder=i) })
+        }
+    }
+    suspend fun duplicateTemplate(id: String) = db.withTransaction {
+        val source = checkNotNull(dao.findTemplate(id))
+        val copy = TemplateEntity(title=CopyRules.name(source.title))
+        dao.insertTemplate(copy)
+        dao.insertTemplateSteps(dao.readTemplateSteps(id).mapIndexed { index,s -> TemplateStepEntity(templateId=copy.id,title=s.title,sortOrder=index) })
+    }
+    suspend fun deleteStepWithSnapshot(chapterId: String, id: String): LearningStepEntity = db.withTransaction {
+        requireWritableChapter(chapterId); requireStep(chapterId,id)
+        val snapshot = checkNotNull(dao.findStep(id))
+        check(dao.deleteStep(id) == 1)
+        snapshot
+    }
 }

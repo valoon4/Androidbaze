@@ -58,3 +58,5 @@ M6: Nutzer bestätigt erfolgreichen Praxistest, 24/24 Checklistenpunkte markiert
 M7.1: Nutzer meldet erfolgreichen Praxistest (20/20 abgehakt) und genehmigt #96; CI 46872419547 für 4eb4db8709cc6b28e27e484959385a8dc61882bb erfolgreich, OSV 226/0, Merge 10744f88ed1e52d663715a119a942ca304269a57. M7.2 Suche/Filter implementiert, CI und Geräteabnahme offen.
 
 M7.2: CI 46875972308 erfolgreich, 42 Unit- und 7 Instrumentierungstests bestanden, OSV 226/0, Lint 0 Fehler/15 Warnungen. APK extrahiert und Artefaktprüfsummen verifiziert. Praktische Suche/Filter/Dashboard-Abnahme offen. PR #97 offen, Dokumentationscommit erneut zu validieren.
+
+M7.2: Nutzer meldet erfolgreichen Praxistest und genehmigt #97; 23/24 Checklistenpunkte markiert, Mehrwortsuche unmarkiert (automatisierter Test vorhanden). CI 46894509111 erfolgreich, OSV 226/0, Merge 26f92565cabe8fe9de22c2c38b44796ccd08c472. M7.3 erste Implementierung: Kopien, Schritt-Undo, Archiv-Undo und Einklappen; CI offen.

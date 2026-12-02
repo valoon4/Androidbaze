@@ -55,6 +55,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
     var confirm by rememberSaveable { mutableStateOf("") }
     var confirmId by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var undoArchive by remember { mutableStateOf<Pair<String,Boolean>?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val current = modules?.firstOrNull { it.id == selected }
@@ -67,7 +68,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         busy = true
         error = null
         scope.launch {
-            try { action(); done() }
+            try { action(); undoArchive=null; done() }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { error = "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen." }
             finally { busy = false }
@@ -103,6 +104,13 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         Spacer(Modifier.height(8.dp))
         if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { Text("‹ Zurück") }
         Text(current?.name ?: if (archived) "Archiv" else "Meine Module", style = MaterialTheme.typography.headlineMedium)
+        undoArchive?.let { (id,previous) ->
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Archivstatus geändert",modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
+                TextButton(enabled=!busy,onClick={runAction({catalog.archive(id,previous)})}) { Text("Rückgängig") }
+                TextButton(enabled=!busy,onClick={undoArchive=null}) { Text("×") }
+            }
+        }
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         if (modules == null || chapters == null || metrics == null) {
             CircularProgressIndicator()
@@ -120,7 +128,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
             moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
             if (m.archived) {
                 Text("Archiviertes Modul · Kapitel sind schreibgeschützt.")
-                Button(onClick = { runAction({ catalog.archive(m.id, false) }, { selected = null; archived = false }) }, enabled = !busy) { Text("Wiederherstellen") }
+                Button(onClick = { runAction({ catalog.archive(m.id, false) }, { selected = null; archived = false; undoArchive=m.id to true }) }, enabled = !busy) { Text("Wiederherstellen") }
             } else {
                 Button(onClick = { editChapter(null) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("+ Kapitel hinzufügen") }
                 Row {
@@ -148,7 +156,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                                 TextButton(onClick = { editChapter(c) }, enabled = !busy) { Text("Bearbeiten") }
                                 OrderButton("↑", "Kapitel nach oben", !busy && !filtered && index > 0) { runAction({ catalog.moveChapter(m.id, c.id, -1) }) }
                                 OrderButton("↓", "Kapitel nach unten", !busy && !filtered && index < list.lastIndex) { runAction({ catalog.moveChapter(m.id, c.id, 1) }) }
-                                MoreMenu(!busy, listOf("Löschen" to { confirm = "chapter"; confirmId = c.id }))
+                                MoreMenu(!busy, listOf("Duplizieren" to { runAction({ catalog.duplicateChapter(m.id,c.id) }) }, "Löschen" to { confirm = "chapter"; confirmId = c.id }))
                             }
                         }
                     }
@@ -185,7 +193,8 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                                 OrderButton("↓", "Modul nach unten", !busy && !filtered && index < list.lastIndex) { runAction({ catalog.moveModule(m.id, 1) }) }
                                 MoreMenu(!busy, listOf(
                                     "Bearbeiten" to { editModule(m) },
-                                    (if (m.archived) "Wiederherstellen" else "Archivieren") to { runAction({ catalog.archive(m.id, !m.archived) }) },
+                                    "Duplizieren" to { runAction({ catalog.duplicateModule(m.id) }) },
+                                    (if (m.archived) "Wiederherstellen" else "Archivieren") to { runAction({ catalog.archive(m.id, !m.archived) }, { undoArchive=m.id to m.archived }) },
                                     "Löschen" to { confirm = "module"; confirmId = m.id }
                                 ))
                             }

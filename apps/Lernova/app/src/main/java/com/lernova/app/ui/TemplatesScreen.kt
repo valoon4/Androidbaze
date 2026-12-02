@@ -56,6 +56,15 @@ fun TemplatesScreen(catalog: ModuleCatalog, onBack: () -> Unit) {
                                 finally { busy = false }
                             }
                         }) { Text(if (defaultId == t.id) "Standard entfernen" else "Als Standard festlegen") }
+                        TextButton(enabled=!busy,onClick={
+                            busy=true
+                            scope.launch {
+                                try { catalog.duplicateTemplate(t.id) }
+                                catch (e: CancellationException) { throw e }
+                                catch (e: Exception) { error="Vorlage konnte nicht dupliziert werden." }
+                                finally { busy=false }
+                            }
+                        }) { Text("Duplizieren") }
                         Row {
                             TextButton(onClick = { edit = t.id }, enabled = !busy && steps != null) { Text("Bearbeiten") }
                             TextButton(onClick = { delete = t.id }, enabled = !busy) { Text("Löschen") }
