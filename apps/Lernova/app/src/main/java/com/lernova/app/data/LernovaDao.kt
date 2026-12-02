@@ -56,4 +56,16 @@ interface LernovaDao {
     suspend fun readModules(archived: Boolean): List<ModuleEntity>
     @Query("SELECT * FROM chapters WHERE moduleId = :moduleId ORDER BY sortOrder, id")
     suspend fun readChapters(moduleId: String): List<ChapterEntity>
+    @Query("SELECT * FROM learning_steps ORDER BY sortOrder, id")
+    fun observeAllSteps(): Flow<List<LearningStepEntity>>
+    @Query("SELECT * FROM learning_steps WHERE id = :id")
+    suspend fun findStep(id: String): LearningStepEntity?
+    @Query("SELECT COALESCE(MAX(sortOrder), -1) FROM learning_steps WHERE chapterId = :chapterId")
+    suspend fun maxStepOrder(chapterId: String): Int
+    @Query("UPDATE learning_steps SET title = :title WHERE id = :id")
+    suspend fun renameStep(id: String, title: String): Int
+    @Query("UPDATE learning_steps SET sortOrder = :order WHERE id = :id")
+    suspend fun setStepOrder(id: String, order: Int): Int
+    @Query("DELETE FROM learning_steps WHERE id = :id")
+    suspend fun deleteStep(id: String): Int
 }

@@ -30,3 +30,5 @@ M2.2: Android-Build, Gradle-Unit-Tests, Lint, Schemaerzeugung, APK-Signatur und 
 M2.2: vollständiges CI-Gate in Lauf 46750974541 bestanden, inklusive OSV ohne Funde. Restpunkte: physische Installation, Wrapper-JAR dauerhaft versionieren bzw. Bootstrap ausdrücklich akzeptieren, Nutzerfreigabe PR #91. Keine vollständige APK-Sicherheitsfreigabe.
 
 M2.2 abgeschlossen nach Nutzerfreigabe PR #91 (CI erfolgreich, Bootstrap vorläufig akzeptiert). M3 begonnen: CRUD, Sortierung, Archiv, lokaler Katalog. M3-Abnahme nach CI und praktischer UX-Prüfung; M4–M9 unverändert.
+
+M3 abgeschlossen: erfolgreicher Nutzer-Praxistest und CI, PR #92 gemergt. M4 begonnen: Lernschritte/Checklisten. M7 verbindlich ergänzen: eigene persistente Erscheinungsbild-Einstellung mit System (Standard), Hell, Dunkel, unabhängig vom System bei manueller Wahl; Wechsel ohne Datenverlust. Keine Vorziehung in M4.

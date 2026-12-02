@@ -25,3 +25,5 @@ D015 (Arbeitsentscheidung): halbe Prozentwerte kaufmännisch aufrunden (12,5 →
 D016: Nutzer genehmigte ausdrücklich neue .github/workflows/lernova-debug-apk.yml; alle anderen bestehenden Workflows und Apps bleiben unverändert.
 
 M2.2: Nutzer akzeptiert prüfsummengeschützten Bootstrap vorläufig und genehmigt Merge #91. M3 Implementierungsvorschlag: explizite Speichern-Dialoge mit zustandsstabilen Entwürfen, 120 Zeichen Namensgrenze, Pfeiltasten zur Sortierung, Archiv schreibgeschützt für Kapitel, dauerhafte Löschung nur nach Bestätigung. Diese Details sind noch nicht explizit freigegeben.
+
+Nutzer bestätigt M3-Praxistest und genehmigt #92. Nutzer beauftragt individuelle Dunkelmodus-Einstellung für M7 (System/Hell/Dunkel). M4 technische Entscheidungen: max. 500 Zeichen pro Lernschritt, bestätigtes Löschen, Sortierung über Pfeile, gesamte Checkbox-Zeile anklickbar, Kapitelstatus als erledigt/gesamt und Balken; kein globales Dashboard (M6). Diese Implementierungsdetails zur UX-Abnahme.
