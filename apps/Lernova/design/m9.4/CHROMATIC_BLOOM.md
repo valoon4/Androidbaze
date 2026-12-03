@@ -45,7 +45,7 @@ Die gespeicherten 12 Keys bleiben exakt erhalten. Helle Fläche und dunkle Ink-F
 | indigo | #626FB7 | #E4E7FA | #414B96 | #B7C3FF |
 | slate | #718096 | #E6EBF2 | #46566D | #C2D0E3 |
 
-Palette lookup is centralized, unknown key => lavender/book fallback for rendering only (do not rewrite stored data). Keep current validator and import format unchanged. Progress ring: completed steps per active module divided by ALL active steps; uncompleted remainder is neutral track. No invented colored segments, no percentages for unplanned (0 steps). Retain 99% cap for unfinished work; accessible numeric summary. Design-only contrast-adjusted progress strokes where necessary, actual module data unchanged.
+Palette lookup is centralized, unknown key => lavender/book fallback for rendering only (do not rewrite stored data). Keep current validator and import format unchanged. Progress ring: each active planned module occupies its full share of ALL active planned steps, shown as a muted module hue; completed steps fill that arc from its start in a strong, contrasting hue. Neutral track only when no steps are planned (and as rendering base). No invented colored segments, no percentages for unplanned (0 steps). Retain 99% cap for unfinished work; accessible numeric summary. Design-only contrast-adjusted progress strokes where necessary, actual module data unchanged.
 
 ## 3. Typography and sizes
 Plus Jakarta Sans Regular 400 / Medium 500 / SemiBold 600 / Bold 700, locally bundled only after verifying upstream OFL/license, provenance, SHA256 and file size. Prefer static fonts or compatible variable font; no downloadable fonts or network access. System sans fallback while assets unavailable, visibly documented. No external runtime dependency. Typography in sp, respects system font scale. 
@@ -74,7 +74,7 @@ Proposed paths under app/src/main/java/com/lernova/app/ui/design/; names are imp
 | BloomIcon, ModuleIconTile | Local vector paths, independent color/icon, description only for meaningful icon-only action |
 | BloomTopBar, BloomBottomBar | Consistent labels, actual selected state, back, settings; retain saved route and tab restoration |
 | BloomCard, ModuleCard, ChapterCard, TemplateCard | Shared layout, title, status, numbers, progress, separate accessible actions; no nested ambiguous click targets |
-| BloomProgressRing, BloomProgressBar, ProgressSummary | Reuse domain calculations; neutral uncompleted track, empty states, TalkBack summary |
+| BloomProgressRing, BloomProgressBar, ProgressSummary | Reuse domain calculations; two-tone module arcs, neutral empty ring, TalkBack summary |
 | BloomSearch, FilterControl, BloomFab | Existing query/filter semantics, clear button, disabled reorder in filtered list, FAB on writable views only |
 | BloomStepRow | Native checkbox semantics, whole-row toggle without intercepting secondary edit actions, checked state not color only |
 | BloomEditor, BloomDialog, BloomNotice | Preserve draft keys/baseline, save/discard, confirmations, undo, keyboard-safe scrolling, backup and import gating |
@@ -85,4 +85,22 @@ Prefer Compose Material3 controls with explicit theme/tokens, custom vector geom
 Normal text >=4.5:1, large text >=3:1, meaningful non-text controls/selection outlines >=3:1 against adjacent background (WCAG AA design target). Decorative border #777786 on white ratio 4.40:1 not approved as body text; #656575 secondary text instead. Calculated selected pairs: primary/white 7.82:1; background/onBackground 14.18:1; background/secondary 5.38:1; selectedNav/onSelected 6.56:1; dark background/text 16.30:1; dark background/secondary 9.46:1; dark primary/onPrimary 9.21:1. These are computed token checks, not a full app accessibility audit. All module ink pairs, progress fills/tracks, disabled states and actual composited backgrounds must be tested before acceptance. Use outline or textual value where pastel progress lacks contrast. TalkBack roles, meaningful labels, reading order, no duplicate decorative descriptions, focus retention after actions. Test landscape and small display, long German names, keyboard, 200% font, dark/light/system. Preserve 48dp hit targets.
 
 ## M9.4.1 implementation clarification
-Progress foregrounds use the corresponding light/dark Ink tokens instead of the original brand accents; brand accents remain stored palette metadata. Intended >=3:1 vs surface and track, automated tests pending. Spectrum Ring uses neutral uncompleted track (actual completed module segments only). Existing layouts and 88dp reserve unchanged; default shape and text sizes centralised. Vector assets local and no extra icon package. Complete active nav icon styling, card/layout polish and remaining labelled action decoration follow subsequent M9.4 stages. See FONT_PROVENANCE.md.
+Progress foregrounds use the corresponding light/dark Ink tokens instead of the original brand accents; brand accents remain stored palette metadata. Intended >=3:1 vs surface and track, automated tests pending. Spectrum Ring originally used neutral uncompleted track; superseded by the user-approved two-tone module allocation in M9.4.2. Existing layouts and 88dp reserve unchanged; default shape and text sizes centralised. Vector assets local and no extra icon package. Complete active nav icon styling, card/layout polish and remaining labelled action decoration follow subsequent M9.4 stages. See FONT_PROVENANCE.md.
+
+## M9.4.2 – Spectrum Ring refinement (user approved)
+Every planned active module has an exact proportional full arc and a completed overlay, both beginning at the same angle. The underlying arc remains visible at zero completion. No gap, rounded cap, artificial minimum or weight by time. Workload here means count of equally weighted planned steps, not estimated duration. Dark mode uses a subdued darker tint with a bright completed foreground. Module cards use the matching muted track. Legend explains segment size and completion; numeric counts remain accessible. Adjacent modules of the same selected color may not be visually separable, but cards and individual underlying geometry retain their identity. Pastel open colors intentionally have lower contrast to surface; completed/open contrast >=3:1 tested, full accessibility/device review still required.
+
+| key | open light | open dark |
+|---|---|---|
+| lavender | #D9D1F1 | #5B567A |
+| mint | #C5E3DD | #456167 |
+| apricot | #EEDCC2 | #6E5E58 |
+| rose | #EFD0DF | #6A536C |
+| sky | #CCDBF3 | #4F5B7A |
+| coral | #F3D2CD | #6E545D |
+| sage | #D4E0CA | #59655B |
+| ocean | #C9DEE7 | #496075 |
+| lilac | #E2D0EB | #645677 |
+| honey | #EEE1B8 | #6B6250 |
+| indigo | #D0D4EE | #55597A |
+| slate | #D3D9E2 | #595E71 |

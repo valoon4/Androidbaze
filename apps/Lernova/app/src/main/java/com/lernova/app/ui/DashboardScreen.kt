@@ -3,9 +3,6 @@ package com.lernova.app.ui
 import com.lernova.app.ui.design.*
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
@@ -14,19 +11,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lernova.app.data.ModuleSnapshot
@@ -60,14 +52,8 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
     }
     BackHandler(enabled = tab != "overview") { selectTab("overview") }
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) { IconButton(onClick = { settings = true }, modifier = Modifier.semantics { contentDescription = "Einstellungen" }) { BloomIcon("settings") } } },
-        bottomBar = {
-            NavigationBar {
-                listOf(Triple("overview","Übersicht","overview"),Triple("modules","Module","modules"),Triple("templates","Vorlagen","templates")).forEach { (key,label,glyph) ->
-                    NavigationBarItem(selected = tab == key, onClick = { selectTab(key) }, icon = { BloomIcon(glyph) }, label = { Text(label) })
-                }
-            }
-        }
+        topBar = { BloomTopBar(onSettings = { settings = true }) },
+        bottomBar = { BloomBottomBar(selectedTab = tab, onSelect = ::selectTab) }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (tab) {
@@ -103,82 +89,39 @@ fun DashboardScreen(catalog: ModuleCatalog, onOpenModule: (String) -> Unit, onMo
     var query by rememberSaveable { mutableStateOf("") }
     var filterName by rememberSaveable { mutableStateOf(LearningFilter.ALL.name) }
     val filter = LearningFilter.valueOf(filterName)
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 16.dp,bottom = 16.dp)) {
-        item { Text("Lernova", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary) }
-        item { Text("Dein Lernfortschritt", style = MaterialTheme.typography.headlineMedium) }
-        if (data == null) item { CircularProgressIndicator() }
-        else {
-            item {
-                Card(shape = RoundedCornerShape(20.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SpectrumRing(data)
-                        Text(if (data.progress.total == 0L) "Noch nicht geplant" else "${data.progress.completed} von ${data.progress.total} Lernschritten erledigt")
-                        if (data.unplanned > 0) Text("${data.unplanned} Kapitel noch nicht geplant", style = MaterialTheme.typography.bodyMedium)
-                        if (data.progress.isComplete && data.unplanned > 0) Text("100 % der geplanten Schritte erledigt – weitere Kapitel noch offen.", style = MaterialTheme.typography.bodySmall)
-                        HorizontalDivider()
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            Metric(data.modules.size.toString(),"Aktive Module")
-                            Metric(data.openSteps.toString(),"Offene Schritte")
-                            Metric(data.completeModules.toString(),"Abgeschlossen")
-                        }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(Modifier.widthIn(max = 680.dp).fillMaxSize().imePadding()
+            .padding(horizontal = BloomTokens.screenInset.dp).testTag("dashboard-list"),
+            verticalArrangement = Arrangement.spacedBy(BloomTokens.cardGap.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)) {
+            if (data == null) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
+            else {
+                item(key = "hero") { BloomDashboardHero(data) }
+                item(key = "modules-title") { Text("Meine Module", style = MaterialTheme.typography.titleLarge) }
+                if (data.modules.isEmpty()) item(key = "empty") { BloomDashboardEmpty(onModules) }
+                val visible = data.modules.filter { SearchRules.moduleMatches(it, query, filter) }
+                item(key = "search") { BloomDashboardSearch(query, { query = it }, filter, { filterName = it.name }) }
+                if (data.modules.isNotEmpty() && visible.isEmpty()) item(key = "no-results") {
+                    BloomCard(Modifier.fillMaxWidth()) {
+                        Box(Modifier.padding(16.dp)) { NoSearchResults { query = ""; filterName = LearningFilter.ALL.name } }
                     }
                 }
-            }
-            item { Text("Meine Module", style = MaterialTheme.typography.titleLarge) }
-            if (data.modules.isEmpty()) item {
-                Text("Noch keine aktiven Module. Plane deinen ersten Lernablauf.")
-                Button(onClick = onModules) { Text("Module verwalten") }
-            }
-            val visible = data.modules.filter { SearchRules.moduleMatches(it,query,filter) }
-            item { SearchControls(query,{ query = it },filter,{ filterName = it.name },"Module und Kapitel suchen") }
-            if (data.modules.isNotEmpty() && visible.isEmpty()) item { NoSearchResults { query = ""; filterName = LearningFilter.ALL.name } }
-            if (query.isNotBlank() || filter != LearningFilter.ALL) item { Text("${visible.size} von ${data.modules.size} Modulen",style=MaterialTheme.typography.bodySmall) }
-            items(visible,key = { it.module.id }) { m ->
-                Card(onClick = { onOpenModule(m.module.id) }, shape = RoundedCornerShape(20.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            ModuleIconTile(m.module.iconKey, m.module.colorKey)
-                            Text(m.module.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                            BloomIcon("forward")
-                        }
-                        ModuleProgressSummary(m)
-                    }
+                if (query.isNotBlank() || filter != LearningFilter.ALL) item(key = "result-count") {
+                    Text("${visible.size} von ${data.modules.size} Modulen", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                items(visible, key = { "module-" + it.module.id }) { module ->
+                    BloomModuleCard(module) { onOpenModule(module.module.id) }
                 }
             }
         }
     }
 }
+
+// Kept as a stable UI entry point for callers/previews.
 @Composable
-private fun Metric(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Text(value, style = MaterialTheme.typography.titleLarge)
-        Text(label, style = MaterialTheme.typography.labelSmall)
-    }
-}
-@Composable
-fun SpectrumRing(data: Dashboard) {
-    val segments = remember(data) { DashboardRules.segments(data) }
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val dark = LocalBloomDark.current
-    Box(Modifier.widthIn(max=210.dp).fillMaxWidth().aspectRatio(1f).semantics { contentDescription = "Gesamtfortschritt: ${data.progress.completed} von ${data.progress.total} Lernschritten" }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val width = 18.dp.toPx()
-            val inset = width/2
-            val top = Offset(inset,inset)
-            val bounds = Size(size.width-width,size.height-width)
-            drawArc(track,-90f,360f,false,top,bounds,style=Stroke(width))
-            segments.forEach { s ->
-                val color = Color(BloomTokens.module(s.colorKey).progress(dark))
-                val start = -90f + (s.start*360).toFloat()
-                if (s.completedSize>0) drawArc(color,start,(s.completedSize*360).toFloat(),false,top,bounds,style=Stroke(width))
-            }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(data.progress.percent?.let { "$it%" } ?: "–", style = MaterialTheme.typography.displaySmall)
-            Text("Gesamtfortschritt", style = MaterialTheme.typography.labelMedium)
-        }
-    }
-}
+fun SpectrumRing(data: Dashboard) = BloomProgressRing(data)
+
 @Composable
 fun ChapterProgressSummary(p: Progress, color: Color) {
     if (p.total == 0L) Text("Noch nicht geplant", style = MaterialTheme.typography.bodySmall)
