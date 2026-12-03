@@ -190,3 +190,7 @@ AS-004 und AS-119: freigegebene Originalkonzepte 3 und 4 als transparente 48px-W
 ## Geräteprüfung 0.0.21 – 03.12.2026
 
 AS-004 / AS-119: Screenshot von W1 L1 nach Sieg bestätigt die Darstellung von neun blauen Kapseln und einer rosa Spezialkapsel. Sichtprüfung auf diesem Layout bestanden; Verlustreihenfolge und andere Layouts noch nicht getestet. Keine ausdrückliche finale Designfreigabe nach Handytest. Vorschlag: Kapseln optisch vergrößern und grauen Stationsrahmen ersetzen; noch nicht entschieden.
+
+## Neues visuelles Feedback – 03.12.2026
+
+Nutzer akzeptiert die Turmoptik aus dem zuletzt generierten vollständigen Level-1-Mockup als erste Version (noch keine separaten Sprites exportiert). Bisherige UI abgelehnt; Menschenkapseln deutlich zu klein. Vorschlag des Nutzers: Level 1 auf eine direkte Straße von A nach B vereinfachen. Nächster Entwurf zeigt das gesamte Spielfeld inklusive neuer UI, deutlich größerer 9+1-Kapseln und der akzeptierten Turmoptik. Keine Änderung an der APK in diesem Schritt.

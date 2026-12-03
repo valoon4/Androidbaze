@@ -180,6 +180,10 @@ User-selected concept 3 (blue coolant pipes) and concept 4 (pink heart special h
 
 User supplied a screenshot after installing 0.0.21: W1 L1 completed, 10/10 aliens, 10/10 capsules, $100 remaining; nine blue pods and one pink special pod visibly render in their intended slots. Initial on-device rendering of both assets verified. Loss order, other layouts, final visual approval and balance are not established by this screenshot. Pods look relatively small compared with the station; enlarging them and replacing the gray station frame is an assistant suggestion, not a user decision. No gameplay or asset changes made in this documentation update.
 
+## Visual feedback and tutorial simplification — 03.12.2026
+
+User likes the tower artwork in the latest full-level concept (image generated after the four map-theme concepts) for a first version. This is approval of the depicted visual direction, not evidence of exported individual sprites or final upgrades. User rejects the current UI look and says the human cryopods are still far too small to recognize. User proposes simplifying W1 L1 to one direct road from entrance A to the humans at B, allowing much larger readable cryopods and a redesigned HUD. Preserve nine blue and one pink last-survivor pod. Next step: full-screen gameplay concept with this simple road, new UI and larger pods, using the approved tower look. No level geometry, balance or rendering code changed by this note; exact layout and UI still to be selected/tested. Other levels unaffected.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
