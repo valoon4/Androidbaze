@@ -10,12 +10,12 @@ final class CrayonArt {
     private static final Paint P=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     final Bitmap[] aliens=new Bitmap[4];
     final Bitmap[][] towers=new Bitmap[LevelOne.TOWER_COUNT+1][4];
-    final Bitmap pad, capsule, portal, gunShot, slowShot;
-    CrayonArt() {
+    final Bitmap pad, capsule, specialCapsule, portal, gunShot, slowShot;
+    CrayonArt(android.content.Context context) {
         for(int i=0;i<4;i++) aliens[i]=alien(i%2==1,i>=2);
         for(int t=1;t<=LevelOne.TOWER_COUNT;t++) for(int l=1;l<=3;l++) towers[t][l]=tower(t,l);
         pad=make(c->{box(c,7,10,57,55,7,0xFFCAB896,11); line(c,10,48,53,47,0xFF917C65,2);});
-        capsule=make(c->{
+        Bitmap fallback=make(c->{
             box(c,15,3,49,61,12,0xFF87C7D9,30);
             box(c,19,10,45,46,9,0xFFC6ECED,31);
             oval(c,26,15,38,28,0xFFF2C4A0,32);
@@ -23,6 +23,8 @@ final class CrayonArt {
             line(c,23,12,22,25,0xFFFEFFF6,2.5f);
             line(c,24,52,40,52,INK,2);
         });
+        capsule=load(context,R.drawable.cryo_standard,fallback);
+        specialCapsule=load(context,R.drawable.cryo_special,fallback);
         portal=make(c->{
             box(c,2,7,62,57,9,0xFFBE9CDD,40);
             oval(c,10,11,54,53,0xFF65507D,41);
@@ -32,6 +34,11 @@ final class CrayonArt {
         });
         gunShot=make(c->oval(c,10,10,54,54,0xFFEAB84C,51));
         slowShot=make(c->{oval(c,9,9,55,55,BLUE,52);line(c,32,14,32,50,PAPER,3);line(c,14,32,50,32,PAPER,3);});
+    }
+    private static Bitmap load(android.content.Context context,int id,Bitmap fallback) {
+        BitmapFactory.Options options=new BitmapFactory.Options(); options.inScaled=false;
+        Bitmap image=BitmapFactory.decodeResource(context.getResources(),id,options);
+        return image==null?fallback:image;
     }
     private interface Draw { void draw(Canvas c); }
     private static Bitmap make(Draw f) {

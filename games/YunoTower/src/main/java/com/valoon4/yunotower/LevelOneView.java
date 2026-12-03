@@ -14,7 +14,7 @@ import android.view.View;
 final class LevelOneView extends View {
     private static final float MAP_W=640f, MAP_H=360f;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final CrayonArt art=new CrayonArt();
+    private final CrayonArt art;
     private final Bitmap board;
     private final LevelOne sim;
     private final Runnable waveReady;
@@ -23,7 +23,7 @@ final class LevelOneView extends View {
     private long lastFrame;
     private int playbackSpeed=1;
     LevelOneView(Context context,int world,int level,int clearedThrough,boolean testAllTowers,Runnable ended,Runnable waveReady) {
-        super(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.routes); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+        super(context); this.art=new CrayonArt(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.routes); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
     }
     boolean won() { return sim.won(); }
     int cycleSpeed() {
@@ -180,10 +180,18 @@ final class LevelOneView extends View {
         boolean doubleCurve=sim.layout>=2;
         if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);
         else CrayonArt.panel(c,270,spiral?175:145,410,spiral?231:237,0xFFB4B5AF);
-        for(int i=0;i<sim.capsules();i++) {
-            float x=doubleCurve?560+(i%2)*34:280+(i%5)*24;
-            float y=doubleCurve?155+(i/2)*19:spiral?180+(i/5)*25:154+(i/5)*37;
-            sprite(c,art.capsule,x-3,y-2,x+(doubleCurve?28:20),y+(doubleCurve?17:spiral?22:31));
+        // The special human occupies the tenth slot and survives every loss except the last.
+        for(int slot=0;slot<10;slot++) {
+            boolean special=slot==9;
+            if(special ? sim.capsules()==0 : slot>=sim.capsules()-1) continue;
+            float x=doubleCurve?560+(slot%2)*34:280+(slot%5)*24;
+            float y=doubleCurve?155+(slot/2)*19:spiral?180+(slot/5)*25:154+(slot/5)*37;
+            Bitmap pod=special?art.specialCapsule:art.capsule;
+            float width=doubleCurve?31:23,height=doubleCurve?19:spiral?24:33;
+            float factor=Math.min(width/pod.getWidth(),height/pod.getHeight());
+            float cx=x-3+width/2,cy=y-2+height/2;
+            float hw=pod.getWidth()*factor/2,hh=pod.getHeight()*factor/2;
+            sprite(c,pod,cx-hw,cy-hh,cx+hw,cy+hh);
         }
         for(int i=0;i<sim.pads.length;i++) {
             int type=sim.towers[i];

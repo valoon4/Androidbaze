@@ -182,3 +182,7 @@ Nutzerentscheidung: Stil C (Kinderzeichnung/Crayon); erster breiter Art-Pass sta
 ## Kryostation und nächster Asset-Pass
 
 AS-005: Vier Crayon-Stationsrahmen entworfen; Nutzer akzeptiert die Richtung, ohne eine konkrete Variante zu wählen. Finale Auswahl/Integration noch offen. Nächster Entwurf: Kugelturm AS-006–008, drei zusammengehörige Upgrade-Stufen mit identischem Sockel und gleicher Grundfläche. Keine Gameplayänderungen.
+
+## 0.0.21 – Kryokapseln integriert
+
+AS-004 und AS-119: freigegebene Originalkonzepte 3 und 4 als transparente 48px-WebP-Sprites in `src/main/res/drawable-nodpi/` eingebunden. Neun blaue Standardkapseln, rosa Spezialkapsel im festen zehnten Slot bis zum letzten Verlust. Geräteprüfung offen. AS-005 Stationsauswahl und AS-006–008 Kugelturmvarianten noch nicht final gewählt; Nutzer möchte zuerst vier Grunddesigns zur Auswahl, dann drei Upgrade-Stufen aus dem gewählten Design. Keine automatische Auswahl.
