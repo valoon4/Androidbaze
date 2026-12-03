@@ -186,3 +186,7 @@ AS-005: Vier Crayon-Stationsrahmen entworfen; Nutzer akzeptiert die Richtung, oh
 ## 0.0.21 – Kryokapseln integriert
 
 AS-004 und AS-119: freigegebene Originalkonzepte 3 und 4 als transparente 48px-WebP-Sprites in `src/main/res/drawable-nodpi/` eingebunden. Neun blaue Standardkapseln, rosa Spezialkapsel im festen zehnten Slot bis zum letzten Verlust. Geräteprüfung offen. AS-005 Stationsauswahl und AS-006–008 Kugelturmvarianten noch nicht final gewählt; Nutzer möchte zuerst vier Grunddesigns zur Auswahl, dann drei Upgrade-Stufen aus dem gewählten Design. Keine automatische Auswahl.
+
+## Geräteprüfung 0.0.21 – 03.12.2026
+
+AS-004 / AS-119: Screenshot von W1 L1 nach Sieg bestätigt die Darstellung von neun blauen Kapseln und einer rosa Spezialkapsel. Sichtprüfung auf diesem Layout bestanden; Verlustreihenfolge und andere Layouts noch nicht getestet. Keine ausdrückliche finale Designfreigabe nach Handytest. Vorschlag: Kapseln optisch vergrößern und grauen Stationsrahmen ersetzen; noch nicht entschieden.

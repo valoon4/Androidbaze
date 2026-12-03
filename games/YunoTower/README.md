@@ -176,6 +176,10 @@ User requested implementing the six accepted enemy concepts. Tank display name n
 
 User-selected concept 3 (blue coolant pipes) and concept 4 (pink heart special human) are cropped from the actual generated sheet and bundled as transparent WebP resources, 43x48 and 42x48 respectively (first small-size render test). Standard nine slots plus special slot ten; normal pods disappear before the special pod, which remains in slot ten until the final loss. Rendering only, no HP, collision, economy, route or wave changes. Fit sprites proportionally inside existing stations, with procedural fallback. Station and gun concepts have no final selected variant and are not integrated; gun concept selection workflow is four distinct designs before creating upgrade tiers. Build/device verification pending.
 
+## Device screenshot 0.0.21 — 03.12.2026
+
+User supplied a screenshot after installing 0.0.21: W1 L1 completed, 10/10 aliens, 10/10 capsules, $100 remaining; nine blue pods and one pink special pod visibly render in their intended slots. Initial on-device rendering of both assets verified. Loss order, other layouts, final visual approval and balance are not established by this screenshot. Pods look relatively small compared with the station; enlarging them and replacing the gray station frame is an assistant suggestion, not a user decision. No gameplay or asset changes made in this documentation update.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 
