@@ -214,6 +214,10 @@ User requested independent 0.1x/10x parameter stress tests in a table. New test-
 
 User proposes meaningful purchase consequences through smaller kill rewards plus stronger aliens. Test, not final balance approval. New `TutorialBalance economics` screens 180 exact-engine combinations: budgets 200/225/250/275/300, HP 5/6/7, rewards 2/4/6/8, spawn intervals 0.65/0.75/0.85, fixed 24 aliens, 9s travel and original gun prices. Full-rescue reference required; shortlist by random survivors, 90% adherence success and distance reached. Top ten validated on independent seeds (512 blind, 160 per error profile), plus direct reward-only comparisons against v0.0.23. Proposed goal: full rescue before 55% route depth, >=95% 90%-profile wins and >=9 mean pods, <=1 mean blind pods and >=90% blind runs with 0–1 pods. No live parameters changed; if no candidate qualifies, consider making purchase decisions more distinct rather than increasing difficulty indiscriminately. Existing benchmark has limitations: only four follow-up policies, no selling, error profile not calibrated to humans.
 
+## Scarce-economy tutorial release 0.0.24 — 03.12.2026
+
+User approved applying the best tested economy candidate to W1 L1. Starting budget $300, standard HP 6, kill reward $6 (previously $250, 5 HP, $10); 24 aliens, 0.75 s spawn interval, 9 s travel unchanged. Only the tutorial changes; other levels keep their original HP/rewards, prices and geometry. Actual engine economics CI 47217994963 candidate 1: best 10/10, deepest 51.7%, independent 160-run profiles mean pods 90% 9.29 (150/160 wins), 80% 8.73, 70% 7.38, 50% 4.96; 512 blind runs mean 1.729 pods, 357/512 with <=1 pod. User approved despite strict blind target not yet met. Runtime smoke test now checks the new parameters, full rescue with best found strategy, actual $6 kill reward and unchanged W1 L2 standard HP/reward. Baseline benchmark reads live reward; named historical comparisons remain fixed. APK CI/device verification pending.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 

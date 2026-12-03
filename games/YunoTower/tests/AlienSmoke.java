@@ -102,15 +102,26 @@ public class AlienSmoke {
         check(zombie.resolved && zsim.money()==cash+10,"reward once");
         LevelOne intro=new LevelOne(1,1,0,false);
         check(intro.tutorial && intro.routes.length==1 && intro.route.length==2 && intro.route[0][1]==intro.route[1][1],"straight tutorial");
-        check(intro.pads.length==8 && intro.money()==250 && intro.enemyCount()==24 && intro.waveCount==1 && intro.aliens[0].maxHp==5,"tutorial layout/budget");
+        check(intro.pads.length==8 && intro.money()==300 && intro.enemyCount()==24 && intro.waveCount==1 && intro.aliens[0].maxHp==6 && intro.killReward==6,"tutorial layout/budget");
         for(float[] p:intro.pads)check(Math.abs(p[1]-intro.route[0][1])>=52,"tutorial pads beside road");
-        for(int i:new int[]{4,5})check(intro.build(i,LevelOne.GUN),"tutorial build");
+        LevelOne.TutorialParameters live=new LevelOne.TutorialParameters(intro.money(),intro.tutorialHp,intro.enemyCount(),intro.killReward,intro.stage.travelTime,intro.stage.spawnInterval);
+        TutorialBalance.Search reference=TutorialBalance.search(live);
+        for(int pad=0;pad<reference.plan().opening().length;pad++)
+            for(int tier=0;tier<reference.plan().opening()[pad];tier++)
+                TutorialBalance.act(intro,pad+1);
         intro.start();
         for(int i=0;i<2000 && !intro.finished();i++){
-            if(i>0 && i%10==0)TutorialBalance.act(intro,TutorialBalance.choose(intro,TutorialBalance.FRONT_BUILD));
+            if(i>0 && i%10==0)TutorialBalance.act(intro,TutorialBalance.choose(intro,reference.plan().policy()));
             intro.advance(.05f);
         }
         check(intro.won() && intro.capsules()==10,"tutorial full rescue with good play");
+        LevelOne rewardTest=new LevelOne(1,1,0,false);
+        rewardTest.start();rewardTest.advance(.05f);
+        int beforeReward=rewardTest.money();
+        rewardTest.damage(rewardTest.aliens[0],99,LevelOne.GUN,true);
+        check(rewardTest.money()==beforeReward+6,"tutorial kill reward");
+        LevelOne legacy=new LevelOne(1,2,1,false);
+        check(legacy.killReward==10 && legacy.aliens[0].maxHp==3,"other levels unchanged");
         LevelOne empty=new LevelOne(1,1,0,false);
         empty.start();for(int i=0;i<2000 && !empty.finished();i++)empty.advance(.05f);
         check(empty.gameOver(),"tutorial punishes no defense");

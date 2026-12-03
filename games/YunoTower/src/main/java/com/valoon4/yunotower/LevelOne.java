@@ -176,7 +176,7 @@ final class LevelOne {
         stage=experiment==null?original:new CampaignDesign.Stage(original.name,original.lesson,experiment.budget,false,
             experiment.spawn,experiment.travel,original.customRoutes,original.customPads,experiment.count);
         tutorialHp=experiment==null?(tutorial?CampaignDesign.TUTORIAL_HP:ALIEN_HP[STANDARD]):experiment.hp;
-        killReward=experiment==null?KILL_REWARD:experiment.reward;
+        killReward=experiment==null?(tutorial?CampaignDesign.TUTORIAL_REWARD:KILL_REWARD):experiment.reward;
         gunDamageScale=experiment==null?1f:experiment.gunDamageScale;
         layout=stage.layout;
         routes=stage.customRoutes!=null?stage.customRoutes:new float[][][]{layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK};

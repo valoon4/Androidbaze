@@ -300,7 +300,7 @@ public final class TutorialBalance {
         if(args.length==1 && args[0].equals("economics")){economics();return;}
         LevelOne actual=new LevelOne(1,1,0,false);
         LevelOne.TutorialParameters base=new LevelOne.TutorialParameters(actual.stage.budget,actual.tutorialHp,
-            actual.stage.waves[0],LevelOne.KILL_REWARD,actual.stage.travelTime,actual.stage.spawnInterval);
+            actual.stage.waves[0],actual.killReward,actual.stage.travelTime,actual.stage.spawnInterval);
         if(args.length==6){
             report("custom",new LevelOne.TutorialParameters(Integer.parseInt(args[0]),Integer.parseInt(args[1]),
                 Integer.parseInt(args[2]),Integer.parseInt(args[3]),Float.parseFloat(args[4]),Float.parseFloat(args[5])));return;
