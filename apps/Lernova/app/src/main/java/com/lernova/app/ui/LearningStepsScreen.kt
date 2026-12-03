@@ -16,6 +16,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.Color
+import com.lernova.app.domain.Progress
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -85,47 +88,49 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
         item(key = "step-heading") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onBack, enabled = !busy) { BloomIcon("back"); Spacer(Modifier.width(6.dp)); Text("Zurück") }
-        Text(module.name, style = MaterialTheme.typography.bodyMedium)
-        Text(chapter.title, style = MaterialTheme.typography.headlineMedium)
-        if (!writable) Text("Archiviertes Modul · Lernschritte sind schreibgeschützt.")
-        if (all != null) {
-            Text(if (steps.isEmpty()) "Noch nicht geplant" else "$completed von ${steps.size} Lernschritten erledigt", style = MaterialTheme.typography.titleMedium)
-            if (steps.isNotEmpty()) LinearProgressIndicator(progress = { completed.toFloat() / steps.size }, modifier = Modifier.fillMaxWidth().height(8.dp))
+        BloomLearningHeader(module, chapter.title, module.name) {
+            if (!writable) Text("Archiviertes Modul · Lernschritte sind schreibgeschützt.", style = MaterialTheme.typography.bodySmall)
+            if (all != null) BloomLearningProgress(Progress(completed.toLong(), steps.size.toLong()), module.colorKey)
         }
+        Text("Lernschritte", style = MaterialTheme.typography.titleLarge)
         MoreMenu(!busy, buildList {
             if (writable) add("Vorlage anwenden" to { apply = true })
             if (writable && standard != null) add("Standardvorlage anwenden" to { quick = true; apply = true })
             if (steps.isNotEmpty()) add("Als Vorlage speichern" to { saveAs = true })
         }, label = "Vorlagenaktionen")
         if (completed > 0) TextButton(onClick={ collapsed=!collapsed }) {
+            BloomIcon(if (collapsed) "expand" else "collapse"); Spacer(Modifier.width(6.dp))
             Text(if (collapsed) "$completed erledigte Schritte anzeigen" else "Erledigte Schritte einklappen ($completed)")
         }
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         if (all == null) CircularProgressIndicator()
-        else if (steps.isEmpty()) Text("Lege deinen ersten individuellen Lernschritt an.")
-        if (collapsed && steps.isNotEmpty() && visible.isEmpty()) Text("Alle Lernschritte erledigt.")
+        else if (steps.isEmpty()) BloomLearningEmpty("book", "Noch keine Lernschritte", "Lege deinen ersten individuellen Lernschritt an.")
+        if (collapsed && steps.isNotEmpty() && visible.isEmpty()) BloomLearningEmpty("check", "Alle Lernschritte erledigt", "Du kannst erledigte Schritte wieder anzeigen.")
         } }
             itemsIndexed(visible, key = { _, step -> step.id }) { index, step ->
-                Card(shape = RoundedCornerShape(20.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = step.completed, enabled = writable && !busy, role = Role.Checkbox, onValueChange = { value -> act({ catalog.completeStep(chapter.id, step.id, value) }, { undo = { catalog.undoCompletion(chapter.id,step.id,value,step.completed) }; undoMessage = "Status geändert" }) }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Checkbox(checked = step.completed, onCheckedChange = null, enabled = writable && !busy)
-                            Text(step.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, textDecoration = if (step.completed) TextDecoration.LineThrough else TextDecoration.None)
-                        }
-                        if (writable) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = { edit(step) }, enabled = !busy) { Text("Bearbeiten") }
-                                TextButton(onClick = { act({ catalog.moveStep(chapter.id, step.id, -1) }) }, enabled = !busy && !collapsed && index > 0, modifier = Modifier.semantics { contentDescription = "Lernschritt nach oben" }) { BloomIcon("up") }
-                                TextButton(onClick = { act({ catalog.moveStep(chapter.id, step.id, 1) }) }, enabled = !busy && !collapsed && index < visible.lastIndex, modifier = Modifier.semantics { contentDescription = "Lernschritt nach unten" }) { BloomIcon("down") }
-                                var menu by remember { mutableStateOf(false) }
-                                Box {
-                                    TextButton(onClick = { menu = true }, enabled = !busy) { Text("Mehr") }
-                                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                        DropdownMenuItem(text = { Text("Duplizieren") }, onClick = { menu = false; act({ catalog.duplicateStep(chapter.id,step.id) }) })
-                                        DropdownMenuItem(text = { Text("Löschen") }, onClick = { menu = false; deleteId = step.id })
-                                    }
-                                }
+                BloomCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                        val dark = LocalBloomDark.current
+                        val ink = Color(BloomTokens.module(module.colorKey).ink(dark))
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("step-toggle-" + step.id)
+                            .toggleable(value = step.completed, enabled = writable && !busy, role = Role.Checkbox,
+                                onValueChange = { value -> act({ catalog.completeStep(chapter.id, step.id, value) }, { undo = { catalog.undoCompletion(chapter.id,step.id,value,step.completed) }; undoMessage = "Status geändert" }) }),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Checkbox(checked = step.completed, onCheckedChange = null, enabled = writable && !busy,
+                                colors = CheckboxDefaults.colors(checkedColor = ink, checkmarkColor = if (dark) Color(BloomTokens.dark.background) else Color.White))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(step.title, style = MaterialTheme.typography.bodyLarge,
+                                    color = if (step.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                    textDecoration = if (step.completed) TextDecoration.LineThrough else TextDecoration.None)
+                                Text(if (step.completed) "Erledigt" else "Offen", style = MaterialTheme.typography.labelMedium,
+                                    color = if (step.completed) ink else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                        }
+                        if (writable) BloomActionRow {
+                            BloomActionIcon("edit", "Lernschritt bearbeiten", !busy, { edit(step) }, Modifier.testTag("step-edit-" + step.id))
+                            BloomActionIcon("up", "Lernschritt nach oben", !busy && !collapsed && index > 0, { act({ catalog.moveStep(chapter.id, step.id, -1) }) })
+                            BloomActionIcon("down", "Lernschritt nach unten", !busy && !collapsed && index < visible.lastIndex, { act({ catalog.moveStep(chapter.id, step.id, 1) }) })
+                            MoreMenu(!busy, listOf("Duplizieren" to { act({ catalog.duplicateStep(chapter.id,step.id) }) }, "Löschen" to { deleteId = step.id }))
                         }
                     }
                 }
