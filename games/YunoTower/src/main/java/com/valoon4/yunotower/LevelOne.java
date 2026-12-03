@@ -81,6 +81,7 @@ final class LevelOne {
     final int level, world, layout, contentWorld, contentLevel;
     final boolean tutorial;
     final int tutorialHp, killReward;
+    final float gunDamageScale;
     final CampaignDesign.Stage stage;
     private final java.util.Random random;
     final float[][] route, pads;
@@ -147,8 +148,13 @@ final class LevelOne {
     // Optional isolated experiment: never used by the Android UI or persisted to saves.
     static final class TutorialParameters {
         final int budget,hp,count,reward;
-        final float travel,spawn;
+        final float travel,spawn,gunDamageScale;
         TutorialParameters(int budget,int hp,int count,int reward,float travel,float spawn) {
+            this(budget,hp,count,reward,travel,spawn,1f);
+        }
+        TutorialParameters(int budget,int hp,int count,int reward,float travel,float spawn,float gunDamageScale) {
+            if(!Float.isFinite(gunDamageScale) || gunDamageScale<=0)throw new IllegalArgumentException("Invalid gun damage");
+            this.gunDamageScale=gunDamageScale;
             if(budget<0 || hp<1 || count<1 || reward<0 || !Float.isFinite(travel) || !Float.isFinite(spawn) || travel<=0 || spawn<=0)
                 throw new IllegalArgumentException("Invalid balance parameters");
             this.budget=budget;this.hp=hp;this.count=count;this.reward=reward;this.travel=travel;this.spawn=spawn;
@@ -171,6 +177,7 @@ final class LevelOne {
             experiment.spawn,experiment.travel,original.customRoutes,original.customPads,experiment.count);
         tutorialHp=experiment==null?(tutorial?CampaignDesign.TUTORIAL_HP:ALIEN_HP[STANDARD]):experiment.hp;
         killReward=experiment==null?KILL_REWARD:experiment.reward;
+        gunDamageScale=experiment==null?1f:experiment.gunDamageScale;
         layout=stage.layout;
         routes=stage.customRoutes!=null?stage.customRoutes:new float[][][]{layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK};
         route=routes[0];
@@ -550,6 +557,7 @@ final class LevelOne {
                     cooldown[i]=1f;
                 } else {
                     float hit=slow?0:type==POISON?POISON_DAMAGE[tier]:type==ROCKET?2*tier:tier;
+                    if(type==GUN)hit*=gunDamageScale;
                     bullets.add(new Bullet(x,y,target,hit,type,tier));
                     cooldown[i]=slow?SLOW_INTERVAL:type==ROCKET?1.5f:type==POISON?.65f:GUN_INTERVAL[tier];
                 }

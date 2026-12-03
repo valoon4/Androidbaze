@@ -192,8 +192,57 @@ public final class TutorialBalance {
             System.out.printf(Locale.ROOT,"SKILL %s %d win=%d/%d all=%d/%d avgPods=%.2f avgDeepest=%.3f%n",name,skill,wins,samples,perfect,samples,(double)pods/samples,deepest/samples);
         }
     }
+    // Large-budget stress tests sample openings to avoid 4^8 full enumeration.
+    static Search extremeSearch(LevelOne.TutorialParameters p){
+        if(p.budget<=500)return search(p);
+        Random rng=new Random(82731L);
+        List<int[]> openings=new ArrayList<>();
+        openings.add(new int[8]);
+        for(int k=0;k<256;k++){
+            LevelOne sim=game(p);
+            while(true){
+                List<Integer> a=legal(sim);if(a.isEmpty())break;
+                act(sim,a.get(rng.nextInt(a.size())));
+            }
+            openings.add(sim.tiers.clone());
+        }
+        Plan best=null;Result bestResult=null;int examined=0;
+        for(int[] opening:openings)for(int policy=0;policy<=3;policy++){
+            Plan plan=new Plan(opening,policy);Result x=play(p,plan,100,0);examined++;
+            if(better(x,bestResult)){best=plan;bestResult=x;}
+        }
+        return new Search(best,bestResult,examined);
+    }
+    static void extremeRow(String name,LevelOne.TutorialParameters p){
+        Search s=extremeSearch(p);BlindStats blind=blindStats(p,512,730201L);
+        StringBuilder stats=new StringBuilder();
+        for(int skill:new int[]{90,80,70,50}){
+            int pods=0;for(int i=0;i<80;i++)pods+=play(p,s.plan,skill,20261203L+i).pods;
+            stats.append(String.format(Locale.ROOT," p%d=%.2f",skill,pods/80.0));
+        }
+        System.out.printf(Locale.ROOT,"EXTREME %s best=%d%s blind=%.3f blindLow=%d/512 deepest=%.3f plans=%d%n",
+            name,s.result.pods,stats,blind.mean,blind.atMostOne,s.result.deepest,s.examined);
+    }
+    static void extremes(){
+        extremeRow("baseline",new LevelOne.TutorialParameters(250,5,24,10,9,.75f));
+        extremeRow("hp_x10",new LevelOne.TutorialParameters(250,50,24,10,9,.75f));
+        extremeRow("hp_div10_min1",new LevelOne.TutorialParameters(250,1,24,10,9,.75f));
+        extremeRow("damage_div10",new LevelOne.TutorialParameters(250,5,24,10,9,.75f,.1f));
+        extremeRow("damage_x10",new LevelOne.TutorialParameters(250,5,24,10,9,.75f,10f));
+        extremeRow("cash_div10",new LevelOne.TutorialParameters(25,5,24,10,9,.75f));
+        extremeRow("cash_x10",new LevelOne.TutorialParameters(2500,5,24,10,9,.75f));
+        extremeRow("reward_div10",new LevelOne.TutorialParameters(250,5,24,1,9,.75f));
+        extremeRow("reward_x10",new LevelOne.TutorialParameters(250,5,24,100,9,.75f));
+        extremeRow("count_div10_round2",new LevelOne.TutorialParameters(250,5,2,10,9,.75f));
+        extremeRow("count_x10",new LevelOne.TutorialParameters(250,5,240,10,9,.75f));
+        extremeRow("speed_x10",new LevelOne.TutorialParameters(250,5,24,10,.9f,.75f));
+        extremeRow("speed_div10",new LevelOne.TutorialParameters(250,5,24,10,90,.75f));
+        extremeRow("spawnrate_x10",new LevelOne.TutorialParameters(250,5,24,10,9,.075f));
+        extremeRow("spawnrate_div10",new LevelOne.TutorialParameters(250,5,24,10,9,7.5f));
+    }
     public static void main(String[] args) {
         Locale.setDefault(Locale.ROOT);
+        if(args.length==1 && args[0].equals("extremes")){extremes();return;}
         LevelOne actual=new LevelOne(1,1,0,false);
         LevelOne.TutorialParameters base=new LevelOne.TutorialParameters(actual.stage.budget,actual.tutorialHp,
             actual.stage.waves[0],LevelOne.KILL_REWARD,actual.stage.travelTime,actual.stage.spawnInterval);

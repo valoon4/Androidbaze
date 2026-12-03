@@ -1,0 +1,25 @@
+name: YUNO TOWER extreme balance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'games/YunoTower/tests/TutorialBalance.java'
+      - '.github/workflows/yuno-tower-balance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extremes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run extreme parameter tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/yuno-tests"
+          javac -d "$RUNNER_TEMP/yuno-tests" games/YunoTower/src/main/java/com/valoon4/yunotower/{LevelOne,CampaignDesign,WorldThree}.java games/YunoTower/tests/{AlienSmoke,TutorialBalance}.java
+          java -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.AlienSmoke
+          java -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.TutorialBalance extremes
