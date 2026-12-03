@@ -141,30 +141,30 @@ fun LearningStepsScreen(catalog: ModuleCatalog, module: ModuleEntity, chapter: C
     if (editing && writable) {
         val draftKey = DraftKeys.editor("step",chapter.id,editId)
         val currentMatches = all != null && (editId == null || steps.any { it.id == editId && it.title == baseline })
-        AlertDialog(onDismissRequest = { if (!busy) editing = false },
+        BloomDialog(iconKey = "edit", onDismissRequest = { if (!busy) editing = false },
             title = { Text(if (editId == null) "Neuer Lernschritt" else "Lernschritt bearbeiten") },
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = draft, onValueChange = { draft = it; draftStore.write(draftKey,baseline,it) }, label = { Text("Lernschritt") }, minLines = 2, maxLines = 5, enabled = !busy, isError = draft.trim().length > StepRules.MAX_LENGTH, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = draft, onValueChange = { draft = it; draftStore.write(draftKey,baseline,it) }, label = { Text("Lernschritt") }, minLines = 2, maxLines = 5, enabled = !busy, isError = draft.trim().length > StepRules.MAX_LENGTH, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small)
                 Text("${draft.trim().length} / ${StepRules.MAX_LENGTH}", style = MaterialTheme.typography.bodySmall)
-                Text("Entwurf lokal gesichert. Erst Speichern übernimmt den Lernschritt.",style=MaterialTheme.typography.bodySmall)
+                BloomDraftHint("Entwurf lokal gesichert. Erst Speichern übernimmt den Lernschritt.", !busy, { editing = false })
                 if (!currentMatches && all != null) Text("Der ursprüngliche Lernschritt wurde geändert oder gelöscht.",color=MaterialTheme.colorScheme.error)
                 if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
             } },
-            confirmButton = { TextButton(enabled = !busy && currentMatches && draft.isNotBlank() && draft.trim().length <= StepRules.MAX_LENGTH, onClick = {
+            confirmButton = { BloomConfirmButton("Speichern", enabled = !busy && currentMatches && draft.isNotBlank() && draft.trim().length <= StepRules.MAX_LENGTH, onClick = {
                 val id = editId; val name = draft
                 act({ catalog.saveStep(chapter.id, id, name) }, { draftStore.clear(draftKey); editing = false })
-            }) { Text("Speichern") } },
+            }) },
             dismissButton = { TextButton(enabled = !busy, onClick = { draftStore.clear(draftKey); editing = false }) { Text("Verwerfen") } })
     }
     if (deleteId != null && writable) {
         val id = deleteId.orEmpty()
-        AlertDialog(onDismissRequest = { if (!busy) deleteId = null },
+        BloomDialog(iconKey = "delete", onDismissRequest = { if (!busy) deleteId = null },
             title = { Text("Lernschritt löschen?") },
             text = { Column { Text("„${steps.firstOrNull { it.id == id }?.title.orEmpty()}“ wird gelöscht. Du kannst diesen Vorgang rückgängig machen, solange diese Ansicht geöffnet bleibt."); if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error) } },
-            confirmButton = { TextButton(enabled = !busy, onClick = { act({
+            confirmButton = { BloomConfirmButton("Löschen", enabled = !busy, destructive = true, onClick = { act({
                 val removed=catalog.deleteStepWithSnapshot(chapter.id,id)
                 undo={ catalog.restoreStep(removed) }; undoMessage="Lernschritt gelöscht"
-            }, { deleteId = null }) }) { Text("Löschen", color = MaterialTheme.colorScheme.error) } },
+            }, { deleteId = null }) }) },
             dismissButton = { TextButton(enabled = !busy, onClick = { deleteId = null }) { Text("Abbrechen") } })
     }
 }

@@ -8,6 +8,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.lernova.app.ui.design.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lernova.app.domain.*
@@ -65,26 +67,29 @@ internal fun BackupDialog(catalog: ModuleCatalog, preferences: UiPreferences, on
         }
     }
     val data=pending
-    AlertDialog(onDismissRequest={ if(!busy) onClose() },title={Text(if(data==null) "Datensicherung" else "Wiederherstellung bestätigen")},
+    BloomDialog(iconKey=if(data==null) "archive" else "error",onDismissRequest={ if(!busy) onClose() },title={Text(if(data==null) "Datensicherung" else "Wiederherstellung bestätigen")},
         text={ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(data==null) {
                 Text("Exportiere deine Module, Kapitel, Lernschritte, Vorlagen und Fortschritte in eine lokale JSON-Datei. Erscheinungsbild und Standardvorlage werden mitgesichert.")
-                Text("Die Datei ist nicht verschlüsselt. Bewahre sie geschützt auf. Entwürfe und Navigationszustände werden nicht exportiert.")
-                Button(onClick={export.launch("Lernova-Sicherung.json")},enabled=!busy,modifier=Modifier.fillMaxWidth()) {Text("Sicherung exportieren")}
-                OutlinedButton(onClick={importFile.launch(arrayOf("application/json","text/plain","application/octet-stream"))},enabled=!busy,modifier=Modifier.fillMaxWidth()) {Text("Sicherung importieren")}
+                BloomNotice("Die Datei ist nicht verschlüsselt. Bewahre sie geschützt auf. Entwürfe und Navigationszustände werden nicht exportiert.", BloomNoticeTone.WARNING)
+                BloomBackupAction("export", "Sicherung exportieren", "Eine JSON-Datei erstellen und prüfen", !busy,
+                    { export.launch("Lernova-Sicherung.json") }, Modifier.testTag("backup-export"))
+                BloomBackupAction("import", "Sicherung importieren", "Eine Datei auswählen und vorab prüfen", !busy,
+                    { importFile.launch(arrayOf("application/json","text/plain","application/octet-stream")) }, Modifier.testTag("backup-import"))
                 if(exported) Text("Du kannst die Datei an einem sicheren Ort aufbewahren.",style=MaterialTheme.typography.bodySmall)
             } else {
-                Text("${data.modules.size} Module · ${data.chapters.size} Kapitel")
-                Text("${data.steps.size} Lernschritte · ${data.steps.count { it.completed }} erledigt")
-                Text("${data.templates.size} Vorlagen")
-                Text("Achtung: Alle vorhandenen Lerninhalte, Vorlagen und Entwürfe auf diesem Gerät werden ersetzt bzw. gelöscht. Erstelle und prüfe vorher eine separate Sicherung.",color=MaterialTheme.colorScheme.error)
-                TextButton(enabled=!busy,onClick={export.launch("Lernova-vor-Wiederherstellung.json")}) {Text("Aktuelle Daten sichern (erforderlich)")}
-                if(safetySnapshot==null) Text("Daten ersetzen wird erst nach erfolgreicher Dateiprüfung freigegeben.",style=MaterialTheme.typography.bodySmall)
+                BloomBackupPreview(data)
+                BloomNotice("Achtung: Alle vorhandenen Lerninhalte, Vorlagen und Entwürfe auf diesem Gerät werden ersetzt bzw. gelöscht. Erstelle und prüfe vorher eine separate Sicherung.", BloomNoticeTone.ERROR)
+                Text("Sicherheitssicherung", style=MaterialTheme.typography.titleMedium)
+                BloomBackupAction("export", "Aktuelle Daten sichern (erforderlich)", "Separate Datei speichern und zurücklesen", !busy,
+                    { export.launch("Lernova-vor-Wiederherstellung.json") }, Modifier.testTag("backup-safety-export"))
+                if(safetySnapshot==null) BloomNotice("Daten ersetzen wird erst nach erfolgreicher Dateiprüfung freigegeben.", BloomNoticeTone.WARNING)
+                else BloomNotice("Sicherheitssicherung geprüft. Daten ersetzen ist jetzt möglich.")
             }
             if(busy) CircularProgressIndicator()
             message?.let {Text(it)}
         } },
-        confirmButton={TextButton(enabled=!busy && (data==null || safetySnapshot!=null),onClick={
+        confirmButton={BloomBackupConfirm(restoring=data!=null,busy=busy,verified=safetySnapshot!=null,onClick={
             if(data==null) onClose() else {
                 busy=true; message=null
                 scope.launch {
@@ -101,6 +106,6 @@ internal fun BackupDialog(catalog: ModuleCatalog, preferences: UiPreferences, on
                     finally {busy=false}
                 }
             }
-        }) {Text(if(data==null) "Fertig" else "Daten ersetzen",color=if(data==null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}},
+        })},
         dismissButton={if(data!=null) TextButton(enabled=!busy,onClick={pending=null;safetySnapshot=null;importUri=null}) {Text("Abbrechen")}})
 }

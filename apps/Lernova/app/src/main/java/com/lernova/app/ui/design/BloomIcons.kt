@@ -50,7 +50,10 @@ internal object BloomIcons {
         "import" to R.drawable.bloom_import_file,
         "export" to R.drawable.bloom_export_file,
         "info" to R.drawable.bloom_info,
-        "error" to R.drawable.bloom_error
+        "error" to R.drawable.bloom_error,
+        "system" to R.drawable.bloom_system,
+        "sun" to R.drawable.bloom_sun,
+        "moon" to R.drawable.bloom_moon
     )
     fun resource(key: String): Int = resources[key] ?: R.drawable.bloom_book
     fun moduleResource(key: String): Int = resource(if (key in moduleKeys) key else "book")
