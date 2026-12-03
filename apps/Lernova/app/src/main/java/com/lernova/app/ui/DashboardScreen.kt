@@ -63,20 +63,8 @@ fun LernovaRoot(catalog: ModuleCatalog, preferences: UiPreferences) {
             }
         }
     }
-    if (settings) AlertDialog(onDismissRequest = { settings = false },
-        title = { Text("Erscheinungsbild") },
-        text = { Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
-            listOf(Appearance.SYSTEM to "Systemeinstellung",Appearance.LIGHT to "Hell",Appearance.DARK to "Dunkel").forEach { (value,label) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected=appearance == value,role=Role.RadioButton,onClick={ preferences.setAppearance(value) }),verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = appearance == value,onClick = null)
-                    Text(label,Modifier.padding(start = 12.dp))
-                }
-            }
-            Text("Die Auswahl wird auf diesem Gerät gespeichert.",style = MaterialTheme.typography.bodySmall)
-            HorizontalDivider()
-            TextButton(onClick={settings=false;backup=true}) {Text("Datensicherung und Wiederherstellung")}
-        } },
-        confirmButton = { TextButton(onClick = { settings = false }) { Text("Fertig") } })
+    if (settings) BloomSettingsDialog(appearance, preferences::setAppearance,
+        onBackup = { settings = false; backup = true }, onClose = { settings = false })
     if(backup) BackupDialog(catalog,preferences,onClose={backup=false},onRestored={
         moduleId=null; chapterId=null; archived=false; routeGeneration++; restoredGeneration++; selectTab("overview"); backup=false
     })

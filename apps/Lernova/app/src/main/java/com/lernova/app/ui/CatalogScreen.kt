@@ -242,12 +242,13 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         val draftKey = DraftKeys.editor(editor,if (editor == "chapter") selected else null,editId)
         val currentMatches = modules != null && chapters != null && (if (editor == "module") editId == null || modules.orEmpty().any { it.id == editId && it.name == baseline } else current?.archived == false && (editId == null || chapters.orEmpty().any { it.id == editId && it.moduleId == selected && it.title == baseline }))
         val valid = currentMatches && draft.trim().isNotEmpty() && draft.trim().length <= 120
-        AlertDialog(onDismissRequest = { if (!busy) editor = "" },
+        BloomDialog(iconKey = "edit", onDismissRequest = { if (!busy) editor = "" },
             title = { Text(if (editor == "module") if (editId == null) "Neues Modul" else "Modul bearbeiten" else if (editId == null) "Neues Kapitel" else "Kapitel bearbeiten") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(value = draft, onValueChange = { draft = it; draftStore.write(draftKey,baseline,it) }, label = { Text("Name") }, singleLine = true, isError = draft.length > 120, enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
-                    Text("Entwurf lokal gesichert. Erst Speichern übernimmt den Namen.",style=MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(value = draft, onValueChange = { draft = it; draftStore.write(draftKey,baseline,it) }, label = { Text("Name") }, singleLine = true, isError = draft.length > 120, enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small)
+                    Text("${draft.trim().length} / 120 Zeichen", style = MaterialTheme.typography.bodySmall)
+                    BloomDraftHint("Entwurf lokal gesichert. Erst Speichern übernimmt den Namen.", !busy, { editor = "" })
                     if (!currentMatches && modules != null && chapters != null) Text("Der ursprüngliche Eintrag ist nicht mehr verfügbar oder wurde geändert.",color=MaterialTheme.colorScheme.error)
                     if (editor == "module") {
                         BloomModulePicker(color, icon, draft, !busy, { color = it }, { icon = it })
@@ -255,10 +256,10 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                     if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                 }
             },
-            confirmButton = { TextButton(enabled = valid && !busy, onClick = {
+            confirmButton = { BloomConfirmButton("Speichern", enabled = valid && !busy, onClick = {
                 val kind = editor; val id = editId; val name = draft; val parent = selected; val chosenColor = color; val chosenIcon = icon
                 runAction({ if (kind == "module") catalog.saveModule(id, name, chosenColor, chosenIcon) else catalog.saveChapter(checkNotNull(parent), id, name) }, { draftStore.clear(draftKey); editor = "" })
-            }) { Text("Speichern") } },
+            }) },
             dismissButton = { TextButton(enabled = !busy, onClick = { draftStore.clear(draftKey); editor = "" }) { Text("Verwerfen") } }
         )
     }
@@ -266,10 +267,10 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         val kind = confirm
         val id = confirmId
         val name = if (kind == "module") modules.orEmpty().firstOrNull { it.id == id }?.name else chapters.orEmpty().firstOrNull { it.id == id }?.title
-        AlertDialog(onDismissRequest = { if (!busy) confirm = "" },
+        BloomDialog(iconKey = "delete", onDismissRequest = { if (!busy) confirm = "" },
             title = { Text(if (kind == "module") "Modul löschen?" else "Kapitel löschen?") },
             text = { Text("„${name.orEmpty()}“ und alle zugehörigen Lernschritte" + if (kind == "module") " und Kapitel werden dauerhaft gelöscht." else " werden dauerhaft gelöscht.") },
-            confirmButton = { TextButton(enabled = !busy, onClick = { val parent = selected; runAction({ if (kind == "module") catalog.deleteModule(id) else catalog.deleteChapter(checkNotNull(parent), id) }, { confirm = "" }) }) { Text("Löschen", color = MaterialTheme.colorScheme.error) } },
+            confirmButton = { BloomConfirmButton("Löschen", enabled = !busy, destructive = true, onClick = { val parent = selected; runAction({ if (kind == "module") catalog.deleteModule(id) else catalog.deleteChapter(checkNotNull(parent), id) }, { confirm = "" }) }) },
             dismissButton = { TextButton(enabled = !busy, onClick = { confirm = "" }) { Text("Abbrechen") } })
     }
 }
