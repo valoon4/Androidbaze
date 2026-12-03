@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,8 +30,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 
-private val colorNames = listOf("Lavendel","Mint","Apricot","Rosé","Himmelblau","Koralle","Salbei","Ozean","Flieder","Honig","Indigo","Schiefer")
-private val iconNames = listOf("Buch","Gehirn","Diagramm","Blatt","Wissenschaft","Sprache","Stern")
 
 @Composable
 internal fun accent(key: String) = moduleProgressColor(key)
@@ -122,7 +121,10 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
         item(key = "catalog-heading") { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Spacer(Modifier.height(8.dp))
         if (selected != null || archived) TextButton(onClick = { back() }, enabled = !busy) { BloomIcon("back"); Spacer(Modifier.width(6.dp)); Text("Zurück") }
-        Text(current?.name ?: if (archived) "Archiv" else "Meine Module", style = MaterialTheme.typography.headlineMedium)
+        if (current == null) {
+            Text(if (archived) "Archiv" else "Meine Module", style = MaterialTheme.typography.headlineMedium)
+            Text(if (archived) "Deine archivierten Lernmodule" else "Dein Lernplan, Schritt für Schritt", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         } }
         if (modules == null || chapters == null || metrics == null) {
@@ -134,12 +136,16 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
             val list = allChapters.filter { c -> chapterMetrics[c.id]?.let { SearchRules.chapterMatches(it,m.name,chapterQuery,filter) } == true }
             val filtered = chapterQuery.isNotBlank() || filter != LearningFilter.ALL
             item(key = "module-controls") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AccentMark(m)
-                Text("${allChapters.size} Kapitel", modifier = Modifier.weight(1f))
-                TextButton(onClick = { editModule(m) }, enabled = !busy) { Text("Bearbeiten") }
+            BloomLearningHeader(m, m.name, "${allChapters.size} Kapitel") {
+                moduleMetrics[m.id]?.let {
+                    BloomLearningProgress(it.progress, m.colorKey)
+                    Text(it.status, style = MaterialTheme.typography.bodySmall)
+                    if (it.unplanned > 0) Text("${it.unplanned} Kapitel noch nicht geplant", style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedButton(onClick = { editModule(m) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("module-edit-header")) {
+                    BloomIcon("edit"); Spacer(Modifier.width(6.dp)); Text("Modul bearbeiten")
+                }
             }
-            moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
             if (m.archived) {
                 Text("Archiviertes Modul · Kapitel sind schreibgeschützt.")
                 Button(onClick = { runAction({ catalog.archive(m.id, false) }, { selected = null; archived = false; undoArchive=m.id to true }) }, enabled = !busy) { Text("Wiederherstellen") }
@@ -150,23 +156,28 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                     if (standard != null) add("Standardvorlage verwenden" to { batch = "standard" })
                 }, label = "Kapitelaktionen")
             }
+            Text("Kapitel", style = MaterialTheme.typography.titleLarge)
             SearchControls(chapterQuery,{ chapterQuery = it },filter,{ chapterFilter = it.name },"Kapitel suchen",!busy)
-            if (allChapters.isEmpty()) Text("Noch keine Kapitel. Plane dein erstes Thema.")
+            if (allChapters.isEmpty()) BloomLearningEmpty("book", "Noch keine Kapitel", "Plane dein erstes Thema.")
             else if (list.isEmpty()) NoSearchResults { chapterQuery = ""; chapterFilter = LearningFilter.ALL.name }
             else if (filtered) Text("${list.size} von ${allChapters.size} Kapiteln",style=MaterialTheme.typography.bodySmall)
             } }
                 itemsIndexed(list, key = { _, c -> c.id }) { index, c ->
-                    Card(shape = RoundedCornerShape(20.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selectedChapter = c.id }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(c.title, style = MaterialTheme.typography.titleMedium)
-                                    chapterMetrics[c.id]?.let { ChapterProgressSummary(it.progress, accent(m.colorKey)) } ?: Text("Lernschritte ansehen", style = MaterialTheme.typography.bodySmall)
+                    BloomCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            Column(Modifier.fillMaxWidth().clickable(enabled = !busy) { selectedChapter = c.id }
+                                .heightIn(min = 48.dp).testTag("chapter-open-" + c.id).padding(vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    ModuleIconTile("book", m.colorKey)
+                                    Text(c.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                                    BloomIcon("forward", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                BloomIcon("forward")
+                                chapterMetrics[c.id]?.let { BloomLearningProgress(it.progress, m.colorKey) }
+                                    ?: Text("Lernschritte ansehen", style = MaterialTheme.typography.bodySmall)
                             }
-                            if (!m.archived) Row {
-                                TextButton(onClick = { editChapter(c) }, enabled = !busy) { Text("Bearbeiten") }
+                            if (!m.archived) BloomActionRow {
+                                BloomActionIcon("edit", "Kapitel bearbeiten", !busy, { editChapter(c) })
                                 OrderButton("↑", "Kapitel nach oben", !busy && !filtered && index > 0) { runAction({ catalog.moveChapter(m.id, c.id, -1) }) }
                                 OrderButton("↓", "Kapitel nach unten", !busy && !filtered && index < list.lastIndex) { runAction({ catalog.moveChapter(m.id, c.id, 1) }) }
                                 MoreMenu(!busy, listOf("Duplizieren" to { runAction({ catalog.duplicateChapter(m.id,c.id) }) }, "Löschen" to { confirm = "chapter"; confirmId = c.id }))
@@ -181,30 +192,39 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
             val list = allModules.filter { m -> moduleMetrics[m.id]?.let { SearchRules.moduleMatches(it,moduleQuery,filter) } == true }
             item(key = "module-search") { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (!archived) {
-                TextButton(onClick = { archived = true }, enabled = !busy) { Text("Archiv (${modules.orEmpty().count { it.archived }})") }
+                OutlinedButton(onClick = { archived = true }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) { BloomIcon("archive"); Spacer(Modifier.width(6.dp)); Text("Archiv (${modules.orEmpty().count { it.archived }})") }
             }
             SearchControls(moduleQuery,{ moduleQuery = it },filter,{ moduleFilter = it.name },"Module und Kapitel suchen",!busy)
-            if (allModules.isEmpty()) Text(if (archived) "Keine archivierten Module." else "Noch keine Module. Lege dein erstes Lernmodul an.")
+            if (allModules.isEmpty()) BloomLearningEmpty(if (archived) "archive" else "book", if (archived) "Keine archivierten Module" else "Noch keine Module", if (archived) "Archivierte Module erscheinen hier." else "Lege dein erstes Lernmodul an.")
             else if (list.isEmpty()) NoSearchResults { moduleQuery = ""; moduleFilter = LearningFilter.ALL.name }
             else if (filtered) Text("${list.size} von ${allModules.size} Modulen",style=MaterialTheme.typography.bodySmall)
             } }
                 itemsIndexed(list, key = { _, m -> m.id }) { index, m ->
-                    Card(shape = RoundedCornerShape(20.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { selected = m.id; chapterQuery = moduleQuery; chapterFilter = LearningFilter.ALL.name }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                AccentMark(m)
-                                Column(Modifier.weight(1f)) {
-                                    Text(m.name, style = MaterialTheme.typography.titleMedium)
-                                    Text("${chapters.orEmpty().count { it.moduleId == m.id }} Kapitel", style = MaterialTheme.typography.bodyMedium)
-                                    moduleMetrics[m.id]?.let { ModuleProgressSummary(it) }
+                    BloomCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            Column(Modifier.fillMaxWidth().clickable(enabled = !busy) { selected = m.id; chapterQuery = moduleQuery; chapterFilter = LearningFilter.ALL.name }
+                                .heightIn(min = 48.dp).testTag("module-open-" + m.id).padding(vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    AccentMark(m)
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(m.name, style = MaterialTheme.typography.titleMedium)
+                                        Text("${chapters.orEmpty().count { it.moduleId == m.id }} Kapitel", style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    BloomIcon("forward", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                BloomIcon("forward")
+                                moduleMetrics[m.id]?.let {
+                                    BloomLearningProgress(it.progress, m.colorKey)
+                                    Text(it.status, style = MaterialTheme.typography.bodySmall)
+                                    if (it.unplanned > 0) Text("${it.unplanned} Kapitel noch nicht geplant", style = MaterialTheme.typography.bodySmall)
+                                }
                             }
-                            Row {
+                            BloomActionRow {
+                                BloomActionIcon("edit", "Modul bearbeiten", !busy, { editModule(m) }, Modifier.testTag("module-edit-" + m.id))
                                 OrderButton("↑", "Modul nach oben", !busy && !filtered && index > 0) { runAction({ catalog.moveModule(m.id, -1) }) }
                                 OrderButton("↓", "Modul nach unten", !busy && !filtered && index < list.lastIndex) { runAction({ catalog.moveModule(m.id, 1) }) }
                                 MoreMenu(!busy, listOf(
-                                    "Bearbeiten" to { editModule(m) },
                                     "Duplizieren" to { runAction({ catalog.duplicateModule(m.id) }) },
                                     (if (m.archived) "Wiederherstellen" else "Archivieren") to { runAction({ catalog.archive(m.id, !m.archived) }, { undoArchive=m.id to m.archived }) },
                                     "Löschen" to { confirm = "module"; confirmId = m.id }
@@ -230,8 +250,7 @@ fun CatalogScreen(catalog: ModuleCatalog, initialRoute: CatalogRoute = CatalogRo
                     Text("Entwurf lokal gesichert. Erst Speichern übernimmt den Namen.",style=MaterialTheme.typography.bodySmall)
                     if (!currentMatches && modules != null && chapters != null) Text("Der ursprüngliche Eintrag ist nicht mehr verfügbar oder wurde geändert.",color=MaterialTheme.colorScheme.error)
                     if (editor == "module") {
-                        Choice("Farbe", CatalogRules.colors, colorNames, color, !busy) { color = it }
-                        Choice("Symbol", CatalogRules.icons, iconNames, icon, !busy) { icon = it }
+                        BloomModulePicker(color, icon, draft, !busy, { color = it }, { icon = it })
                     }
                     if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                 }
@@ -261,25 +280,18 @@ private fun AccentMark(module: ModuleEntity) {
 }
 @Composable
 private fun OrderButton(text: String, description: String, enabled: Boolean, action: () -> Unit) {
-    TextButton(onClick = action, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) { BloomIcon(if (text == "↑") "up" else "down") }
+    BloomActionIcon(if (text == "↑") "up" else "down", description, enabled, action)
 }
 @Composable
 internal fun MoreMenu(enabled: Boolean, actions: List<Pair<String, () -> Unit>>, label: String = "Mehr") {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, enabled = enabled && actions.isNotEmpty()) { if (label == "Mehr") BloomIcon("more"); Text(label) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            actions.forEach { (label, action) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() }) }
+        if (label == "Mehr") BloomActionIcon("more", "Weitere Aktionen", enabled && actions.isNotEmpty(), { open = true })
+        else TextButton(onClick = { open = true }, enabled = enabled && actions.isNotEmpty()) {
+            BloomIcon(if (label == "Vorlagenaktionen") "templates" else "more"); Spacer(Modifier.width(6.dp)); Text(label)
         }
-    }
-}
-@Composable
-private fun Choice(label: String, keys: List<String>, names: List<String>, value: String, enabled: Boolean, change: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("$label: ${names[keys.indexOf(value).coerceAtLeast(0)]}") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            keys.forEachIndexed { i, key -> DropdownMenuItem(text = { Text(names[i]) }, leadingIcon = { if (label == "Symbol") BloomIcon(key) else Box(Modifier.size(24.dp).background(Color(BloomTokens.module(key).ink(LocalBloomDark.current)), RoundedCornerShape(6.dp))) }, trailingIcon = { if (key == value) BloomIcon("check", description = "Ausgewählt") }, onClick = { change(key); open = false }) }
+            actions.forEach { (label, action) -> DropdownMenuItem(text = { Text(label, color = if (label == "Löschen") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }, leadingIcon = { bloomActionGlyph(label)?.let { BloomIcon(it, tint = if (label == "Löschen") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) } }, onClick = { open = false; action() }) }
         }
     }
 }
