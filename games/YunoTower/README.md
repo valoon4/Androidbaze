@@ -184,6 +184,10 @@ User supplied a screenshot after installing 0.0.21: W1 L1 completed, 10/10 alien
 
 User likes the tower artwork in the latest full-level concept (image generated after the four map-theme concepts) for a first version. This is approval of the depicted visual direction, not evidence of exported individual sprites or final upgrades. User rejects the current UI look and says the human cryopods are still far too small to recognize. User proposes simplifying W1 L1 to one direct road from entrance A to the humans at B, allowing much larger readable cryopods and a redesigned HUD. Preserve nine blue and one pink last-survivor pod. Next step: full-screen gameplay concept with this simple road, new UI and larger pods, using the approved tower look. No level geometry, balance or rendering code changed by this note; exact layout and UI still to be selected/tested. Other levels unaffected.
 
+## Full-screen tutorial concept selection — 03.12.2026
+
+From the four A–D tutorial mockups (straight-road concepts generated after the tower-art feedback), user selected A's straight A-to-B road alignment, C's larger human cryopod size, and B's HUD/UI visual direction. Explicit rejection: towers must NOT sit on the road as depicted in the mockups; build pads and towers belong beside the road. Road itself is still too narrow, and the cryopod container/station appearance remains unsatisfactory. Preserve nine standard blue pods plus one pink final survivor; generated mockups incorrectly show twelve slots and are not literal gameplay specifications. User raises the possibility of a larger scrollable map instead of requiring everything to fit on one screen; camera/pan/zoom is under discussion, not yet an approved implementation. Proposed design: fixed HUD and controls, camera moving independently of world geometry, keep tutorial fully visible if readable, allow larger maps later. No gameplay or rendering code changed in this decision record.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 

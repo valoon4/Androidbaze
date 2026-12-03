@@ -194,3 +194,12 @@ AS-004 / AS-119: Screenshot von W1 L1 nach Sieg bestätigt die Darstellung von n
 ## Neues visuelles Feedback – 03.12.2026
 
 Nutzer akzeptiert die Turmoptik aus dem zuletzt generierten vollständigen Level-1-Mockup als erste Version (noch keine separaten Sprites exportiert). Bisherige UI abgelehnt; Menschenkapseln deutlich zu klein. Vorschlag des Nutzers: Level 1 auf eine direkte Straße von A nach B vereinfachen. Nächster Entwurf zeigt das gesamte Spielfeld inklusive neuer UI, deutlich größerer 9+1-Kapseln und der akzeptierten Turmoptik. Keine Änderung an der APK in diesem Schritt.
+
+## Auswahl Tutorial-Mockup A–D – 03.12.2026
+
+- A: gerader Straßenverlauf von Portal zu Menschen, aber keine Türme auf der Straße.
+- C: sichtbare Mensch-/Kapselgröße gefällt endlich.
+- B: UI/HUD-Optik bevorzugt.
+- Straße breiter gestalten; Kryostationscontainer weiterhin nicht akzeptiert.
+- Genau 9 blaue + 1 rosa Kapsel; die 12 dargestellten Kapseln der KI-Mockups sind ein Fehler, keine neue Regel.
+- Größere scrollbare Spielfläche als Nutzeridee diskutieren; noch keine Kamera- oder Zoomimplementierung beschlossen. Keine APK-Änderung.
