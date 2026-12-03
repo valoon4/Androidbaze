@@ -81,6 +81,82 @@ public final class TutorialBalance {
         for(LevelOne.Alien alien:sim.aliens)sum+=Math.min(1,alien.distance/sim.lengthFor(alien));
         return new Result(sim.won(),sim.capsules(),sim.money(),deepest,sum/sim.aliens.length,tick*DT);
     }
+    // Blind player: spends available funds on uniformly random legal actions,
+    // with no reference plan, knowledge of enemy positions, or deliberate sabotage.
+    // Same .5s decision cadence as the reference player; no selling or wasted taps.
+    static Result blind(LevelOne.TutorialParameters params,long seed) {
+        LevelOne sim=game(params);Random rng=new Random(seed);
+        while(true){
+            List<Integer> actions=legal(sim);if(actions.isEmpty())break;
+            act(sim,actions.get(rng.nextInt(actions.size())));
+        }
+        sim.start();int tick=0;float deepest=0;
+        while(!sim.finished() && tick<12000){
+            if(tick>0 && tick%10==0){
+                List<Integer> actions=legal(sim);
+                if(!actions.isEmpty())act(sim,actions.get(rng.nextInt(actions.size())));
+            }
+            sim.advance(DT);tick++;
+            for(LevelOne.Alien alien:sim.aliens)
+                deepest=Math.max(deepest,Math.min(1,alien.distance/sim.lengthFor(alien)));
+        }
+        if(!sim.finished())throw new AssertionError("blind simulation timeout");
+        float sum=0;
+        for(LevelOne.Alien alien:sim.aliens)sum+=Math.min(1,alien.distance/sim.lengthFor(alien));
+        return new Result(sim.won(),sim.capsules(),sim.money(),deepest,sum/sim.aliens.length,tick*DT);
+    }
+    record BlindStats(double mean,int atMostOne,int wins,int full,int max,int samples) {}
+    static BlindStats blindStats(LevelOne.TutorialParameters p,int samples,long seed){
+        int sum=0,low=0,wins=0,full=0,max=0;
+        for(int i=0;i<samples;i++){
+            Result x=blind(p,seed+i*7919L);
+            sum+=x.pods; if(x.pods<=1)low++;if(x.won)wins++;if(x.pods==10)full++;
+            max=Math.max(max,x.pods);
+        }
+        return new BlindStats((double)sum/samples,low,wins,full,max,samples);
+    }
+    static void printBlind(String name,BlindStats b){
+        System.out.printf(Locale.ROOT,"BLIND %s avgPods=%.3f atMostOne=%d/%d wins=%d/%d full=%d/%d max=%d%n",
+            name,b.mean,b.atMostOne,b.samples,b.wins,b.samples,b.full,b.samples,b.max);
+    }
+    record Candidate(LevelOne.TutorialParameters p,Search search,BlindStats blind,double win90,double mean90,double score) {}
+    static void sweep(){
+        List<Candidate> candidates=new ArrayList<>();
+        int examined=0;
+        // Exact-engine screening; cap budgets to keep exhaustive opening search cheap.
+        for(int budget:new int[]{200,250,300})
+          for(int hp:new int[]{4,5,6,7,8})
+            for(int count:new int[]{24,36})
+              for(float spawn:new float[]{.5f,.75f})
+                for(int reward:new int[]{5,10}){
+                    LevelOne.TutorialParameters p=new LevelOne.TutorialParameters(budget,hp,count,reward,9,spawn);
+                    examined++;
+                    Search s=search(p);
+                    if(!s.result.won || s.result.pods!=10 || s.result.deepest>.7f)continue;
+                    BlindStats b=blindStats(p,128,91643L);
+                    int wins=0,pods=0;
+                    for(int i=0;i<80;i++){
+                        Result x=play(p,s.plan,90,20261203L+i);
+                        if(x.won)wins++;pods+=x.pods;
+                    }
+                    double win90=wins/80.0,mean90=pods/80.0;
+                    // Soft objective; no candidate is declared a success without meeting the explicit gates.
+                    double score=b.mean+5*Math.max(0,.95-win90)+2*Math.max(0,9-mean90)
+                        +2*Math.max(0,.9-(double)b.atMostOne/b.samples)+Math.max(0,s.result.deepest-.55);
+                    candidates.add(new Candidate(p,s,b,win90,mean90,score));
+                }
+        candidates.sort(java.util.Comparator.comparingDouble(Candidate::score));
+        System.out.printf("SWEEP tested=%d eligible=%d%n",examined,candidates.size());
+        for(int i=0;i<Math.min(8,candidates.size());i++){
+            Candidate c=candidates.get(i);
+            // Independent larger blind sample for the finalists to avoid reporting the screened estimate as validation.
+            BlindStats validation=blindStats(c.p,512,730201L);
+            boolean goal=validation.mean<=1 && validation.atMostOne>=461 && c.win90>=.95 && c.mean90>=9;
+            System.out.printf(Locale.ROOT,"FINALIST %d budget=%d hp=%d count=%d reward=%d travel=%.2f spawn=%.2f deepest=%.3f win90=%.3f mean90=%.2f goal=%b opening=%s policy=%d%n",
+                i+1,c.p.budget,c.p.hp,c.p.count,c.p.reward,c.p.travel,c.p.spawn,c.search.result.deepest,c.win90,c.mean90,goal,Arrays.toString(c.search.plan.opening),c.search.plan.policy);
+            printBlind("finalist"+(i+1),validation);
+        }
+    }
     static boolean better(Result a,Result b) {
         if(b==null)return true;
         if(a.won!=b.won)return a.won;
@@ -104,6 +180,7 @@ public final class TutorialBalance {
         System.out.printf(Locale.ROOT,"BALANCE %s budget=%d hp=%d count=%d reward=%d travel=%.2f spawn=%.2f plans=%d opening=%s policy=%d bestPods=%d deepest=%.3f mean=%.3f cash=%d seconds=%.2f%n",
             name,params.budget,params.hp,params.count,params.reward,params.travel,params.spawn,s.examined,
             Arrays.toString(s.plan.opening),s.plan.policy,s.result.pods,s.result.deepest,s.result.meanProgress,s.result.cash,s.result.seconds);
+        printBlind(name,blindStats(params,512,730201L));
         for(int skill:SKILLS){
             int wins=0,perfect=0,pods=0;float deepest=0;
             int samples=skill==100?1:TRIALS;
@@ -131,6 +208,7 @@ public final class TutorialBalance {
         report("more_money",new LevelOne.TutorialParameters(300,5,24,10,9,.75f));
         report("less_money",new LevelOne.TutorialParameters(200,5,24,10,9,.75f));
         report("slower_wave",new LevelOne.TutorialParameters(250,5,24,10,9,1));
+        sweep();
         // Re-run the best baseline opening in the ordinary runtime constructor.
         Search best=search(base);LevelOne normal=new LevelOne(1,1,0,false);
         if(!best.result.won || best.result.pods!=10)throw new AssertionError("reference must rescue every pod");
