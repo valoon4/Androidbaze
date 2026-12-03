@@ -67,7 +67,7 @@ public class AlienSmoke {
         multi.damage(childParent,99,LevelOne.GUN,true);
         check(multi.aliens[old].path==childParent.path && multi.aliens[old+1].path==childParent.path,"splitters inherit route");
         check(LevelOne.ALIEN_NAMES[LevelOne.TANK].equals("Krieger"),"rename");
-        LevelOne special=new LevelOne(3,4,21,true);
+        LevelOne special=new LevelOne(3,4,21,true,null,null);
         LevelOne.Alien flyer=new LevelOne.Alien(LevelOne.FLYER,0);
         flyer.path=0;
         check(special.lengthFor(flyer)<special.pathLengths[0],"flying shortcut");
@@ -90,7 +90,7 @@ public class AlienSmoke {
         LevelOne.Alien sab=new LevelOne.Alien(LevelOne.SABOTEUR,0);
         sab.active=true;sab.x=special.pads[0][0];sab.y=special.pads[0][1];
         special.tickSpecial(sab,3);check(special.disabled[0]==2,"sabotage duration");
-        LevelOne zsim=new LevelOne(3,5,21,true);
+        LevelOne zsim=new LevelOne(3,5,21,true,null,null);
         LevelOne.Alien zombie=zsim.aliens[0];
         check(zombie.kind==LevelOne.ZOMBIE,"zombie introduced");
         zsim.start();zsim.advance(.01f);
@@ -121,7 +121,7 @@ public class AlienSmoke {
         rewardTest.damage(rewardTest.aliens[0],99,LevelOne.GUN,true);
         check(rewardTest.money()==beforeReward+6,"tutorial kill reward");
         LevelOne legacy=new LevelOne(1,2,1,false);
-        check(legacy.killReward==10 && legacy.aliens[0].maxHp==3,"other levels unchanged");
+        check(legacy.killReward==CampaignDesign.tuning(2).reward && legacy.aliens[0].maxHp==Math.round(3*CampaignDesign.tuning(2).hpScale),"campaign tuning active");
         LevelOne empty=new LevelOne(1,1,0,false);
         empty.start();for(int i=0;i<2000 && !empty.finished();i++)empty.advance(.05f);
         check(empty.gameOver(),"tutorial punishes no defense");

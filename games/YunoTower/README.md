@@ -224,6 +224,43 @@ User corrected scope: all 31 playable stages should have approximately the same 
 
 First calibration run 47219603424 completed: 29/30 non-tutorial stages had a full-rescue reference; Micro (ID 23) had none. IDs 2/3/4/5/7/8/10 require further search because blind survival remained high; ID 6 included in refinement due to high deepest route fraction. Second pass adjusts travel and regular wave size, explores smaller/larger budgets and HP, preserves boss counts. No live tuning yet.
 
+## Campaign-wide release 0.0.25 — 03.12.2026
+
+Activated independently tested parameters for all 30 non-tutorial stages. W1 L1 retains approved 0.0.24 balance. Source: successful calibration runs 47219603424 and 47219889415. Every selected configuration rescued 10/10 in actual-engine reference play. The chosen values preserve map and enemy variety. Tuning is fixed per level, not dynamic difficulty adjustment. Below are calibration sample means (not guaranteed human outcomes). Blind >2 remains at global IDs 2 (6.65), 3 (2.41), 4 (5.8), 7 (2.77), 23 (6.4). Strict blind target <=1 is not universally reached; early stages and Micro especially need more work. Release validation runs on independent seeds. Boss HP hint now uses scaled actual HP. Tests of isolated special abilities explicitly use unmodified parameters. Version 0.0.25; no artwork changes.
+
+| Global ID | Budget | HP multiplier | Kill reward | Travel multiplier | Regular wave multiplier | 90% pods | 50% pods | Blind pods | Deepest |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 350 | 2.5 | 4 | 1 | 3.2 | 9.68 | 7.4 | 6.65 | 0.941 |
+| 3 | 275 | 2.5 | 4 | 0.8 | 1 | 9.48 | 6.75 | 2.41 | 0.973 |
+| 4 | 550 | 1 | 6 | 0.6 | 1.5 | 9.63 | 8.5 | 5.8 | 0.813 |
+| 5 | 550 | 2.5 | 6 | 0.6 | 1.5 | 9.89 | 6.73 | 1.58 | 0.312 |
+| 6 | 550 | 2.5 | 4 | 0.6 | 1.5 | 9.55 | 7.73 | 0.79 | 0.625 |
+| 7 | 275 | 1 | 6 | 1 | 1.5 | 9.79 | 8.58 | 2.77 | 0.959 |
+| 8 | 450 | 2 | 4 | 0.6 | 1.5 | 9.88 | 7.5 | 1.2 | 0.398 |
+| 9 | 550 | 2 | 6 | 1 | 1 | 9.96 | 8.58 | 1.76 | 0.664 |
+| 10 | 450 | 1 | 4 | 0.6 | 1.5 | 9.92 | 9.08 | 1.37 | 0.512 |
+| 11 | 700 | 1.5 | 6 | 1 | 1 | 10 | 9 | 1.68 | 0.819 |
+| 12 | 650 | 1.5 | 4 | 1 | 1 | 10 | 8.93 | 1.38 | 0.562 |
+| 13 | 650 | 2 | 6 | 1 | 1 | 10 | 8 | 1.56 | 0.531 |
+| 14 | 550 | 1.5 | 4 | 1 | 1 | 9.95 | 9.1 | 1.15 | 0.43 |
+| 15 | 550 | 1.5 | 6 | 1 | 1 | 9.85 | 7.8 | 1.8 | 0.568 |
+| 16 | 325 | 1 | 6 | 1 | 1 | 9.86 | 8.15 | 1.59 | 0.691 |
+| 17 | 650 | 2 | 4 | 1 | 1 | 9.95 | 8.3 | 1.46 | 0.484 |
+| 18 | 600 | 1.5 | 6 | 1 | 1 | 10 | 8.25 | 1 | 0.513 |
+| 19 | 700 | 1.5 | 6 | 1 | 1 | 10 | 9.45 | 1.69 | 0.731 |
+| 20 | 600 | 1.5 | 6 | 1 | 1 | 10 | 8.18 | 1.78 | 0.495 |
+| 21 | 475 | 1.5 | 6 | 1 | 1 | 9.64 | 7 | 1.53 | 0.779 |
+| 22 | 350 | 1 | 4 | 1 | 1 | 9.71 | 6.9 | 1.2 | 0.336 |
+| 23 | 550 | 1 | 6 | 2.1 | 1 | 9.86 | 9.2 | 6.4 | 0.801 |
+| 24 | 650 | 1.5 | 6 | 1 | 1 | 10 | 8.1 | 0.74 | 0.761 |
+| 25 | 500 | 1.5 | 6 | 1 | 1 | 9.65 | 5.68 | 0.18 | 0.682 |
+| 26 | 650 | 1 | 6 | 1 | 1 | 10 | 9.55 | 1.61 | 0.827 |
+| 27 | 650 | 1.5 | 6 | 1 | 1 | 9.21 | 4.1 | 0.44 | 0.585 |
+| 28 | 550 | 1 | 4 | 1 | 1 | 10 | 8.98 | 1.69 | 0.258 |
+| 29 | 425 | 1 | 4 | 1 | 1 | 9.69 | 6.43 | 0.71 | 0.348 |
+| 30 | 600 | 1 | 4 | 1 | 1 | 10 | 8.23 | 1.11 | 0.419 |
+| 31 | 750 | 1 | 6 | 1 | 1 | 10 | 9.53 | 1.48 | 0.728 |
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 

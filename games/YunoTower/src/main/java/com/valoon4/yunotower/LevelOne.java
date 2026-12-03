@@ -253,7 +253,7 @@ final class LevelOne {
     boolean bossWave() { return stage.boss && wave==waveCount; }
     String waveHint() {
         if(wave==1) return stage.name+": "+stage.lesson;
-        if(contentWorld==1 && contentLevel<=7) return bossWave()?"Bosswelle: 3 Zyklopen mit 30 HP!":"Welle "+wave+": "+stage.waves[wave-1]+" Aliens – verteidige die Kapseln.";
+        if(contentWorld==1 && contentLevel<=7) return bossWave()?"Bosswelle: "+stage.waves[wave-1]+" Zyklopen mit "+Math.round(ALIEN_HP[BOSS]*campaignHpScale)+" HP!":"Welle "+wave+": "+stage.waves[wave-1]+" Aliens – verteidige die Kapseln.";
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         int mask=0;
         for(Alien a:aliens) { names.add(ALIEN_NAMES[a.kind]); mask|=a.traits; }

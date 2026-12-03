@@ -196,7 +196,58 @@ public final class CampaignBalance {
         for(int i=0;i<Math.min(3,validated.size());i++)report(i==0?"REFINED":"ALTERNATIVE",id,g,validated.get(i));
         if(validated.isEmpty())System.out.printf("NO_REFINED id=%d%n",id);
     }
+    static Plan releasePlan(int id){
+        return switch(id){
+            case 2 -> new Plan(0,1);
+            case 3 -> new Plan(6,0);
+            case 4 -> new Plan(0,0);
+            case 5 -> new Plan(6,0);
+            case 6 -> new Plan(0,0);
+            case 7 -> new Plan(6,0);
+            case 8 -> new Plan(6,0);
+            case 9 -> new Plan(5,0);
+            case 10 -> new Plan(5,0);
+            case 11 -> new Plan(5,0);
+            case 12 -> new Plan(5,0);
+            case 13 -> new Plan(5,0);
+            case 14 -> new Plan(6,1);
+            case 15 -> new Plan(5,0);
+            case 16 -> new Plan(0,1);
+            case 17 -> new Plan(5,0);
+            case 18 -> new Plan(5,0);
+            case 19 -> new Plan(5,1);
+            case 20 -> new Plan(5,0);
+            case 21 -> new Plan(11,0);
+            case 22 -> new Plan(5,1);
+            case 23 -> new Plan(6,0);
+            case 24 -> new Plan(6,0);
+            case 25 -> new Plan(6,1);
+            case 26 -> new Plan(6,1);
+            case 27 -> new Plan(11,1);
+            case 28 -> new Plan(5,0);
+            case 29 -> new Plan(7,0);
+            case 30 -> new Plan(5,0);
+            case 31 -> new Plan(5,0);
+            default -> throw new IllegalArgumentException("Uncalibrated stage "+id);
+        };
+    }
+    static void validateRelease(int start,int end){
+        for(int id=start;id<=end;id++){
+            CampaignDesign.Tuning t=CampaignDesign.tuning(id);
+            if(t==null)throw new AssertionError("Missing tuning "+id);
+            Geometry g=new Geometry(game(id,t));
+            Plan plan=releasePlan(id);
+            Result best=play(id,t,g,plan,100,0);
+            if(!best.won || best.pods!=10)throw new AssertionError("Full rescue failed "+id);
+            LevelOne live=new LevelOne((id-1)/10+1,(id-1)%10+1,id-1,false);
+            if(live.money()!=t.budget || live.killReward!=t.reward || live.campaignHpScale!=t.hpScale)
+                throw new AssertionError("Runtime config mismatch "+id);
+            Stats good=stats(id,t,g,plan,90,128,9273511),blind=stats(id,t,g,plan,0,256,9273511);
+            System.out.printf(Locale.ROOT,"RELEASE id=%d best=%d p90=%.2f win90=%.3f blind=%.2f low=%.3f deepest=%.3f%n",id,best.pods,good.mean,good.wins,blind.mean,blind.low,best.deepest);
+        }
+    }
     public static void main(String[] args){
+        if(args[0].equals("validate")){validateRelease(Integer.parseInt(args[1]),Integer.parseInt(args[2]));return;}
         if(args[0].equals("refine")){for(int i=1;i<args.length;i++)refine(Integer.parseInt(args[i]));return;}
         int start=Integer.parseInt(args[0]),end=Integer.parseInt(args[1]);
         for(int id=start;id<=end;id++)stage(id);

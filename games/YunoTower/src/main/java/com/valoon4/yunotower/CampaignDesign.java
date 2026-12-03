@@ -27,7 +27,41 @@ final class CampaignDesign {
             this.travelScale=travelScale;this.waveScale=waveScale;
         }
     }
-    static Tuning tuning(int id) { return null; } // populated only from validated benchmark results
+    static Tuning tuning(int id) {
+        return switch(id) {
+            case 2 -> new Tuning(350,2.50f,4,1.00f,3.20f);
+            case 3 -> new Tuning(275,2.50f,4,0.80f,1.00f);
+            case 4 -> new Tuning(550,1.00f,6,0.60f,1.50f);
+            case 5 -> new Tuning(550,2.50f,6,0.60f,1.50f);
+            case 6 -> new Tuning(550,2.50f,4,0.60f,1.50f);
+            case 7 -> new Tuning(275,1.00f,6,1.00f,1.50f);
+            case 8 -> new Tuning(450,2.00f,4,0.60f,1.50f);
+            case 9 -> new Tuning(550,2.00f,6,1.00f,1.00f);
+            case 10 -> new Tuning(450,1.00f,4,0.60f,1.50f);
+            case 11 -> new Tuning(700,1.50f,6,1.00f,1.00f);
+            case 12 -> new Tuning(650,1.50f,4,1.00f,1.00f);
+            case 13 -> new Tuning(650,2.00f,6,1.00f,1.00f);
+            case 14 -> new Tuning(550,1.50f,4,1.00f,1.00f);
+            case 15 -> new Tuning(550,1.50f,6,1.00f,1.00f);
+            case 16 -> new Tuning(325,1.00f,6,1.00f,1.00f);
+            case 17 -> new Tuning(650,2.00f,4,1.00f,1.00f);
+            case 18 -> new Tuning(600,1.50f,6,1.00f,1.00f);
+            case 19 -> new Tuning(700,1.50f,6,1.00f,1.00f);
+            case 20 -> new Tuning(600,1.50f,6,1.00f,1.00f);
+            case 21 -> new Tuning(475,1.50f,6,1.00f,1.00f);
+            case 22 -> new Tuning(350,1.00f,4,1.00f,1.00f);
+            case 23 -> new Tuning(550,1.00f,6,2.10f,1.00f);
+            case 24 -> new Tuning(650,1.50f,6,1.00f,1.00f);
+            case 25 -> new Tuning(500,1.50f,6,1.00f,1.00f);
+            case 26 -> new Tuning(650,1.00f,6,1.00f,1.00f);
+            case 27 -> new Tuning(650,1.50f,6,1.00f,1.00f);
+            case 28 -> new Tuning(550,1.00f,4,1.00f,1.00f);
+            case 29 -> new Tuning(425,1.00f,4,1.00f,1.00f);
+            case 30 -> new Tuning(600,1.00f,4,1.00f,1.00f);
+            case 31 -> new Tuning(750,1.00f,6,1.00f,1.00f);
+            default -> null;
+        };
+    }
     static final class Stage {
         final String name, lesson;
         final int layout,budget;
