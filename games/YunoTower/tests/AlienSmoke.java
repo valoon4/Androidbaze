@@ -107,9 +107,9 @@ public class AlienSmoke {
         for(int i:new int[]{0,2,3})check(intro.build(i,LevelOne.GUN),"tutorial build");
         intro.start();for(int i=0;i<2000 && !intro.finished();i++)intro.advance(.05f);
         check(intro.won(),"tutorial winnable with starter budget");
-        for(int n=0;n<=10;n++){
-            int visible=0;for(int slot=0;slot<10;slot++)if(LevelOne.podVisible(n,slot))visible++;
-            check(visible==n && LevelOne.podVisible(n,9)==(n>0),"special last pod");
+        for(int remaining=0;remaining<=10;remaining++){
+            int visible=0;for(int slot=0;slot<10;slot++)if(LevelOne.podVisible(remaining,slot))visible++;
+            check(visible==remaining && LevelOne.podVisible(remaining,9)==(remaining>0),"special last pod");
         }
         check(CampaignDesign.get(1,2).name.equals("Randloop") && CampaignDesign.get(2,1).name.equals("Titanenprüfung"),"old levels shift");
         check(CampaignDesign.get(4,1).name.equals("Endpunkt") && !CampaignDesign.playable(4,2),"old finale preserved");
