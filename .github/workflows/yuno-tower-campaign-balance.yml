@@ -1,0 +1,28 @@
+name: YUNO TOWER campaign balance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'games/YunoTower/tests/CampaignBalance.java'
+      - '.github/workflows/yuno-tower-campaign-balance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ["2 6", "7 11", "12 16", "17 21", "22 26", "27 31"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Calibrate campaign group
+        run: |
+          mkdir -p "$RUNNER_TEMP/yuno-tests"
+          javac -d "$RUNNER_TEMP/yuno-tests" games/YunoTower/src/main/java/com/valoon4/yunotower/{LevelOne,CampaignDesign,WorldThree}.java games/YunoTower/tests/CampaignBalance.java
+          java -Xmx1g -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.CampaignBalance ${{ matrix.range }}

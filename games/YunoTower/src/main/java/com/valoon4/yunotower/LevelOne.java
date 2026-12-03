@@ -81,7 +81,7 @@ final class LevelOne {
     final int level, world, layout, contentWorld, contentLevel;
     final boolean tutorial;
     final int tutorialHp, killReward;
-    final float gunDamageScale;
+    final float gunDamageScale, campaignHpScale;
     final CampaignDesign.Stage stage;
     private final java.util.Random random;
     final float[][] route, pads;
@@ -164,6 +164,9 @@ final class LevelOne {
         this(world,level,clearedThrough,testAllTowers,null);
     }
     LevelOne(int world,int level,int clearedThrough,boolean testAllTowers,TutorialParameters experiment) {
+        this(world,level,clearedThrough,testAllTowers,experiment,CampaignDesign.tuning(CampaignDesign.id(world,level)));
+    }
+    LevelOne(int world,int level,int clearedThrough,boolean testAllTowers,TutorialParameters experiment,CampaignDesign.Tuning tuning) {
         this.world=world; this.level=level;
         int oldId=CampaignDesign.id(world,level)-1;
         tutorial=oldId==0;
@@ -173,10 +176,12 @@ final class LevelOne {
         this.clearedThrough=clearedThrough; this.testAllTowers=testAllTowers;
         CampaignDesign.Stage original=CampaignDesign.get(world,level);
         if(experiment!=null && !tutorial) throw new IllegalArgumentException("Tutorial experiments only");
-        stage=experiment==null?original:new CampaignDesign.Stage(original.name,original.lesson,experiment.budget,false,
+        if(tutorial && tuning!=null)throw new IllegalArgumentException("Campaign tuning excludes tutorial");
+        campaignHpScale=tuning==null?1f:tuning.hpScale;
+        stage=experiment==null?(tuning==null?original:new CampaignDesign.Stage(original,tuning)):new CampaignDesign.Stage(original.name,original.lesson,experiment.budget,false,
             experiment.spawn,experiment.travel,original.customRoutes,original.customPads,experiment.count);
         tutorialHp=experiment==null?(tutorial?CampaignDesign.TUTORIAL_HP:ALIEN_HP[STANDARD]):experiment.hp;
-        killReward=experiment==null?(tutorial?CampaignDesign.TUTORIAL_REWARD:KILL_REWARD):experiment.reward;
+        killReward=experiment==null?(tutorial?CampaignDesign.TUTORIAL_REWARD:tuning==null?KILL_REWARD:tuning.reward):experiment.reward;
         gunDamageScale=experiment==null?1f:experiment.gunDamageScale;
         layout=stage.layout;
         routes=stage.customRoutes!=null?stage.customRoutes:new float[][][]{layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK};
@@ -197,7 +202,9 @@ final class LevelOne {
         scheduled=stage.waves[wave-1];
         aliens=new Alien[scheduled];
         for(int i=0;i<scheduled;i++) {
-            aliens[i]=makeAlien(i);
+            Alien original=makeAlien(i);
+            aliens[i]=campaignHpScale==1f?original:new Alien(original.kind,original.traits,
+                Math.max(1,Math.round(original.maxHp*campaignHpScale)));
             aliens[i].path=(i+wave-1)%routes.length;
         }
         elapsed=0; spawned=0; nextSpawn=0; resolved=0;
@@ -333,7 +340,7 @@ final class LevelOne {
         a.active=false; a.resolved=true; resolved++;
         if(escaped) lost++;
         else {
-            money+=a.has(GOLDEN)?30:killReward;
+            money+=a.has(GOLDEN)?3*killReward:killReward;
             if(a.kind==SPLITTER) {
                 spawnChild(a,MINI,0,0);
                 spawnChild(a,MINI,0,8);
@@ -341,7 +348,7 @@ final class LevelOne {
         }
     }
     Alien spawnChild(Alien parent,int kind,int traits,float offset) {
-        Alien child=new Alien(kind,traits);
+        Alien child=new Alien(kind,traits,Math.max(1,Math.round(ALIEN_HP[kind]*campaignHpScale)));
         child.path=parent.path; child.distance=Math.max(0,parent.distance-offset);
         child.active=true; locate(child);
         int n=aliens.length; aliens=java.util.Arrays.copyOf(aliens,n+1);

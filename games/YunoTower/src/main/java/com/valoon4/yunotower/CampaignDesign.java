@@ -16,6 +16,18 @@ final class CampaignDesign {
     private static final Stage TUTORIAL=new Stage("Erstkontakt","Baue Türme neben die Straße.",300,false,.75f,9f,
         new float[][][]{{{38,180},{386,180}}},
         new float[][]{{103,128},{151,128},{257,128},{305,128},{103,232},{151,232},{257,232},{305,232}},24);
+    // Independent per-stage calibration. Level 1 remains the approved tutorial.
+    static final class Tuning {
+        final int budget,reward;
+        final float hpScale,travelScale,waveScale;
+        Tuning(int budget,float hpScale,int reward,float travelScale,float waveScale){
+            if(budget<0 || reward<0 || hpScale<=0 || travelScale<=0 || waveScale<=0)
+                throw new IllegalArgumentException("Invalid campaign tuning");
+            this.budget=budget;this.hpScale=hpScale;this.reward=reward;
+            this.travelScale=travelScale;this.waveScale=waveScale;
+        }
+    }
+    static Tuning tuning(int id) { return null; } // populated only from validated benchmark results
     static final class Stage {
         final String name, lesson;
         final int layout,budget;
@@ -24,6 +36,14 @@ final class CampaignDesign {
         final float spawnInterval, travelTime;
         final float[][][] customRoutes;
         final float[][] customPads;
+        Stage(Stage original,Tuning t) {
+            name=original.name;lesson=original.lesson;layout=original.layout;boss=original.boss;
+            budget=t.budget;spawnInterval=original.spawnInterval;travelTime=original.travelTime*t.travelScale;
+            groups=original.groups;customRoutes=original.customRoutes;customPads=original.customPads;
+            waves=original.waves.clone();
+            for(int i=0;i<waves.length;i++) if(!boss || i!=waves.length-1)
+                waves[i]=Math.max(1,Math.round(waves[i]*t.waveScale));
+        }
         Stage(String name,String lesson,int layout,int budget,boolean boss,float spawnInterval,int[] groups,int... waves) {
             this.name=name;this.lesson=lesson;this.layout=layout;this.budget=budget;
             this.boss=boss;this.spawnInterval=spawnInterval;this.groups=groups;this.waves=waves;
