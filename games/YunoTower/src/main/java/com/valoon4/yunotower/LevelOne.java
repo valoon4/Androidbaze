@@ -80,6 +80,7 @@ final class LevelOne {
     static final String[] TRAIT_MARKS={"P","H","K","E","G","Z","+","S","Ph","B","He","$"};
     final int level, world, layout, contentWorld, contentLevel;
     final boolean tutorial;
+    final int tutorialHp, killReward;
     final CampaignDesign.Stage stage;
     private final java.util.Random random;
     final float[][] route, pads;
@@ -98,10 +99,11 @@ final class LevelOne {
         boolean revived, cloned;
         boolean underground() { return kind==DIGGER && age%5f>=3f; }
         boolean targetable() { return active && !underground(); }
-        Alien(int kind,int traits) {
+        Alien(int kind,int traits) { this(kind,traits,ALIEN_HP[kind]); }
+        Alien(int kind,int traits,int health) {
             this.kind=kind; this.traits=traits;
             fast=kind==SPEED || kind==MINI; boss=kind==BOSS || kind==TITAN || kind==MOTHERSHIP;
-            maxHp=ALIEN_HP[kind]; hp=maxHp; shield=has(SHIELD)?3:0;
+            maxHp=health; hp=maxHp; shield=has(SHIELD)?3:0;
         }
         boolean has(int trait) { return (traits&trait)!=0; }
         float speed() { return ALIEN_SPEED[kind]*(has(BERSERK)&&hp<=maxHp*.5f?1.5f:1f); }
@@ -142,7 +144,20 @@ final class LevelOne {
     LevelOne(int world,int level,boolean slowUnlocked,boolean electricUnlocked) {
         this(world,level,slowUnlocked?2:0,electricUnlocked);
     }
+    // Optional isolated experiment: never used by the Android UI or persisted to saves.
+    static final class TutorialParameters {
+        final int budget,hp,count,reward;
+        final float travel,spawn;
+        TutorialParameters(int budget,int hp,int count,int reward,float travel,float spawn) {
+            if(budget<0 || hp<1 || count<1 || reward<0 || !Float.isFinite(travel) || !Float.isFinite(spawn) || travel<=0 || spawn<=0)
+                throw new IllegalArgumentException("Invalid balance parameters");
+            this.budget=budget;this.hp=hp;this.count=count;this.reward=reward;this.travel=travel;this.spawn=spawn;
+        }
+    }
     LevelOne(int world,int level,int clearedThrough,boolean testAllTowers) {
+        this(world,level,clearedThrough,testAllTowers,null);
+    }
+    LevelOne(int world,int level,int clearedThrough,boolean testAllTowers,TutorialParameters experiment) {
         this.world=world; this.level=level;
         int oldId=CampaignDesign.id(world,level)-1;
         tutorial=oldId==0;
@@ -150,7 +165,12 @@ final class LevelOne {
         contentLevel=tutorial?0:(oldId-1)%10+1;
         random=new java.util.Random(contentWorld*100L+contentLevel);
         this.clearedThrough=clearedThrough; this.testAllTowers=testAllTowers;
-        stage=CampaignDesign.get(world,level);
+        CampaignDesign.Stage original=CampaignDesign.get(world,level);
+        if(experiment!=null && !tutorial) throw new IllegalArgumentException("Tutorial experiments only");
+        stage=experiment==null?original:new CampaignDesign.Stage(original.name,original.lesson,experiment.budget,false,
+            experiment.spawn,experiment.travel,original.customRoutes,original.customPads,experiment.count);
+        tutorialHp=experiment==null?ALIEN_HP[STANDARD]:experiment.hp;
+        killReward=experiment==null?KILL_REWARD:experiment.reward;
         layout=stage.layout;
         routes=stage.customRoutes!=null?stage.customRoutes:new float[][][]{layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK};
         route=routes[0];
@@ -178,7 +198,7 @@ final class LevelOne {
         java.util.Arrays.fill(cooldown,0); java.util.Arrays.fill(disabled,0);
     }
     private Alien makeAlien(int i) {
-        if(tutorial) return new Alien(STANDARD,0);
+        if(tutorial) return new Alien(STANDARD,0,tutorialHp);
         int world=contentWorld, level=contentLevel;
         if(world==1 && level<=7)
             return new Alien(bossWave()?BOSS:level>=5 && (i+wave)%2==0?SPEED:STANDARD,0);
@@ -306,7 +326,7 @@ final class LevelOne {
         a.active=false; a.resolved=true; resolved++;
         if(escaped) lost++;
         else {
-            money+=a.has(GOLDEN)?30:KILL_REWARD;
+            money+=a.has(GOLDEN)?30:killReward;
             if(a.kind==SPLITTER) {
                 spawnChild(a,MINI,0,0);
                 spawnChild(a,MINI,0,8);
