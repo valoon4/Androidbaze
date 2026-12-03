@@ -77,7 +77,9 @@ class BloomLearningUiTest {
             compose.waitUntil(10000) { runBlocking { db.dao().findStep(s.id)?.completed == false } }
             compose.onNodeWithTag("step-toggle-"+s.id).assertIsOff()
             runBlocking { catalog.archive(m.id,true) }
-            compose.waitUntil(10000) { compose.onAllNodesWithText("Archiviertes Modul · Lernschritte sind schreibgeschützt.").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("learning-list").performScrollToNode(hasText("Archiviertes Modul · Lernschritte sind schreibgeschützt."))
+            compose.onNodeWithText("Archiviertes Modul · Lernschritte sind schreibgeschützt.").assertIsDisplayed()
+            compose.onNodeWithTag("learning-list").performScrollToNode(hasTestTag("step-toggle-"+s.id))
             compose.onNodeWithTag("step-toggle-"+s.id).assertIsNotEnabled()
             compose.onNodeWithTag("step-edit-"+s.id).assertDoesNotExist()
         } finally {

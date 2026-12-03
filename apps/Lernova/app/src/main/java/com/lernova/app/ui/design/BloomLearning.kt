@@ -63,7 +63,12 @@ internal fun BloomLearningEmpty(icon: String, title: String, detail: String) {
     BloomCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ModuleIconTile(icon, "lavender")
+            val dark = LocalBloomDark.current
+            val accent = BloomTokens.module("lavender")
+            Box(Modifier.size(BloomTokens.tileSize.dp).background(Color(accent.tile(dark)), RoundedCornerShape(BloomTokens.controlRadius.dp)),
+                contentAlignment = Alignment.Center) {
+                BloomIcon(icon, tint = Color(accent.ink(dark)))
+            }
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center)
