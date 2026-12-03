@@ -210,6 +210,10 @@ User wants blind random play to rescue at most one human. Since random decisions
 
 User requested independent 0.1x/10x parameter stress tests in a table. New test-only gun damage multiplier (normal runtime remains 1). Dedicated pure Java workflow runs `TutorialBalance extremes`: baseline and 14 one-variable extremes (HP, gun damage, starting cash, kill reward, enemy count, speed, spawn rate). HP floor 1, count rounded to 2, speed/spawn rate inversely change the corresponding times. For $2500, reference uses 257 sampled/maximal starting layouts and four policies rather than exhaustive search; other rows use existing enumeration. Report reference survivors, 80 seeded runs at each of 90/80/70/50%, 512 blind runs. No live tuning or APK version changes. Previous 120-combination search had no passing finalist; the pure Java tests succeeded but subsequent APK build hit Maven HTTP 429. Keep sensitivity tests independent of Android dependencies.
 
+## Scarce-economy experiment — 03.12.2026
+
+User proposes meaningful purchase consequences through smaller kill rewards plus stronger aliens. Test, not final balance approval. New `TutorialBalance economics` screens 180 exact-engine combinations: budgets 200/225/250/275/300, HP 5/6/7, rewards 2/4/6/8, spawn intervals 0.65/0.75/0.85, fixed 24 aliens, 9s travel and original gun prices. Full-rescue reference required; shortlist by random survivors, 90% adherence success and distance reached. Top ten validated on independent seeds (512 blind, 160 per error profile), plus direct reward-only comparisons against v0.0.23. Proposed goal: full rescue before 55% route depth, >=95% 90%-profile wins and >=9 mean pods, <=1 mean blind pods and >=90% blind runs with 0–1 pods. No live parameters changed; if no candidate qualifies, consider making purchase decisions more distinct rather than increasing difficulty indiscriminately. Existing benchmark has limitations: only four follow-up policies, no selling, error profile not calibrated to humans.
+
 Standalone project; does not replace the Androidbaze root build target.
 Build from the repository root with installed Android SDK 35 and JDK 17:
 

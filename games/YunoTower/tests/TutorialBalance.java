@@ -240,9 +240,64 @@ public final class TutorialBalance {
         extremeRow("spawnrate_x10",new LevelOne.TutorialParameters(250,5,24,10,9,.075f));
         extremeRow("spawnrate_div10",new LevelOne.TutorialParameters(250,5,24,10,9,7.5f));
     }
+    static void economics(){
+        // All trials use the actual engine; keep map, guns, wave size and travel time fixed.
+        List<Candidate> candidates=new ArrayList<>();
+        int tested=0,full=0;
+        for(int budget:new int[]{200,225,250,275,300})
+          for(int hp:new int[]{5,6,7})
+            for(int reward:new int[]{2,4,6,8})
+              for(float spawn:new float[]{.65f,.75f,.85f}){
+                LevelOne.TutorialParameters p=new LevelOne.TutorialParameters(budget,hp,24,reward,9,spawn);
+                tested++;
+                Search s=search(p);
+                if(s.result.pods!=10 || !s.result.won)continue;
+                full++;
+                if(s.result.deepest>.85f)continue;
+                BlindStats b=blindStats(p,128,91643L);
+                int wins=0,pods=0;
+                for(int i=0;i<80;i++){
+                    Result x=play(p,s.plan,90,20261203L+i);
+                    if(x.won)wins++;pods+=x.pods;
+                }
+                double win90=wins/80.0,mean90=pods/80.0;
+                double score=Math.max(0,b.mean-1)+5*Math.max(0,.95-win90)+2*Math.max(0,9-mean90)
+                        +2*Math.max(0,.9-(double)b.atMostOne/b.samples)+2*Math.max(0,s.result.deepest-.55);
+                candidates.add(new Candidate(p,s,b,win90,mean90,score));
+              }
+        candidates.sort(java.util.Comparator.comparingDouble(Candidate::score));
+        System.out.printf("ECONOMY tested=%d fullRescue=%d eligible=%d%n",tested,full,candidates.size());
+        for(int i=0;i<Math.min(10,candidates.size());i++){
+            Candidate c=candidates.get(i);
+            BlindStats b=blindStats(c.p,512,730201L);
+            int wins90=0;
+            StringBuilder stats=new StringBuilder();
+            double avg90=0;
+            // Independent error-profile seed set, in addition to independent blind validation.
+            for(int skill:new int[]{90,80,70,50}){
+                int pods=0,wins=0;
+                for(int j=0;j<160;j++){
+                    Result x=play(c.p,c.search.plan,skill,3108291L+j*997L);
+                    pods+=x.pods;if(x.won)wins++;
+                }
+                if(skill==90){wins90=wins;avg90=pods/160.0;}
+                stats.append(String.format(Locale.ROOT," p%d=%.2f",skill,pods/160.0));
+            }
+            boolean goal=b.mean<=1 && b.atMostOne>=461 && wins90>=152 && avg90>=9 && c.search.result.deepest<=.55f;
+            System.out.printf(Locale.ROOT,"ECONROW %d budget=%d hp=%d reward=%d spawn=%.2f best=%d%s blind=%.3f blindLow=%d/512 win90=%d/160 deepest=%.3f goal=%b%n",
+                i+1,c.p.budget,c.p.hp,c.p.reward,c.p.spawn,c.search.result.pods,stats,b.mean,b.atMostOne,wins90,c.search.result.deepest,goal);
+        }
+        // Direct comparison against current version, and rewards reduced in isolation.
+        extremeRow("econ_baseline",new LevelOne.TutorialParameters(250,5,24,10,9,.75f));
+        extremeRow("econ_reward8",new LevelOne.TutorialParameters(250,5,24,8,9,.75f));
+        extremeRow("econ_reward6",new LevelOne.TutorialParameters(250,5,24,6,9,.75f));
+        extremeRow("econ_reward4",new LevelOne.TutorialParameters(250,5,24,4,9,.75f));
+        extremeRow("econ_reward2",new LevelOne.TutorialParameters(250,5,24,2,9,.75f));
+    }
     public static void main(String[] args) {
         Locale.setDefault(Locale.ROOT);
         if(args.length==1 && args[0].equals("extremes")){extremes();return;}
+        if(args.length==1 && args[0].equals("economics")){economics();return;}
         LevelOne actual=new LevelOne(1,1,0,false);
         LevelOne.TutorialParameters base=new LevelOne.TutorialParameters(actual.stage.budget,actual.tutorialHp,
             actual.stage.waves[0],LevelOne.KILL_REWARD,actual.stage.travelTime,actual.stage.spawnInterval);

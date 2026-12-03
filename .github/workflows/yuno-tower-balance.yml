@@ -23,3 +23,4 @@ jobs:
           javac -d "$RUNNER_TEMP/yuno-tests" games/YunoTower/src/main/java/com/valoon4/yunotower/{LevelOne,CampaignDesign,WorldThree}.java games/YunoTower/tests/{AlienSmoke,TutorialBalance}.java
           java -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.AlienSmoke
           java -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.TutorialBalance extremes
+          java -cp "$RUNNER_TEMP/yuno-tests" com.valoon4.yunotower.TutorialBalance economics
