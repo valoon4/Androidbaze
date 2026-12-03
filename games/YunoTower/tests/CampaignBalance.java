@@ -170,7 +170,34 @@ public final class CampaignBalance {
         validated.sort(Comparator.comparingDouble(Candidate::score));
         report("SELECT",id,g,validated.get(0));
     }
+    static void refine(int id){
+        CampaignDesign.Stage old=CampaignDesign.get((id-1)/10+1,(id-1)%10+1);
+        Geometry g=new Geometry(game(id,new CampaignDesign.Tuning(old.budget,1,10,1,1)));
+        List<Candidate> list=new ArrayList<>();
+        int count=0;
+        int[] budgets=id==23?new int[]{450,550,650,750}:new int[]{200,275,350,450,550};
+        float[] hps=id==23?new float[]{.65f,.8f,1f}:new float[]{1f,1.5f,2f,2.5f};
+        float[] times=id==23?new float[]{1.2f,1.5f,1.8f,2.1f}:new float[]{.6f,.8f,1f};
+        float[] waves=id==2?new float[]{2.4f,3.2f}:id==23?new float[]{1f}:new float[]{1f,1.5f};
+        for(int budget:budgets)for(float hp:hps)for(int reward:new int[]{4,6})for(float travel:times)for(float wave:waves){
+            count++;
+            CampaignDesign.Tuning t=new CampaignDesign.Tuning(budget,hp,reward,travel,wave);
+            Best best=search(id,t,g,1);
+            if(best.result.pods==10)list.add(evaluate(id,t,g,best,12,91741));
+        }
+        list.sort(Comparator.comparingDouble(Candidate::score));
+        List<Candidate> validated=new ArrayList<>();
+        for(int i=0;i<Math.min(5,list.size());i++){
+            Candidate c=list.get(i);Best best=search(id,c.t,g,2);
+            validated.add(evaluate(id,c.t,g,best,128,837091));
+        }
+        validated.sort(Comparator.comparingDouble(Candidate::score));
+        System.out.printf("REFINE id=%d tested=%d full=%d%n",id,count,list.size());
+        for(int i=0;i<Math.min(3,validated.size());i++)report(i==0?"REFINED":"ALTERNATIVE",id,g,validated.get(i));
+        if(validated.isEmpty())System.out.printf("NO_REFINED id=%d%n",id);
+    }
     public static void main(String[] args){
+        if(args[0].equals("refine")){for(int i=1;i<args.length;i++)refine(Integer.parseInt(args[i]));return;}
         int start=Integer.parseInt(args[0]),end=Integer.parseInt(args[1]);
         for(int id=start;id<=end;id++)stage(id);
     }
