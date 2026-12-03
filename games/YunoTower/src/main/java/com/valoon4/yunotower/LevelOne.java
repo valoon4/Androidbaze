@@ -169,7 +169,7 @@ final class LevelOne {
         if(experiment!=null && !tutorial) throw new IllegalArgumentException("Tutorial experiments only");
         stage=experiment==null?original:new CampaignDesign.Stage(original.name,original.lesson,experiment.budget,false,
             experiment.spawn,experiment.travel,original.customRoutes,original.customPads,experiment.count);
-        tutorialHp=experiment==null?ALIEN_HP[STANDARD]:experiment.hp;
+        tutorialHp=experiment==null?(tutorial?CampaignDesign.TUTORIAL_HP:ALIEN_HP[STANDARD]):experiment.hp;
         killReward=experiment==null?KILL_REWARD:experiment.reward;
         layout=stage.layout;
         routes=stage.customRoutes!=null?stage.customRoutes:new float[][][]{layout==0?ROUTE:layout==1?SPIRAL_ROUTE:layout==2?DOUBLE_ROUTE:CampaignDesign.SWITCHBACK};

@@ -8,8 +8,8 @@ android {
         applicationId = "com.valoon4.yunotower"
         minSdk = 24
         targetSdk = 35
-        versionCode = 22
-        versionName = "0.0.22"
+        versionCode = 23
+        versionName = "0.0.23"
     }
     // CI uses an explicit, cached development-only key; local builds use the normal debug key.
     val ciDebugKey = System.getenv("YUNO_DEBUG_KEY")

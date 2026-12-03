@@ -12,9 +12,10 @@ final class CampaignDesign {
     static int shiftProgress(int old) {
         return old<=0?0:Math.min(TOTAL_LEVELS,old+1);
     }
-    private static final Stage TUTORIAL=new Stage("Erstkontakt","Baue Türme neben die Straße.",300,false,1f,12f,
+    static final int TUTORIAL_HP=5;
+    private static final Stage TUTORIAL=new Stage("Erstkontakt","Baue Türme neben die Straße.",250,false,.75f,9f,
         new float[][][]{{{38,180},{386,180}}},
-        new float[][]{{103,128},{151,128},{257,128},{305,128},{103,232},{151,232},{257,232},{305,232}},10);
+        new float[][]{{103,128},{151,128},{257,128},{305,128},{103,232},{151,232},{257,232},{305,232}},24);
     static final class Stage {
         final String name, lesson;
         final int layout,budget;

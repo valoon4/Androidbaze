@@ -102,11 +102,18 @@ public class AlienSmoke {
         check(zombie.resolved && zsim.money()==cash+10,"reward once");
         LevelOne intro=new LevelOne(1,1,0,false);
         check(intro.tutorial && intro.routes.length==1 && intro.route.length==2 && intro.route[0][1]==intro.route[1][1],"straight tutorial");
-        check(intro.pads.length==8 && intro.money()==300 && intro.enemyCount()==10 && intro.waveCount==1,"tutorial layout/budget");
+        check(intro.pads.length==8 && intro.money()==250 && intro.enemyCount()==24 && intro.waveCount==1 && intro.aliens[0].maxHp==5,"tutorial layout/budget");
         for(float[] p:intro.pads)check(Math.abs(p[1]-intro.route[0][1])>=52,"tutorial pads beside road");
-        for(int i:new int[]{0,2,3})check(intro.build(i,LevelOne.GUN),"tutorial build");
-        intro.start();for(int i=0;i<2000 && !intro.finished();i++)intro.advance(.05f);
-        check(intro.won(),"tutorial winnable with starter budget");
+        for(int i:new int[]{4,5})check(intro.build(i,LevelOne.GUN),"tutorial build");
+        intro.start();
+        for(int i=0;i<2000 && !intro.finished();i++){
+            if(i>0 && i%10==0)TutorialBalance.act(intro,TutorialBalance.choose(intro,TutorialBalance.FRONT_BUILD));
+            intro.advance(.05f);
+        }
+        check(intro.won() && intro.capsules()==10,"tutorial full rescue with good play");
+        LevelOne empty=new LevelOne(1,1,0,false);
+        empty.start();for(int i=0;i<2000 && !empty.finished();i++)empty.advance(.05f);
+        check(empty.gameOver(),"tutorial punishes no defense");
         for(int remaining=0;remaining<=10;remaining++){
             int visible=0;for(int slot=0;slot<10;slot++)if(LevelOne.podVisible(remaining,slot))visible++;
             check(visible==remaining && LevelOne.podVisible(remaining,9)==(remaining>0),"special last pod");
