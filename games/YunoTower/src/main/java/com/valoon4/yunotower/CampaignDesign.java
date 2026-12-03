@@ -2,7 +2,19 @@ package com.valoon4.yunotower;
 
 /** Curated prototype campaign: geometry, budgets, introductions and wave sizes. */
 final class CampaignDesign {
-    static final int[] UNLOCK_AFTER={0,0,2,6,3,4,5,7,8,9};
+    static final int[] UNLOCK_AFTER={0,0,3,7,4,5,6,8,9,10};
+    static final int PLAYABLE_COUNT=31, REVISION=2;
+    static final int TOTAL_LEVELS=40;
+    static int id(int world,int level) { return (world-1)*10+level; }
+    static boolean playable(int world,int level) {
+        return world>=1 && world<=4 && level>=1 && level<=10 && id(world,level)<=PLAYABLE_COUNT;
+    }
+    static int shiftProgress(int old) {
+        return old<=0?0:Math.min(TOTAL_LEVELS,old+1);
+    }
+    private static final Stage TUTORIAL=new Stage("Erstkontakt","Baue Türme neben die Straße.",300,false,1f,12f,
+        new float[][][]{{{38,180},{386,180}}},
+        new float[][]{{103,128},{151,128},{257,128},{305,128},{103,232},{151,232},{257,232},{305,232}},10);
     static final class Stage {
         final String name, lesson;
         final int layout,budget;
@@ -27,7 +39,7 @@ final class CampaignDesign {
     }
     private static int[] gr(int... g) { return g; }
     private static final Stage[] STAGES={
-        st("Erstkontakt","Bau einen Kugelturm und starte die Welle.",0,1000,false,1f,gr(0,1,2,3),10),
+        st("Randloop","Bau einen Kugelturm und starte die Welle.",0,1000,false,1f,gr(0,1,2,3),10),
         st("Spiralfalle","Nutze Stellen, an denen Aliens zweimal vorbeilaufen.",1,600,false,1f,gr(0,2,4,5),10,12,14),
         st("Der Zyklopenboss","Slow-Türme halten den Boss länger in Reichweite.",1,600,true,.95f,gr(0,1,3,4),10,12,14,3),
         st("Feuerkorridor","Feuer wirkt am besten direkt am Weg.",2,600,false,.95f,gr(0,1,2),12,14,16),
@@ -48,7 +60,13 @@ final class CampaignDesign {
         st("Berserkerjagd","Heiler und Berserker brauchen frühzeitigen Schaden.",3,700,false,.75f,gr(0,1,2,3),16,19,22),
         st("Goldener Titan","Kombinierte Eigenschaften und eine letzte Bosswelle.",1,750,true,.75f,gr(0,1,4,5),16,19,22,3)
     };
-    static Stage get(int world,int level) { return world==3?WorldThree.get(level):STAGES[(world-1)*10+level-1]; }
+    static Stage get(int world,int level) {
+        if(!playable(world,level)) throw new IllegalArgumentException("Unimplemented level");
+        int current=id(world,level);
+        if(current==1) return TUTORIAL;
+        int original=current-1;
+        return original>20?WorldThree.get(original-20):STAGES[original-1];
+    }
     static int unlockedAfter(int type) { return UNLOCK_AFTER[type]; }
     // A fourth route, with two broad parallel corridors and the same right-hand station.
     static final float[][] SWITCHBACK={{0,76},{510,76},{510,170},{95,170},{95,280},{480,280},{480,200},{550,200}};

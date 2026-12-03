@@ -23,9 +23,11 @@ final class LevelOneView extends View {
     private long lastFrame;
     private int playbackSpeed=1;
     LevelOneView(Context context,int world,int level,int clearedThrough,boolean testAllTowers,Runnable ended,Runnable waveReady) {
-        super(context); this.art=new CrayonArt(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=CrayonArt.board(sim.routes); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+        super(context); this.art=new CrayonArt(context); this.sim=new LevelOne(world,level,clearedThrough,testAllTowers); this.ended=ended; this.waveReady=waveReady; board=sim.tutorial?CrayonArt.tutorialBoard(sim.routes):CrayonArt.board(sim.routes); setBackgroundColor(CrayonArt.PAPER); paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
     }
     boolean won() { return sim.won(); }
+    boolean finished() { return sim.finished(); }
+    boolean started() { return sim.started(); }
     int cycleSpeed() {
         playbackSpeed=playbackSpeed==4?1:playbackSpeed*2;
         return playbackSpeed;
@@ -157,6 +159,27 @@ final class LevelOneView extends View {
         android.widget.Toast.makeText(getContext(),"Nicht genug Geld",android.widget.Toast.LENGTH_SHORT).show();
     }
     @Override public boolean performClick() { super.performClick(); return true; }
+    private void drawHud(Canvas c) {
+        CrayonArt.hudPanel(c,12,3,475,36);
+        CrayonArt.hudPanel(c,478,3,628,36);
+        sprite(c,art.capsule,26,6,49,33);
+        // Alien and currency pictograms, not extra textual labels.
+        sprite(c,art.aliens[0],177,7,202,32);
+        paint.setColor(0xFF7E4B20);c.drawCircle(329,19,12,paint);
+        paint.setColor(0xFFFFC541);c.drawCircle(329,19,10,paint);
+        paint.setColor(0xFFFFED8C);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f);c.drawCircle(329,19,7.5f,paint);paint.setStyle(Paint.Style.FILL);
+        paint.setTypeface(Typeface.DEFAULT_BOLD);paint.setTextSize(15);paint.setColor(0xFF9A5A19);c.drawText("$",325,24,paint);
+        paint.setColor(Color.WHITE);paint.setTextSize(18);
+        c.drawText(sim.capsules()+"/10",56,26,paint);
+        c.drawText(sim.spawned()+"/"+sim.enemyCount(),208,26,paint);
+        c.drawText("$"+sim.money(),347,26,paint);
+        CrayonArt.line(c,153,9,145,30,0xFF3977A4,1.5f);
+        CrayonArt.line(c,306,9,298,30,0xFF3977A4,1.5f);
+        String stage="W"+sim.world+" L"+sim.level+(sim.waveCount>1?" · "+sim.wave()+"/"+sim.waveCount:"");
+        paint.setTextSize(15);
+        c.drawText(stage,553-paint.measureText(stage)/2,25,paint);
+        paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+    }
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
         if(running) {
@@ -172,26 +195,38 @@ final class LevelOneView extends View {
         float sx=scaleX(),sy=scaleY(); if(sx<=0 || sy<=0) return;
         c.save(); c.scale(sx,sy);
         CrayonArt.sprite(c,board,0,0,MAP_W,MAP_H);
-        for(float[][] path:sim.routes) {
-            float x=path[0][0],y=path[0][1];
-            sprite(c,art.portal,Math.max(0,x-17),y-27,Math.max(0,x-17)+34,y+27);
-        }
-        boolean spiral=sim.layout==1;
-        boolean doubleCurve=sim.layout>=2;
-        if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);
-        else CrayonArt.panel(c,270,spiral?175:145,410,spiral?231:237,0xFFB4B5AF);
-        // The special human occupies the tenth slot and survives every loss except the last.
-        for(int slot=0;slot<10;slot++) {
-            boolean special=slot==9;
-            if(special ? sim.capsules()==0 : slot>=sim.capsules()-1) continue;
-            float x=doubleCurve?560+(slot%2)*34:280+(slot%5)*24;
-            float y=doubleCurve?155+(slot/2)*19:spiral?180+(slot/5)*25:154+(slot/5)*37;
-            Bitmap pod=special?art.specialCapsule:art.capsule;
-            float width=doubleCurve?31:23,height=doubleCurve?19:spiral?24:33;
-            float factor=Math.min(width/pod.getWidth(),height/pod.getHeight());
-            float cx=x-3+width/2,cy=y-2+height/2;
-            float hw=pod.getWidth()*factor/2,hh=pod.getHeight()*factor/2;
-            sprite(c,pod,cx-hw,cy-hh,cx+hw,cy+hh);
+        if(sim.tutorial) {
+            sprite(c,art.tutorialPortal,6,137,70,223);
+            if(art.tutorialFrame!=null) CrayonArt.sprite(c,art.tutorialFrame,382,89,638,279);
+            else CrayonArt.hudPanel(c,382,89,638,279);
+            for(int slot=0;slot<10;slot++) {
+                if(!LevelOne.podVisible(sim.capsules(),slot)) continue;
+                Bitmap pod=slot==9?art.specialCapsule:art.capsule;
+                float cx=447+(slot%5)*37.5f,cy=167+(slot/5)*48;
+                float factor=Math.min(36f/pod.getWidth(),45f/pod.getHeight());
+                float hw=pod.getWidth()*factor/2,hh=pod.getHeight()*factor/2;
+                sprite(c,pod,cx-hw,cy-hh,cx+hw,cy+hh);
+            }
+        } else {
+            for(float[][] path:sim.routes) {
+                float x=path[0][0],y=path[0][1];
+                sprite(c,art.portal,Math.max(0,x-17),y-27,Math.max(0,x-17)+34,y+27);
+            }
+            boolean spiral=sim.layout==1;
+            boolean doubleCurve=sim.layout>=2;
+            if(doubleCurve) CrayonArt.panel(c,550,150,630,250,0xFFB4B5AF);
+            else CrayonArt.panel(c,270,spiral?175:145,410,spiral?231:237,0xFFB4B5AF);
+            for(int slot=0;slot<10;slot++) {
+                if(!LevelOne.podVisible(sim.capsules(),slot)) continue;
+                float x=doubleCurve?560+(slot%2)*34:280+(slot%5)*24;
+                float y=doubleCurve?155+(slot/2)*19:spiral?180+(slot/5)*25:154+(slot/5)*37;
+                Bitmap pod=slot==9?art.specialCapsule:art.capsule;
+                float width=doubleCurve?31:23,height=doubleCurve?19:spiral?24:33;
+                float factor=Math.min(width/pod.getWidth(),height/pod.getHeight());
+                float cx=x-3+width/2,cy=y-2+height/2;
+                float hw=pod.getWidth()*factor/2,hh=pod.getHeight()*factor/2;
+                sprite(c,pod,cx-hw,cy-hh,cx+hw,cy+hh);
+            }
         }
         for(int i=0;i<sim.pads.length;i++) {
             int type=sim.towers[i];
@@ -215,7 +250,8 @@ final class LevelOneView extends View {
         }
         for(int i=0;i<sim.pads.length;i++) {
             float x=sim.pads[i][0],y=sim.pads[i][1];
-            sprite(c,art.pad,x-18,y-18,x+18,y+18);
+            boolean newPad=sim.tutorial && art.tutorialPad!=null;
+            sprite(c,newPad?art.tutorialPad:art.pad,x-18,y-18,x+18,y+18);
             if(sim.towers[i]!=LevelOne.EMPTY) {
                 sprite(c,art.towers[sim.towers[i]][sim.tiers[i]],x-22,y-27,x+22,y+17);
                 if(sim.disabled[i]>0) {
@@ -225,7 +261,7 @@ final class LevelOneView extends View {
                 }
                 paint.setColor(CrayonArt.INK); paint.setTextSize(12);
                 c.drawText(LevelOne.MARKS[sim.towers[i]]+sim.tiers[i],x-6,y+14,paint);
-            } else {
+            } else if(!newPad) {
                 int col=sim.canBuild(i)?CrayonArt.INK:0xFF9A8875;
                 CrayonArt.line(c,x-9,y,x+9,y,col,4);
                 CrayonArt.line(c,x,y-9,x,y+9,col,4);
@@ -244,30 +280,24 @@ final class LevelOneView extends View {
             c.drawLine(arc.x1,arc.y1,mx+4,my-4,paint);
             c.drawLine(mx+4,my-4,arc.x2,arc.y2,paint);
         }
-        CrayonArt.panel(c,3,3,637,34,0xFFF9E5BB);
-        paint.setColor(CrayonArt.INK); paint.setTextSize(18);
-        c.drawText("Kapseln: "+sim.capsules()+"/10",12,24,paint);
-        c.drawText("Aliens: "+sim.spawned()+"/"+sim.enemyCount(),165,24,paint);
-        c.drawText("$ "+sim.money(),330,24,paint);
-        paint.setTextSize(15);
-        c.drawText("W"+sim.world+" L"+sim.level+"  "+(sim.bossWave()?"BOSS ":"")+sim.wave()+"/"+sim.waveCount,470,24,paint);
-        if(!sim.started()) {
-            CrayonArt.panel(c,5,338,635,359,0xFFF9E5BB);
-            paint.setColor(CrayonArt.INK); paint.setTextSize(14);
-            String custom=sim.waveHint();
-            String hint=custom!=null?custom:sim.bossWave()?"Bosswelle: große Zyklopen mit 30 HP!"
-                    :sim.wave()>1?"Weitere Türme bauen oder nächste Welle starten."
-                    :sim.level==4?"Neu: Slow-Turm bremst Aliens. Kombiniere ihn mit Kugeltürmen!"
-                    :sim.level==7?"Neu: 7 weitere Türme verfügbar – probiere Kombinationen!"
-                    :sim.level==5?"Neu: Orange Aliens sind schneller, haben aber weniger HP."
-                    :"+ antippen, Kugelturm auswählen, dann Welle starten.";
-            if(paint.measureText(hint)>610) paint.setTextSize(14*610/paint.measureText(hint));
-            c.drawText(hint,Math.max(12,(640-paint.measureText(hint))/2),355,paint);
+        drawHud(c);
+        if(!sim.started() && !sim.finished() && !sim.tutorial) {
+            String hint=sim.waveHint();
+            if(hint!=null) {
+                CrayonArt.hudPanel(c,5,338,635,359);
+                paint.setTypeface(Typeface.DEFAULT_BOLD);paint.setColor(Color.WHITE);paint.setTextSize(12);
+                if(paint.measureText(hint)>610) paint.setTextSize(12*610/paint.measureText(hint));
+                c.drawText(hint,Math.max(12,(640-paint.measureText(hint))/2),352,paint);
+                paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
+            }
         }
         if(sim.finished()) {
-            CrayonArt.panel(c,216,112,424,147,CrayonArt.PAPER);
-            paint.setColor(sim.won()?0xFF47772A:0xFFB04738); paint.setTextSize(25);
-            c.drawText(sim.won()?"GESCHAFFT":"GAME OVER",240,139,paint);
+            CrayonArt.hudPanel(c,224,42,416,71);
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            paint.setColor(sim.won()?0xFF8CFFA2:0xFFFF9384);paint.setTextSize(19);
+            String label=sim.won()?"GESCHAFFT":"GAME OVER";
+            c.drawText(label,320-paint.measureText(label)/2,63,paint);
+            paint.setTypeface(Typeface.create("casual",Typeface.BOLD));
         }
         c.restore();
         if(sim.finished() && !reported) { reported=true; running=false; post(ended); }

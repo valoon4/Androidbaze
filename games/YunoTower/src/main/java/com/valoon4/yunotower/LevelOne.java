@@ -78,7 +78,8 @@ final class LevelOne {
     static final float[] ALIEN_SPEED={1,1.5f,1,.5f,2,.8f,.4f,.9f,.9f,.55f,.8f,.8f,.85f};
     static final String[] ALIEN_NAMES={"Standard","Speed","Boss","Krieger","Mini","Splitter","Titan","Flieger","Buddler","Mutterschiff","Saboteur","Zombie","Kloner"};
     static final String[] TRAIT_MARKS={"P","H","K","E","G","Z","+","S","Ph","B","He","$"};
-    final int level, world, layout;
+    final int level, world, layout, contentWorld, contentLevel;
+    final boolean tutorial;
     final CampaignDesign.Stage stage;
     private final java.util.Random random;
     final float[][] route, pads;
@@ -143,7 +144,11 @@ final class LevelOne {
     }
     LevelOne(int world,int level,int clearedThrough,boolean testAllTowers) {
         this.world=world; this.level=level;
-        random=new java.util.Random(world*100L+level);
+        int oldId=CampaignDesign.id(world,level)-1;
+        tutorial=oldId==0;
+        contentWorld=tutorial?1:(oldId-1)/10+1;
+        contentLevel=tutorial?0:(oldId-1)%10+1;
+        random=new java.util.Random(contentWorld*100L+contentLevel);
         this.clearedThrough=clearedThrough; this.testAllTowers=testAllTowers;
         stage=CampaignDesign.get(world,level);
         layout=stage.layout;
@@ -173,6 +178,8 @@ final class LevelOne {
         java.util.Arrays.fill(cooldown,0); java.util.Arrays.fill(disabled,0);
     }
     private Alien makeAlien(int i) {
+        if(tutorial) return new Alien(STANDARD,0);
+        int world=contentWorld, level=contentLevel;
         if(world==1 && level<=7)
             return new Alien(bossWave()?BOSS:level>=5 && (i+wave)%2==0?SPEED:STANDARD,0);
         if(world==1) {
@@ -212,7 +219,7 @@ final class LevelOne {
     boolean bossWave() { return stage.boss && wave==waveCount; }
     String waveHint() {
         if(wave==1) return stage.name+": "+stage.lesson;
-        if(world==1 && level<=7) return bossWave()?"Bosswelle: 3 Zyklopen mit 30 HP!":"Welle "+wave+": "+stage.waves[wave-1]+" Aliens – verteidige die Kapseln.";
+        if(contentWorld==1 && contentLevel<=7) return bossWave()?"Bosswelle: 3 Zyklopen mit 30 HP!":"Welle "+wave+": "+stage.waves[wave-1]+" Aliens – verteidige die Kapseln.";
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         int mask=0;
         for(Alien a:aliens) { names.add(ALIEN_NAMES[a.kind]); mask|=a.traits; }
@@ -225,6 +232,9 @@ final class LevelOne {
     int enemyCount() { return aliens.length; }
     int money() { return money; }
     int capsules() { return COUNT-lost; }
+    static boolean podVisible(int remaining,int slot) {
+        return slot>=0 && slot<COUNT && (slot==COUNT-1?remaining>0:slot<remaining-1);
+    }
     int spawned() { return spawned; }
     boolean started() { return started; }
     boolean gameOver() { return lost==COUNT; }

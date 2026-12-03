@@ -203,3 +203,7 @@ Nutzer akzeptiert die Turmoptik aus dem zuletzt generierten vollständigen Level
 - Straße breiter gestalten; Kryostationscontainer weiterhin nicht akzeptiert.
 - Genau 9 blaue + 1 rosa Kapsel; die 12 dargestellten Kapseln der KI-Mockups sind ein Fehler, keine neue Regel.
 - Größere scrollbare Spielfläche als Nutzeridee diskutieren; noch keine Kamera- oder Zoomimplementierung beschlossen. Keine APK-Änderung.
+
+## 0.0.22 – freigegebener Level-1-Entwurf
+
+Nutzerfreigabe 03.12.2026: letzter Mockup mit genau einer geraden Straße A→B, acht Bauplätzen neben dem Weg, großer Station mit 9+1-Kapseln, blauem Icon-HUD. AS-005/015/019: leerer Stationsrahmen, Portal und Bauplatzgrafik aus dem freigegebenen Mockup als `tutorial_atlas.webp` integriert (nur neues Tutorial); Kapseln separat und dynamisch, deutlich vergrößert. AS-059/071–075: neue kompakte blaue HUD-/Kontrolloptik, Zahlen und Icons statt langer Labels. Straße, Hintergrund und Deko sind programmatisch nachgebildet. Turmsprites bleiben vorläufig prozedural; keine neuen Upgrade-Grafiken oder Kamera implementiert. Geräteprüfung offen; APK-Build und Tests separat nachweisen.

@@ -11,6 +11,7 @@ final class CrayonArt {
     final Bitmap[] aliens=new Bitmap[4];
     final Bitmap[][] towers=new Bitmap[LevelOne.TOWER_COUNT+1][4];
     final Bitmap pad, capsule, specialCapsule, portal, gunShot, slowShot;
+    final Bitmap tutorialFrame,tutorialPortal,tutorialPad;
     CrayonArt(android.content.Context context) {
         for(int i=0;i<4;i++) aliens[i]=alien(i%2==1,i>=2);
         for(int t=1;t<=LevelOne.TOWER_COUNT;t++) for(int l=1;l<=3;l++) towers[t][l]=tower(t,l);
@@ -34,6 +35,13 @@ final class CrayonArt {
         });
         gunShot=make(c->oval(c,10,10,54,54,0xFFEAB84C,51));
         slowShot=make(c->{oval(c,9,9,55,55,BLUE,52);line(c,32,14,32,50,PAPER,3);line(c,14,32,50,32,PAPER,3);});
+        // Cropped from the approved mockup; the station bay is empty and pods are drawn live.
+        Bitmap atlas=load(context,R.drawable.tutorial_atlas,null);
+        if(atlas!=null && atlas.getWidth()==204 && atlas.getHeight()==95) {
+            tutorialFrame=Bitmap.createBitmap(atlas,0,0,128,95);
+            tutorialPortal=Bitmap.createBitmap(atlas,128,0,44,59);
+            tutorialPad=Bitmap.createBitmap(atlas,172,0,32,29);
+        } else { tutorialFrame=null; tutorialPortal=portal; tutorialPad=null; }
     }
     private static Bitmap load(android.content.Context context,int id,Bitmap fallback) {
         BitmapFactory.Options options=new BitmapFactory.Options(); options.inScaled=false;
@@ -140,6 +148,46 @@ final class CrayonArt {
             }
             for(int i=0;i<tier;i++)oval(c,19+i*11,43,25+i*11,49,0xFFFFDB7B,240+i);
         });
+    }
+    static void hudPanel(Canvas c,float l,float t,float r,float b) {
+        float cut=Math.min(9,(b-t)/3);
+        Path shape=poly(l+cut,t,r-cut,t,r,t+cut,r,b-cut,r-cut,b,l+cut,b,l,b-cut,l,t+cut);
+        P.setStyle(Paint.Style.FILL);P.setColor(0xFF101A32);c.drawPath(shape,P);
+        P.setShader(new LinearGradient(l,t,l,b,0xFF244C72,0xFF071A37,Shader.TileMode.CLAMP));
+        c.drawPath(shape,P);P.setShader(null);
+        P.setStyle(Paint.Style.STROKE);P.setStrokeWidth(3.2f);P.setColor(0xFF273D68);c.drawPath(shape,P);
+        P.setStrokeWidth(1.3f);P.setColor(0xFF55DDF8);c.drawPath(shape,P);P.setStyle(Paint.Style.FILL);
+    }
+    static Bitmap tutorialBoard(float[][][] routes) {
+        Bitmap b=Bitmap.createBitmap(1280,720,Bitmap.Config.ARGB_8888);
+        Canvas c=new Canvas(b);c.scale(2,2);
+        P.setStyle(Paint.Style.FILL);
+        P.setShader(new LinearGradient(0,0,620,360,0xFFF9B95F,0xFFFFD18B,Shader.TileMode.CLAMP));
+        c.drawRect(0,0,640,360,P);P.setShader(null);
+        Random r=new Random(122);
+        for(int i=0;i<3200;i++){
+            float x=r.nextFloat()*640,y=r.nextFloat()*360;
+            line(c,x,y,x+2+r.nextFloat()*6,y-2, i%3==0?0x18A65A37:0x20FFF2B0,.65f);
+        }
+        // Quiet border scenery, clear of the actual road, pads, station and HUD.
+        for(float[] p:new float[][]{{22,58},{63,71},{335,64},{18,303},{59,323},{328,310},{370,329},{601,327}}){
+            float x=p[0],y=p[1],w=10+r.nextFloat()*12,h=8+r.nextFloat()*9;
+            wax(c,poly(x-w,y,x-w*.6f,y-h,x+w*.35f,y-h*1.1f,x+w,y-h*.15f,x+w*.7f,y+h*.45f,x-w*.5f,y+h*.5f),0xFFAB7656,(int)(x+y));
+            wax(c,poly(x-w*.6f,y-h,x+w*.35f,y-h*1.1f,x+w,y-h*.15f,x-w*.2f,y-h*.1f),0xFFD49D6C,(int)(x+y+9));
+            if(((int)x)%2==0){
+                oval(c,x+w-2,y+2,x+w+10,y+13,0xFF648A37,(int)x);
+                oval(c,x+w+3,y-1,x+w+15,y+9,0xFF87A744,(int)y);
+            }
+        }
+        float y=routes[0][0][1], end=routes[0][1][0];
+        // Straight road, with an unobstructed centerline from portal to docking bay.
+        P.setColor(0xFF392D41);c.drawRect(0,y-25,end,y+25,P);
+        P.setColor(0xFFC9D2D7);c.drawRect(0,y-22,end,y+22,P);
+        P.setColor(0xFF9C9290);c.drawRect(0,y-18,end,y+18,P);
+        line(c,0,y-19,end,y-19,0xFFE6F3F4,1.3f);
+        line(c,0,y+19,end,y+19,0xFFE6F3F4,1.3f);
+        for(float x=4;x<end-8;x+=19) line(c,x,y,Math.min(x+10,end),y,0xFFF9F2D9,2.2f);
+        return b;
     }
     static Bitmap board(float[][][] routes) {
         Bitmap b=Bitmap.createBitmap(1280,720,Bitmap.Config.ARGB_8888);

@@ -2,11 +2,11 @@ package com.valoon4.yunotower;
 public class AlienSmoke {
     static void check(boolean b,String msg){if(!b)throw new AssertionError(msg);}
     public static void main(String[] args) {
-        for(int l=1;l<=7;l++){
+        for(int l=1;l<=8;l++){
             LevelOne s=new LevelOne(1,l,true,true);
             for(LevelOne.Alien a:s.aliens) check(a.traits==0,"legacy traits");
         }
-        LevelOne s=new LevelOne(1,9,true,true);
+        LevelOne s=new LevelOne(1,10,true,true);
         LevelOne.Alien split=s.aliens[0];split.active=true;
         int n=s.aliens.length;
         s.damage(split,99,LevelOne.GUN,true);
@@ -18,8 +18,9 @@ public class AlienSmoke {
         heat.active=true;s.damage(heat,2,LevelOne.FIRE,false);check(heat.hp==9,"heat");
         LevelOne.Alien cold=new LevelOne.Alien(LevelOne.TANK,LevelOne.COLD|LevelOne.TIME_RESIST);
         cold.active=true;s.damage(cold,2,LevelOne.ICE,false);check(cold.hp==9 && cold.slowResistance(.5f)==.75f,"cold time");
-        for(int world=1;world<=3;world++)for(int l=1;l<=10;l++){
-            LevelOne sim=new LevelOne(world,l,(world-1)*10+l-1,false);
+        for(int id=1;id<=CampaignDesign.PLAYABLE_COUNT;id++){
+            int world=(id-1)/10+1,l=(id-1)%10+1;
+            LevelOne sim=new LevelOne(world,l,id-1,false);
             int hubs=0;
             for(int i=0;i<sim.pads.length;i++){
                 check(sim.ampNeighbors(i,1,false)>=1,"isolated pad");
@@ -34,13 +35,13 @@ public class AlienSmoke {
                     check(Math.hypot(x-ax-f*dx,y-ay-f*dy)>=34,"pad on path");
                 }
             }
-            check(hubs>=sim.stage.groups.length,"support hubs");
-            if(world==3){
+            check(sim.tutorial || hubs>=sim.stage.groups.length,"support hubs");
+            if(sim.contentWorld==3){
                 for(float[][] route:sim.routes) {
                     check(route[route.length-1][0]==550 && route[route.length-1][1]==200,"station");
                 }
-                check(l!=2 || sim.pads.length==6,"micro six pads");
-                check(l!=3 || sim.routes.length==3,"fork three routes");
+                check(sim.contentLevel!=2 || sim.pads.length==6,"micro six pads");
+                check(sim.contentLevel!=3 || sim.routes.length==3,"fork three routes");
                 boolean[] seen=new boolean[sim.routes.length];
                 for(LevelOne.Alien alien:sim.aliens)seen[alien.path]=true;
                 for(boolean used:seen)check(used,"all routes scheduled");
@@ -53,12 +54,12 @@ public class AlienSmoke {
             check(sim.finished(),"finite campaign W"+world+" L"+l);
             check(sim.capsules()>=0 && sim.capsules()<=10,"capsules");
         }
-        LevelOne support=new LevelOne(1,10,9,false);
+        LevelOne support=new LevelOne(2,1,10,false);
         check(support.build(1,LevelOne.AMP) && support.build(0,LevelOne.GUN) && support.build(2,LevelOne.GUN),"support build");
         check(support.ampNeighbors(1,1,true)==2 && support.attackRate(0)>1 && support.attackRate(2)>1,"amp boosts both neighbors");
         LevelOne test=new LevelOne(1,1,0,true);
         check(test.available(LevelOne.AMP) && !new LevelOne(1,1,0,false).available(LevelOne.AMP),"test mode");
-        LevelOne multi=new LevelOne(3,3,20,false);
+        LevelOne multi=new LevelOne(3,4,21,false);
         LevelOne.Alien childParent=multi.aliens[1]; 
         for(LevelOne.Alien alien:multi.aliens) if(alien.kind==LevelOne.SPLITTER){childParent=alien;break;}
         check(childParent.kind==LevelOne.SPLITTER,"splitter in fork");
@@ -66,7 +67,7 @@ public class AlienSmoke {
         multi.damage(childParent,99,LevelOne.GUN,true);
         check(multi.aliens[old].path==childParent.path && multi.aliens[old+1].path==childParent.path,"splitters inherit route");
         check(LevelOne.ALIEN_NAMES[LevelOne.TANK].equals("Krieger"),"rename");
-        LevelOne special=new LevelOne(3,3,20,true);
+        LevelOne special=new LevelOne(3,4,21,true);
         LevelOne.Alien flyer=new LevelOne.Alien(LevelOne.FLYER,0);
         flyer.path=0;
         check(special.lengthFor(flyer)<special.pathLengths[0],"flying shortcut");
@@ -89,7 +90,7 @@ public class AlienSmoke {
         LevelOne.Alien sab=new LevelOne.Alien(LevelOne.SABOTEUR,0);
         sab.active=true;sab.x=special.pads[0][0];sab.y=special.pads[0][1];
         special.tickSpecial(sab,3);check(special.disabled[0]==2,"sabotage duration");
-        LevelOne zsim=new LevelOne(3,4,20,true);
+        LevelOne zsim=new LevelOne(3,5,21,true);
         LevelOne.Alien zombie=zsim.aliens[0];
         check(zombie.kind==LevelOne.ZOMBIE,"zombie introduced");
         zsim.start();zsim.advance(.01f);
@@ -99,6 +100,20 @@ public class AlienSmoke {
         check(zombie.active && zombie.revived && zombie.hp==2.5f,"revive after 5s");
         zsim.damage(zombie,99,LevelOne.GUN,true);
         check(zombie.resolved && zsim.money()==cash+10,"reward once");
-        System.out.println("Alien and campaign geometry smoke tests passed");
+        LevelOne intro=new LevelOne(1,1,0,false);
+        check(intro.tutorial && intro.routes.length==1 && intro.route.length==2 && intro.route[0][1]==intro.route[1][1],"straight tutorial");
+        check(intro.pads.length==8 && intro.money()==300 && intro.enemyCount()==10 && intro.waveCount==1,"tutorial layout/budget");
+        for(float[] p:intro.pads)check(Math.abs(p[1]-intro.route[0][1])>=52,"tutorial pads beside road");
+        for(int i:new int[]{0,2,3})check(intro.build(i,LevelOne.GUN),"tutorial build");
+        intro.start();for(int i=0;i<2000 && !intro.finished();i++)intro.advance(.05f);
+        check(intro.won(),"tutorial winnable with starter budget");
+        for(int n=0;n<=10;n++){
+            int visible=0;for(int slot=0;slot<10;slot++)if(LevelOne.podVisible(n,slot))visible++;
+            check(visible==n && LevelOne.podVisible(n,9)==(n>0),"special last pod");
+        }
+        check(CampaignDesign.get(1,2).name.equals("Randloop") && CampaignDesign.get(2,1).name.equals("Titanenprüfung"),"old levels shift");
+        check(CampaignDesign.get(4,1).name.equals("Endpunkt") && !CampaignDesign.playable(4,2),"old finale preserved");
+        check(CampaignDesign.shiftProgress(0)==0 && CampaignDesign.shiftProgress(1)==2 && CampaignDesign.shiftProgress(30)==31,"save migration");
+        System.out.println("Alien, campaign geometry and straight tutorial smoke tests passed");
     }
 }

@@ -23,10 +23,15 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         progress = getSharedPreferences("progress", MODE_PRIVATE);
         migrateBossInsertion();
+        migrateStraightTutorial();
         if (state != null) {
             screen = state.getInt("screen", MENU);
             world = state.getInt("world", 1);
             level = state.getInt("level", 1);
+            if(screen==GAME && state.getInt("campaignRevision",1)<CampaignDesign.REVISION) {
+                int shifted=Math.min(TOTAL_LEVELS,levelId(world,level)+1);
+                world=(shifted-1)/10+1;level=(shifted-1)%10+1;
+            }
         }
         showScreen(screen);
     }
@@ -46,6 +51,7 @@ public class MainActivity extends Activity {
         state.putInt("screen", screen);
         state.putInt("world", world);
         state.putInt("level", level);
+        state.putInt("campaignRevision",CampaignDesign.REVISION);
         super.onSaveInstanceState(state);
     }
 
@@ -56,6 +62,15 @@ public class MainActivity extends Activity {
         SharedPreferences.Editor edit=progress.edit().putInt("campaignRevision",1);
         if(previous>=3) edit.putInt("shiftedClearedThrough",Math.min(TOTAL_LEVELS,previous+1))
                 .putInt("clearedThrough",2);
+        edit.apply();
+    }
+
+    private void migrateStraightTutorial() {
+        if(progress.getInt("campaignRevision",0)>=CampaignDesign.REVISION) return;
+        int previous=clearedThrough(), pending=progress.getInt("shiftedClearedThrough",0);
+        SharedPreferences.Editor edit=progress.edit().putInt("campaignRevision",CampaignDesign.REVISION)
+                .putInt("clearedThrough",CampaignDesign.shiftProgress(previous));
+        if(pending>0) edit.putInt("shiftedClearedThrough",CampaignDesign.shiftProgress(pending));
         edit.apply();
     }
 
@@ -83,7 +98,7 @@ public class MainActivity extends Activity {
         if (screen != GAME || !unlocked(world, level)) return;
         int completed = levelId(world, level);
         if (completed > clearedThrough()) {
-            if(completed==3) completed=Math.max(completed,progress.getInt("shiftedClearedThrough",0));
+            if(completed==4) completed=Math.max(completed,progress.getInt("shiftedClearedThrough",0));
             progress.edit().putInt("clearedThrough", completed).remove("shiftedClearedThrough").apply();
         }
     }
@@ -95,7 +110,7 @@ public class MainActivity extends Activity {
         }
         screen = destination;
         applyGameFullscreen();
-        if (screen == GAME && world <= 3 && level >= 1 && level <= 10) {
+        if (screen == GAME && CampaignDesign.playable(world,level) && unlocked(world,level)) {
             showLevelOne();
             return;
         }
@@ -140,7 +155,7 @@ public class MainActivity extends Activity {
             for (int i = 1; i <= LEVELS_PER_WORLD; i++) {
                 final int selected = i;
                 boolean available = unlocked(world, i);
-                String label = "Level " + i + (world<=3?" – "+CampaignDesign.get(world,i).name:"");
+                String label = "Level " + i + (CampaignDesign.playable(world,i)?" – "+CampaignDesign.get(world,i).name:"");
                 if (!available) label += " (gesperrt)";
                 else if (levelId(world, i) <= clearedThrough()) label += " (geschafft)";
                 Button button = addButton(content, label, v -> startLevel(selected));
@@ -160,15 +175,14 @@ public class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setFitsSystemWindows(true);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setBackgroundColor(CrayonArt.PAPER);
+        content.setBackgroundColor(world==1 && level==1?0xFFF9B95F:0xFFF6DDA7);
         Button retry = new Button(this);
-        retry.setText("Erneut versuchen"); styleButton(retry);
-        retry.setVisibility(View.GONE);
+        retry.setText("↻"); retry.setContentDescription("Erneut versuchen"); styleGameButton(retry);
         Button next = new Button(this);
-        next.setText("Weiter zur Levelauswahl"); styleButton(next);
+        next.setText("→"); next.setContentDescription("Weiter zur Levelauswahl"); styleGameButton(next);
         next.setVisibility(View.GONE);
         Button start = new Button(this);
-        start.setText("Welle starten"); styleButton(start);
+        start.setText("▶"); start.setContentDescription("Welle starten"); styleGameButton(start);
         final int currentLevel=level, currentWorld=world;
         levelView = new LevelOneView(this, world,level,clearedThrough(),progress.getBoolean("testAllTowers",false), () -> {
             if (levelView == null || screen != GAME || world != currentWorld || level != currentLevel) return;
@@ -185,29 +199,40 @@ public class MainActivity extends Activity {
             retry.setVisibility(View.VISIBLE);
         }, () -> {
             if (levelView != null && screen == GAME && world == currentWorld && level == currentLevel) {
-                start.setText("Nächste Welle starten");
+                start.setContentDescription("Nächste Welle starten");
                 start.setVisibility(View.VISIBLE);
             }
         });
         content.addView(levelView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-        retry.setOnClickListener(v -> showScreen(GAME));
+        retry.setOnClickListener(v -> {
+            LevelOneView current=levelView;
+            if(current==null || current.finished()) {showScreen(GAME);return;}
+            current.pause();
+            android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setMessage("Level neu starten?")
+                    .setPositiveButton("Neu starten",(d,w)->showScreen(GAME))
+                    .setNegativeButton("Abbrechen",null).create();
+            dialog.setOnDismissListener(d->{if(levelView==current) current.resume();});
+            dialog.show();
+        });
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
-        controls.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        controls.setGravity(android.view.Gravity.CENTER);
         start.setOnClickListener(v -> {
             if (levelView != null) levelView.startWave();
             v.setVisibility(View.GONE);
         });
-        controls.addView(start);
-        addButton(controls, "1x", v -> {
-            if(levelView!=null) ((Button)v).setText(levelView.cycleSpeed()+"x");
+        Button speed=addButton(controls, "1×", v -> {
+            if(levelView!=null) ((Button)v).setText(levelView.cycleSpeed()+"×");
         });
+        speed.setContentDescription("Spielgeschwindigkeit"); styleGameButton(speed);
+        controls.addView(start);
         controls.addView(retry);
         next.setOnClickListener(v -> showScreen(LEVELS));
         controls.addView(next);
-        addButton(controls, "Zurück", v -> showScreen(LEVELS));
-        // Compact native control row; the map receives all remaining space.
+        Button back=addButton(controls, "‹", v -> showScreen(LEVELS));
+        back.setContentDescription("Zurück"); styleGameButton(back);
+        // Compact icon controls; real actions and accessibility descriptions stay intact.
         for (int i=0;i<controls.getChildCount();i++) {
             View child=controls.getChildAt(i);
             if(child instanceof Button) {
@@ -215,8 +240,8 @@ public class MainActivity extends Activity {
                 b.setMinWidth(0); b.setMinimumWidth(0);
                 b.setMinHeight(0); b.setMinimumHeight(0);
                 b.setPadding(dp(10),0,dp(10),0);
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48));
-                lp.setMargins(dp(2),0,dp(2),0); b.setLayoutParams(lp);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(b==start?92:62),dp(48));
+                lp.setMargins(dp(4),dp(2),dp(4),dp(3)); b.setLayoutParams(lp);
             }
         }
         content.addView(controls);
@@ -227,7 +252,7 @@ public class MainActivity extends Activity {
     private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
 
     private void applyGameFullscreen() {
-        boolean game=screen==GAME && world<=3 && level>=1 && level<=10;
+        boolean game=screen==GAME && CampaignDesign.playable(world,level) && unlocked(world,level);
         View decor=getWindow().getDecorView();
         if(android.os.Build.VERSION.SDK_INT>=30) {
             android.view.WindowInsetsController controller=getWindow().getInsetsController();
@@ -266,6 +291,20 @@ public class MainActivity extends Activity {
         return button;
     }
 
+    private void styleGameButton(Button b) {
+        b.setAllCaps(false);b.setTextColor(0xFFFFFFFF);b.setTextSize(23);
+        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        android.graphics.drawable.StateListDrawable bg=new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[]{-android.R.attr.state_enabled},gameButtonShape(0xFF344A61,0xFF22334C));
+        bg.addState(new int[]{android.R.attr.state_pressed},gameButtonShape(0xFF288AB2,0xFF123D64));
+        bg.addState(new int[]{},gameButtonShape(0xFF173B61,0xFF071A37));
+        b.setBackground(bg);
+    }
+    private android.graphics.drawable.GradientDrawable gameButtonShape(int top,int bottom) {
+        android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
+        d.setCornerRadius(dp(15));d.setStroke(dp(2),0xFF55DDF8);return d;
+    }
     private void styleButton(Button b) {
         b.setAllCaps(false);
         b.setTextColor(CrayonArt.INK);
