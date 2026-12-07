@@ -1,0 +1,35 @@
+name: EugiCopy debug APK
+on:
+  push:
+    paths:
+      - 'apps/EugiCopy/**'
+      - '.github/workflows/build-eugicopy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p apps/EugiCopy --no-daemon assembleDebug
+      - name: Stage APK
+        run: |
+          mkdir -p dist
+          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v001.apk
+          cd dist
+          sha256sum EugiCopy-debug-v001.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EugiCopy-debug-v001
+          path: dist/
+          if-no-files-found: error
