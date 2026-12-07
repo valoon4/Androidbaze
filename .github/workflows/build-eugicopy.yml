@@ -1,6 +1,7 @@
 name: EugiCopy debug APK
 on:
   push:
+    branches: [main]
     paths:
       - 'apps/EugiCopy/**'
       - '.github/workflows/build-eugicopy.yml'
@@ -9,6 +10,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,15 +29,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Restore persistent EugiCopy debug signing key
+        env:
+          EUGICOPY_KEY: ${{ secrets.EUGICOPY_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [[ -z "$EUGICOPY_KEY" ]]; then
+            echo "::error::EUGICOPY_DEBUG_KEYSTORE_B64 missing. Run apps/EugiCopy/setup-signing.sh locally. No unsigned or ephemeral fallback."
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$HOME/.android"
+          printf '%s' "$EUGICOPY_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
       - run: gradle -p apps/EugiCopy --no-daemon assembleDebug
+      - name: Verify APK certificate
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk
+      - name: Remove runner signing key
+        if: always()
+        run: rm -f "$HOME/.android/debug.keystore"
       - name: Stage APK
         run: |
           mkdir -p dist
-          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v002.apk
+          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v003.apk
           cd dist
-          sha256sum EugiCopy-debug-v002.apk > SHA256SUMS.txt
+          sha256sum EugiCopy-debug-v003.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: EugiCopy-debug-v002
+          name: EugiCopy-debug-v003
           path: dist/
           if-no-files-found: error
