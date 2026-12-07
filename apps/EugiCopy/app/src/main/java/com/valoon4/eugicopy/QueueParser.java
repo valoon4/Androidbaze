@@ -25,7 +25,10 @@ final class QueueParser {
         String author="", timestamp="", kind="review", context="";
         StringBuilder text=new StringBuilder();
         String pendingPreview="";
+        JSONArray previews=new JSONArray();root.put("reply_previews",previews);
+        int lineNumber=0;
         for(String sourceLine:raw.split("\\r?\\n",-1)){
+            lineNumber++;
             String line=sourceLine.trim();
             if(line.isEmpty())continue;
             Matcher full=FULL.matcher(line);
@@ -37,22 +40,22 @@ final class QueueParser {
                 text.setLength(0);
                 if(full.matches()){author=full.group(1);timestamp=full.group(2);line=full.group(3);}
                 else {author=line.substring(0,comma);timestamp="";line=line.substring(comma+1).trim();}
-                kind="message";context=pendingPreview;pendingPreview="";
+                kind="message";context="";pendingPreview="";
                 text.append(REPLY.matcher(line).replaceFirst(""));
             } else if(preview.matches()){
                 emit(items,author,timestamp,kind,text.toString(),context);
                 text.setLength(0);author="";timestamp="";kind="review";context="";
-                if(!pendingPreview.isEmpty())emit(items,"","","review",pendingPreview,"");
                 pendingPreview=preview.group(1);
+                previews.put(new JSONObject().put("source_line",lineNumber).put("text",pendingPreview));
             } else if(DATE.matcher(line).matches() || line.matches(".*Reaktion, zum Entfernen.*") || line.equals("Ganzes Video abspielen")){
                 // Raw export retained above, so UI metadata is not lost.
             } else {
+                if(text.length()==0 && kind.equals("review") && !pendingPreview.isEmpty())context="[Zuordnung unsicher] "+pendingPreview;
                 if(text.length()>0)text.append("\n");
                 text.append(sourceLine);
             }
         }
         emit(items,author,timestamp,kind,text.toString(),context);
-        if(!pendingPreview.isEmpty())emit(items,"","","review",pendingPreview,"");
         return root;
     }
     private static void emit(JSONArray items,String author,String time,String kind,String body,String context) throws JSONException {
