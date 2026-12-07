@@ -1,0 +1,18 @@
+{
+  "schema": "eugicopy.queue.v1",
+  "items": [
+    {
+      "id": "sample-001",
+      "source_index": 1,
+      "author": "Demo",
+      "timestamp": "",
+      "kind": "message",
+      "text": "Fiktive Testnachricht: Hast du am Wochenende Zeit?",
+      "reply_context": "",
+      "status": "todo",
+      "draft": ""
+    }
+  ],
+  "source_text": "Demo, Fiktive Testnachricht: Hast du am Wochenende Zeit?",
+  "reply_previews": []
+}
