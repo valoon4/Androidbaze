@@ -22,11 +22,11 @@ public class MainActivity extends Activity {
         layout.setPadding(p,p,p,p);
         layout.setFitsSystemWindows(true);
         TextView title = new TextView(this);
-        title.setText("EugiCopy · v2 Debug"); title.setTextSize(24);
+        title.setText("EugiCopy · v3 Debug"); title.setTextSize(24);
         layout.addView(title);
         status = new TextView(this); layout.addView(status);
         TextView info = new TextView(this);
-        info.setText("Aktiviere EugiCopy in den Bedienungshilfen. In Discord auf COPY tippen, sichtbare Texte auswählen und speichern. Kein automatisches Mitlesen. Der Puffer bleibt lokal; teile ihn nur bewusst.");
+        info.setText("Aktiviere EugiCopy in den Bedienungshilfen. In Discord COPY für die Liste oder ✓ für Markierungen am Chat-Rand antippen. Im Markiermodus aktualisieren sich die sichtbaren Haken beim Scrollen; nur angetippte Texte werden gespeichert. Der Puffer bleibt lokal; teile ihn nur bewusst.");
         layout.addView(info);
         button(layout, "Bedienungshilfen öffnen", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         buffer = new EditText(this);
