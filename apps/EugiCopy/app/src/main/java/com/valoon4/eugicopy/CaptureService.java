@@ -18,6 +18,13 @@ public class CaptureService extends AccessibilityService {
     private WindowManager wm;
     private View overlay;
     private boolean selecting;
+    private boolean inline;
+    private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final ArrayList<View> markers=new ArrayList<>();
+    private final LinkedHashMap<String,String> inlineSelected=new LinkedHashMap<>();
+    private String inlineBase="";
+    private Button inlineDone;
+    private final Runnable redraw=()->drawInline();
     private int visited;
     private static class Row {
         final String text; final Rect bounds;
@@ -28,6 +35,16 @@ public class CaptureService extends AccessibilityService {
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
         if(wm==null) return;
+        if(inline){
+            if(!discordForeground()){endInline(false);return;}
+            int type=event.getEventType();
+            if(DISCORD.contentEquals(event.getPackageName()==null?"":event.getPackageName()) &&
+                (type==AccessibilityEvent.TYPE_VIEW_SCROLLED || type==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED || type==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)){
+                clearMarkers();
+                handler.removeCallbacks(redraw);handler.postDelayed(redraw,220);
+            }
+            return;
+        }
         if(selecting) {
             if(!discordForeground()) {selecting=false;remove();}
             return;
@@ -72,10 +89,77 @@ public class CaptureService extends AccessibilityService {
     }
     private void remove(){if(overlay!=null){try{wm.removeViewImmediate(overlay);}catch(RuntimeException ignored){} overlay=null;}}
     private void showBubble(){
+        LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.VERTICAL);
         Button b=new Button(this);b.setText("COPY");b.setAllCaps(false);
-        b.setOnClickListener(v->capture());
+        b.setOnClickListener(v->capture());bar.addView(b);
+        Button mark=new Button(this);mark.setText("✓");mark.setContentDescription("Direkt im Chat markieren");
+        mark.setOnClickListener(v->startInline());bar.addView(mark);
         WindowManager.LayoutParams p=params(-2,-2,Gravity.END|Gravity.CENTER_VERTICAL);p.x=dp(4);
-        mount(b,p);
+        mount(bar,p);
+    }
+    private void startInline(){
+        if(!discordForeground())return;
+        inline=true;inlineBase=Buffer.read(this);inlineSelected.clear();
+        LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);
+        inlineDone=btn(bar,"Fertig · 0",()->endInline(true));
+        btn(bar,"↻",()->{clearMarkers();handler.removeCallbacks(redraw);handler.postDelayed(redraw,100);});
+        WindowManager.LayoutParams p=params(-2,-2,Gravity.TOP|Gravity.END);
+        p.y=dp(92);p.x=dp(4);mount(bar,p);
+        if(overlay==null){endInline(false);return;}
+        handler.postDelayed(redraw,150);
+    }
+    private void clearMarkers(){
+        if(wm!=null)for(View v:markers){try{wm.removeViewImmediate(v);}catch(RuntimeException ignored){}}
+        markers.clear();
+    }
+    private void endInline(boolean openBuffer){
+        inline=false;handler.removeCallbacks(redraw);clearMarkers();remove();
+        inlineSelected.clear();inlineBase="";inlineDone=null;
+        if(openBuffer)startActivity(new android.content.Intent(this,MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        else refresh();
+    }
+    private void drawInline(){
+        clearMarkers();
+        if(!inline || !discordForeground())return;
+        AccessibilityNodeInfo root=focusedAppRoot();
+        if(root==null)return;
+        ArrayList<Row> rows=new ArrayList<>();Rect app=new Rect();visited=0;
+        try{
+            if(!DISCORD.contentEquals(root.getPackageName()==null?"":root.getPackageName()))return;
+            root.getBoundsInScreen(app);collect(root,rows,0);
+        }finally{root.recycle();}
+        if(app.isEmpty())return;
+        // Experimental placement: longest candidate per vertical band.
+        // This is not a Discord message parser; only exposed nodes can be marked.
+        rows.sort(Comparator.comparingInt((Row r)->-r.text.length()));
+        ArrayList<Integer> used=new ArrayList<>();
+        for(Row r:rows){
+            if(markers.size()>=30 || uiLabel(r.text))continue;
+            int y=r.bounds.centerY();
+            if(y<app.top+dp(165) || y>app.bottom-dp(85))continue;
+            if(r.bounds.height()>app.height()/2 || r.bounds.width()<dp(20))continue;
+            boolean overlap=false;for(int u:used)if(Math.abs(y-u)<dp(46)){overlap=true;break;}
+            if(overlap)continue;
+            CheckBox c=new CheckBox(this);
+            c.setBackgroundColor(0xeefafafa);
+            c.setButtonTintList(android.content.res.ColorStateList.valueOf(0xff176c36));
+            c.setContentDescription("Text auswählen: "+r.text);
+            c.setChecked(inlineSelected.containsKey(r.text));
+            c.setOnClickListener(v->{
+                if(!inline || !discordForeground()){c.setChecked(inlineSelected.containsKey(r.text));return;}
+                LinkedHashMap<String,String> next=new LinkedHashMap<>(inlineSelected);
+                if(c.isChecked())next.put(r.text,r.text);else next.remove(r.text);
+                String chosen=String.join("\n",next.values());
+                String merged=inlineBase.isEmpty()?chosen:chosen.isEmpty()?inlineBase:inlineBase+"\n"+chosen;
+                if(!Buffer.save(this,merged)){c.setChecked(inlineSelected.containsKey(r.text));toast("Speicherfehler");return;}
+                inlineSelected.clear();inlineSelected.putAll(next);
+                if(inlineDone!=null)inlineDone.setText("Fertig · "+inlineSelected.size());
+            });
+            WindowManager.LayoutParams p=params(dp(44),dp(44),Gravity.TOP|Gravity.LEFT);
+            p.flags|=WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+            p.x=Math.max(app.left,app.right-dp(48));p.y=y-dp(22);
+            try{wm.addView(c,p);markers.add(c);used.add(y);}catch(RuntimeException ignored){}
+        }
     }
     private void capture(){
         if(!discordForeground()){remove();toast("Bitte Discord öffnen");return;}
@@ -166,6 +250,6 @@ public class CaptureService extends AccessibilityService {
     }
     private void closeSelection(){selecting=false;remove();refresh();}
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
-    @Override public void onInterrupt(){selecting=false;remove();}
-    @Override public void onDestroy(){connected=false;selecting=false;remove();super.onDestroy();}
+    @Override public void onInterrupt(){inline=false;selecting=false;handler.removeCallbacks(redraw);clearMarkers();remove();}
+    @Override public void onDestroy(){connected=false;inline=false;selecting=false;handler.removeCallbacks(redraw);clearMarkers();remove();super.onDestroy();}
 }
