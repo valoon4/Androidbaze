@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         layout.setPadding(p,p,p,p);
         layout.setFitsSystemWindows(true);
         TextView title = new TextView(this);
-        title.setText("EugiCopy · v4 Debug"); title.setTextSize(24);
+        title.setText("EugiCopy · v5 Debug"); title.setTextSize(24);
         layout.addView(title);
         status = new TextView(this); layout.addView(status);
         TextView info = new TextView(this);
@@ -46,6 +46,11 @@ public class MainActivity extends Activity {
             if(s.isEmpty()) { toast("Puffer leer"); return; }
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s);
             startActivity(Intent.createChooser(i,"Nachrichten teilen"));
+        });
+        button(layout,"Inbox / Nachrichten-ToDos", () -> {
+            String s=buffer.getText().toString();
+            if(!s.equals(loaded) && !Buffer.save(this,s)){toast("Speicherfehler");return;}
+            loaded=s;startActivity(new Intent(this,QueueActivity.class));
         });
         button(layout,"Puffer leeren", () -> new AlertDialog.Builder(this).setMessage("Alle lokal gesammelten Texte löschen?").setNegativeButton("Abbrechen",null).setPositiveButton("Löschen",(d,w)->{
             if(Buffer.save(this,"")) { loaded=""; buffer.setText(""); } else toast("Speicherfehler");
