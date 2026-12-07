@@ -27,11 +27,29 @@ public class CaptureService extends AccessibilityService {
         connected=true; wm=(WindowManager)getSystemService(WINDOW_SERVICE); refresh();
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
-        if(wm==null || selecting) return;
+        if(wm==null) return;
+        if(selecting) {
+            if(!discordForeground()) {selecting=false;remove();}
+            return;
+        }
         refresh();
     }
+    private AccessibilityNodeInfo focusedAppRoot() {
+        // The overlay is not focusable. Find the focused application window
+        // explicitly so touching our overlay does not select our own UI.
+        List<AccessibilityWindowInfo> windows=getWindows();
+        try {
+            for(AccessibilityWindowInfo w:windows) {
+                if(w.getType()==AccessibilityWindowInfo.TYPE_APPLICATION && w.isFocused()) {
+                    AccessibilityNodeInfo r=w.getRoot();
+                    if(r!=null) return r;
+                }
+            }
+        } finally {for(AccessibilityWindowInfo w:windows) w.recycle();}
+        return getRootInActiveWindow();
+    }
     private boolean discordForeground() {
-        AccessibilityNodeInfo root=getRootInActiveWindow();
+        AccessibilityNodeInfo root=focusedAppRoot();
         if(root==null) return false;
         try { return DISCORD.contentEquals(root.getPackageName()==null?"":root.getPackageName()); }
         finally {root.recycle();}
@@ -61,7 +79,7 @@ public class CaptureService extends AccessibilityService {
     }
     private void capture(){
         if(!discordForeground()){remove();toast("Bitte Discord öffnen");return;}
-        AccessibilityNodeInfo root=getRootInActiveWindow();
+        AccessibilityNodeInfo root=focusedAppRoot();
         if(root==null) return;
         ArrayList<Row> rows=new ArrayList<>();
         visited=0;
