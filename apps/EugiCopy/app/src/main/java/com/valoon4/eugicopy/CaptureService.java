@@ -88,29 +88,41 @@ public class CaptureService extends AccessibilityService {
             collect(root,rows,0);
         } finally {root.recycle();}
         if(rows.isEmpty()){toast("Keine zugänglichen Texte. Discord zeigt sie evtl. nicht an.");return;}
-        rows.sort(Comparator.comparingInt((Row r)->r.bounds.top).thenComparingInt(r->r.bounds.left));
+        rows.sort(Comparator.comparingInt((Row r)->r.bounds.top).thenComparingInt(r->r.bounds.left).thenComparing((Row r)->-r.text.length()));
         showSelection(rows);
     }
-    // Read visible nodes only, only on explicit capture. Prefer real text;
-    // a content description is a fallback for nodes without readable children.
-    private boolean collect(AccessibilityNodeInfo n,List<Row> out,int depth){
-        if(depth>60 || ++visited>2500 || !n.isVisibleToUser() || n.isPassword() || n.isEditable())return false;
-        boolean childText=false;
+    // Parent nodes can contain a complete message in their content description
+    // while their children expose only the sender name. Read both fields on all
+    // visible nodes instead of dropping parents that have readable children.
+    private void collect(AccessibilityNodeInfo n,List<Row> out,int depth){
+        if(depth>60 || ++visited>2500 || n.isPassword() || n.isEditable())return;
+        if(n.isVisibleToUser()){
+            Rect bounds=new Rect(); n.getBoundsInScreen(bounds);
+            if(!bounds.isEmpty()){
+                addCandidate(out,n.getText(),bounds);
+                addCandidate(out,n.getContentDescription(),bounds);
+            }
+        }
+        // Some containers are not individually visible although children are.
         for(int i=0;i<n.getChildCount() && visited<2500;i++){
             AccessibilityNodeInfo child=n.getChild(i);
             if(child==null)continue;
-            try {childText |= collect(child,out,depth+1);} finally {child.recycle();}
+            try {collect(child,out,depth+1);} finally {child.recycle();}
         }
-        if(childText)return true;
-        CharSequence value=n.getText();
-        if(value==null || value.toString().trim().isEmpty())value=n.getContentDescription();
-        if(value==null)return false;
+    }
+    private void addCandidate(List<Row> out,CharSequence value,Rect bounds){
+        if(value==null)return;
         String s=value.toString().trim();
-        if(s.isEmpty())return false;
-        Rect b=new Rect();n.getBoundsInScreen(b);
-        if(b.isEmpty())return false;
-        for(Row r:out)if(r.text.equals(s)&&r.bounds.equals(b))return true;
-        out.add(new Row(s,b));return true;
+        if(s.isEmpty())return;
+        for(Row r:out)if(r.text.equals(s)&&r.bounds.equals(bounds))return;
+        out.add(new Row(s,new Rect(bounds)));
+    }
+    private boolean uiLabel(String text){
+        return Arrays.asList("Zurück","Sprachanruf starten","Videoanruf starten",
+            "Zu neuen Nachrichten springen","Medienauswahl ein- oder ausblenden",
+            "Ein Geschenk senden","Sprachnachricht aufnehmen",
+            "Back","Start voice call","Start video call","Jump to new messages",
+            "Send a gift","Record voice message").contains(text);
     }
     private Button btn(LinearLayout l,String text,Runnable action){
         Button b=new Button(this);b.setText(text);b.setOnClickListener(v->action.run());l.addView(b);return b;
@@ -120,18 +132,19 @@ public class CaptureService extends AccessibilityService {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setBackgroundColor(0xfffafafa);panel.setPadding(dp(12),dp(12),dp(12),dp(12));
         TextView title=new TextView(this);title.setTextColor(0xff111111);title.setTextSize(18);
-        title.setText("EugiCopy · "+rows.size()+" sichtbare Texte\nNachrichten auswählen (auch UI-Texte möglich)");
+        title.setText("EugiCopy v2 · "+rows.size()+" sichtbare Texte\nAuswahl bleibt beim Scrollen im Puffer");
         panel.addView(title);
         ArrayList<CheckBox> boxes=new ArrayList<>();
         LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);
         for(Row r:rows){
-            CheckBox c=new CheckBox(this);c.setTextColor(0xff111111);c.setText(r.text);c.setChecked(false);boxes.add(c);list.addView(c);
+            CheckBox c=new CheckBox(this);c.setTextColor(0xff111111);c.setText(r.text);c.setChecked(false); if(uiLabel(r.text)) c.setVisibility(View.GONE); boxes.add(c);list.addView(c);
         }
         LinearLayout actions=new LinearLayout(this);
-        btn(actions,"Alle",()->{for(CheckBox c:boxes)c.setChecked(true);});
+        btn(actions,"Alle",()->{for(CheckBox c:boxes)c.setChecked(c.getVisibility()==View.VISIBLE);});
         btn(actions,"Keine",()->{for(CheckBox c:boxes)c.setChecked(false);});
         btn(actions,"Zurück",()->closeSelection());
         panel.addView(actions);
+        btn(panel,"UI-Texte ein-/ausblenden",()->{for(int i=0;i<rows.size();i++)if(uiLabel(rows.get(i).text)){CheckBox c=boxes.get(i);if(c.getVisibility()==View.VISIBLE){c.setChecked(false);c.setVisibility(View.GONE);}else c.setVisibility(View.VISIBLE);}});
         ScrollView scroll=new ScrollView(this);scroll.addView(list);
         panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         btn(panel,"Anhängen & weiter scrollen",()->saveSelection(rows,boxes,false));
