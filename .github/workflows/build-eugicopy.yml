@@ -31,11 +31,11 @@ jobs:
       - name: Stage APK
         run: |
           mkdir -p dist
-          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v001.apk
+          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v002.apk
           cd dist
-          sha256sum EugiCopy-debug-v001.apk > SHA256SUMS.txt
+          sha256sum EugiCopy-debug-v002.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: EugiCopy-debug-v001
+          name: EugiCopy-debug-v002
           path: dist/
           if-no-files-found: error
