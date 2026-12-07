@@ -29,6 +29,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Compile Java before signing
+        run: gradle -p apps/EugiCopy --no-daemon :app:compileDebugJavaWithJavac
       - name: Restore persistent EugiCopy debug signing key
         env:
           EUGICOPY_KEY: ${{ secrets.EUGICOPY_DEBUG_KEYSTORE_B64 }}
@@ -51,11 +53,11 @@ jobs:
       - name: Stage APK
         run: |
           mkdir -p dist
-          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v004.apk
+          cp apps/EugiCopy/app/build/outputs/apk/debug/app-debug.apk dist/EugiCopy-debug-v005.apk
           cd dist
-          sha256sum EugiCopy-debug-v004.apk > SHA256SUMS.txt
+          sha256sum EugiCopy-debug-v005.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: EugiCopy-debug-v004
+          name: EugiCopy-debug-v005
           path: dist/
           if-no-files-found: error
