@@ -223,7 +223,7 @@ public class CaptureService extends AccessibilityService {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setBackgroundColor(0xfffafafa);panel.setPadding(dp(12),dp(12),dp(12),dp(12));
         TextView title=new TextView(this);title.setTextColor(0xff111111);title.setTextSize(18);
-        title.setText("EugiCopy v4 · "+rows.size()+" Texte\nErste Nachricht antippen → Ab hier ↓ (oder lange drücken)");
+        title.setText("EugiCopy v5 · "+rows.size()+" Texte\nErste Nachricht antippen → Ab hier ↓ (oder lange drücken)");
         panel.addView(title);
         ArrayList<CheckBox> boxes=new ArrayList<>();
         LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);
