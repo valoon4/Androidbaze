@@ -211,23 +211,39 @@ public class CaptureService extends AccessibilityService {
     private Button btn(LinearLayout l,String text,Runnable action){
         Button b=new Button(this);b.setText(text);b.setOnClickListener(v->action.run());l.addView(b);return b;
     }
+    // Range selection follows the displayed list order, not inferred dates.
+    private void selectFrom(List<CheckBox> boxes,int start){
+        for(int i=0;i<boxes.size();i++){
+            CheckBox c=boxes.get(i);
+            c.setChecked(i>=start && c.getVisibility()==View.VISIBLE);
+        }
+    }
     private void showSelection(List<Row> rows){
         selecting=true;
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         panel.setBackgroundColor(0xfffafafa);panel.setPadding(dp(12),dp(12),dp(12),dp(12));
         TextView title=new TextView(this);title.setTextColor(0xff111111);title.setTextSize(18);
-        title.setText("EugiCopy v2 · "+rows.size()+" sichtbare Texte\nAuswahl bleibt beim Scrollen im Puffer");
+        title.setText("EugiCopy v4 · "+rows.size()+" Texte\nErste Nachricht antippen → Ab hier ↓ (oder lange drücken)");
         panel.addView(title);
         ArrayList<CheckBox> boxes=new ArrayList<>();
         LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);
         for(Row r:rows){
-            CheckBox c=new CheckBox(this);c.setTextColor(0xff111111);c.setText(r.text);c.setChecked(false); if(uiLabel(r.text)) c.setVisibility(View.GONE); boxes.add(c);list.addView(c);
+            CheckBox c=new CheckBox(this);c.setTextColor(0xff111111);c.setText(r.text);c.setChecked(false); if(uiLabel(r.text)) c.setVisibility(View.GONE);
+            final int index=boxes.size(); boxes.add(c);list.addView(c);
+            c.setOnLongClickListener(v->{selectFrom(boxes,index);return true;});
         }
         LinearLayout actions=new LinearLayout(this);
         btn(actions,"Alle",()->{for(CheckBox c:boxes)c.setChecked(c.getVisibility()==View.VISIBLE);});
         btn(actions,"Keine",()->{for(CheckBox c:boxes)c.setChecked(false);});
         btn(actions,"Zurück",()->closeSelection());
         panel.addView(actions);
+        btn(panel,"Ab hier ↓ – bis zum Listenende",()->{
+            for(int i=0;i<boxes.size();i++){
+                CheckBox c=boxes.get(i);
+                if(c.getVisibility()==View.VISIBLE && c.isChecked()){selectFrom(boxes,i);return;}
+            }
+            toast("Erste gewünschte Nachricht markieren");
+        });
         btn(panel,"UI-Texte ein-/ausblenden",()->{for(int i=0;i<rows.size();i++)if(uiLabel(rows.get(i).text)){CheckBox c=boxes.get(i);if(c.getVisibility()==View.VISIBLE){c.setChecked(false);c.setVisibility(View.GONE);}else c.setVisibility(View.VISIBLE);}});
         ScrollView scroll=new ScrollView(this);scroll.addView(list);
         panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
