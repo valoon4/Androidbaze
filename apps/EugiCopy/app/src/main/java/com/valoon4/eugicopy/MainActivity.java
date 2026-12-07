@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         layout.setPadding(p,p,p,p);
         layout.setFitsSystemWindows(true);
         TextView title = new TextView(this);
-        title.setText("EugiCopy · v3 Debug"); title.setTextSize(24);
+        title.setText("EugiCopy · v4 Debug"); title.setTextSize(24);
         layout.addView(title);
         status = new TextView(this); layout.addView(status);
         TextView info = new TextView(this);
